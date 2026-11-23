@@ -9,6 +9,8 @@ import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 import org.tinylog.Logger;
 
+import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -107,6 +109,18 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
             };
             case 24, 26 -> new VRC6Cartridge<>(emulator, iNESFile);
             case 28 -> new Action53Cartridge<>(emulator, iNESFile);
+            case 34 -> switch (iNESFile.getSubmapperNumber()) {
+                case 1 -> new NINA0012Cartridge<>(emulator, iNESFile);
+                case 2 -> new BNROMCartridge<>(emulator, iNESFile);
+                default -> {
+                    Optional<byte[]> chrROM = iNESFile.getCharacterRom();
+                    if (chrROM.isEmpty() || chrROM.get().length <= KB_8) {
+                        yield new BNROMCartridge<>(emulator, iNESFile);
+                    } else {
+                        yield new NINA0012Cartridge<>(emulator, iNESFile);
+                    }
+                }
+            };
             case 66 -> new GxROMCartridge<>(emulator, iNESFile);
             case 71 -> new INESMapper71Cartridge<>(emulator, iNESFile);
             case 218 -> new INESMapper218Cartridge<>(emulator, iNESFile);

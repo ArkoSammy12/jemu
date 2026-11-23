@@ -1,0 +1,88 @@
+package io.github.arkosammy12.jemu.core.nes.mappers;
+
+import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
+import io.github.arkosammy12.jemu.core.nes.NESCartridge;
+import io.github.arkosammy12.jemu.core.nes.NESEmulator;
+import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
+
+import java.util.Optional;
+
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.CHR_END;
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.CHR_START;
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_END;
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_START;
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_END;
+import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_START;
+
+public class BNROMCartridge<E extends NESEmulator> extends NESCartridge<E> {
+
+    private int prgBankBits = 0b00__000_0000_0000_0000;
+
+    public BNROMCartridge(E emulator, INESFile iNESFile) {
+        super(emulator, iNESFile);
+    }
+
+    @Override
+    public int readBytePPU(int address) {
+        if (address >= CHR_START && address <= CHR_END) {
+            if (this.characterROM == null) {
+                return (int) this.characterRAM[(address & 0x1FFF) % this.characterRAM.length] & 0xFF;
+            } else {
+                return (int) this.characterROM[(address & 0x1FFF) % this.characterROM.length] & 0xFF;
+            }
+        } else if (address >= CIRAM_START && address <= CIRAM_END) {
+            return this.readByteVRAM(this.mapNametableAddress(address));
+        } else if (address >= PALETTE_RAM_START && address <= PALETTE_RAM_END) {
+            return address & 0xFF;
+        } else {
+            throw new EmulatorException("Invalid NES BNROM cartridge PPU read address $%04X!".formatted(address));
+        }
+    }
+
+    @Override
+    public void writeBytePPU(int address, int value) {
+        if (address >= CHR_START && address <= CHR_END) {
+            if (this.characterRAM != null) {
+                this.characterRAM[(address & 0x1FFF) % this.characterRAM.length] = (byte) value;
+            }
+        } else if (address >= CIRAM_START && address <= CIRAM_END) {
+            this.writeByteVRAM(this.mapNametableAddress(address), value);
+        } else if (address >= PALETTE_RAM_START && address <= PALETTE_RAM_END) {
+
+        } else {
+            throw new EmulatorException("Invalid NES BNROM cartridge PPU write address $%04X!".formatted(address));
+        }
+    }
+
+    @Override
+    public int readByte(int address) {
+        if (address >= 0x8000 && address <= 0xFFFF) {
+            return (int) this.programROM[this.mapPrgRomAddress(address) % this.programROM.length] & 0xFF;
+        } else {
+            return -1;
+        }
+    }
+
+    @Override
+    public void writeByte(int address, int value) {
+        if ((address & 0x8000) != 0) {
+            value &= (int) this.programROM[this.mapPrgRomAddress(address) % this.programROM.length] & 0xFF;
+            this.prgBankBits = (value & 0b11) << 15;
+        }
+    }
+
+    private int mapPrgRomAddress(int address) {
+        return (address & 0x7FFF) | this.prgBankBits;
+    }
+
+    @Override
+    protected Optional<byte[]> getNonVolatilePrgRam() {
+        return Optional.ofNullable(this.programRAM);
+    }
+
+    @Override
+    protected Optional<byte[]> getNonVolatileChrRam() {
+        return Optional.ofNullable(this.characterRAM);
+    }
+
+}
