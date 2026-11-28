@@ -60,7 +60,7 @@ public enum Chip8Variant {
             "XO-CHIP",
             "xochip",
                 List.of("xo8"),
-                new Chip8SpriteFont(Chip8SpriteFont.CHIP8_SMALL_FONT_BEGIN_OFFSET,  Chip8SpriteFont.CHIP8_BIG_FONT_BEGIN_OFFSET, Chip8SpriteFont.CHIP_48, Chip8SpriteFont.OCTO_BIG),
+                new Chip8SpriteFont(Chip8SpriteFont.SCHIP_SMALL_FONT_BEGIN_OFFSET,  Chip8SpriteFont.SCHIP_BIG_FONT_BEGIN_OFFSET, Chip8SpriteFont.CHIP_48, Chip8SpriteFont.OCTO_BIG),
                 new Chip8QuirkSet(false, Chip8Host.MemoryIncrementQuirk.INCREMENT_BY_X_PLUS_1, false, false, false, false, _ -> 1000)
             ),
     MEGA_CHIP(
