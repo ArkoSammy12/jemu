@@ -11,6 +11,7 @@
   
 - MEGA-CHIP:
   - Change the default IPF from `3000` to `5000`.
+  - Add collision detection when drawing font sprites with mega mode on, by setting `vF` to 1.
 
 - SUPER-CHIP
   - Change the small and big font offsets to $00 and $50 for the HP48 based variants.
