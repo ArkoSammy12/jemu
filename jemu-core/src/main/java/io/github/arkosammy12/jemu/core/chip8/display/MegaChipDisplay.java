@@ -246,6 +246,9 @@ public class MegaChipDisplay<E extends MegaChipEmulator> extends SuperChip11Disp
                         // Use hardcoded opaque white for drawing font pixels, and set the index buffer to 255
                         int index = (sliceY * BUFFER_WIDTH) + sliceX;
                         this.backBuffer[index] = 0xFFFFFFFF;
+                        if (this.indexBuffer[index] == 255) {
+                            collision = 1;
+                        }
                         this.indexBuffer[index] = 255;
                     }
                 }
