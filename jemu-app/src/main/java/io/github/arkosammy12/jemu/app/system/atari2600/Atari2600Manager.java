@@ -50,13 +50,13 @@ public class Atari2600Manager extends SystemManager {
         this.keyActionMap.put(KeyAction.R, Atari2600Controller.Actions.GAME_RESET);
 
         this.keyActionMap.put(KeyAction.W, Atari2600Controller.Actions.JOYSTICK0_UP);
-        this.keyActionMap.put(KeyAction.S, Atari2600Controller.Actions.JOYSTICK0_UP);
+        this.keyActionMap.put(KeyAction.S, Atari2600Controller.Actions.JOYSTICK0_DOWN);
         this.keyActionMap.put(KeyAction.A, Atari2600Controller.Actions.JOYSTICK0_LEFT);
         this.keyActionMap.put(KeyAction.D, Atari2600Controller.Actions.JOYSTICK0_RIGHT);
         this.keyActionMap.put(KeyAction.F, Atari2600Controller.Actions.JOYSTICK0_FIRE);
 
         this.keyActionMap.put(KeyAction.I, Atari2600Controller.Actions.JOYSTICK1_UP);
-        this.keyActionMap.put(KeyAction.K, Atari2600Controller.Actions.JOYSTICK1_UP);
+        this.keyActionMap.put(KeyAction.K, Atari2600Controller.Actions.JOYSTICK1_DOWN);
         this.keyActionMap.put(KeyAction.J, Atari2600Controller.Actions.JOYSTICK1_LEFT);
         this.keyActionMap.put(KeyAction.L, Atari2600Controller.Actions.JOYSTICK1_RIGHT);
         this.keyActionMap.put(KeyAction.SEMICOLON, Atari2600Controller.Actions.JOYSTICK1_FIRE);

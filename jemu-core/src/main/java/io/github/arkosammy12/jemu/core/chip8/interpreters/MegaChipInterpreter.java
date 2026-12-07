@@ -27,31 +27,19 @@ public class MegaChipInterpreter<E extends MegaChipEmulator> extends SuperChip11
 
     @Override
     protected int execute(int firstNibble, int firstByte, int NN) {
-        boolean megaModeInstruction = false;
-        if (firstByte == 0x00) {
-            megaModeInstruction = switch (NN) {
-                case 0x10 -> { //  0010: megaoff
-                    setMegaMode(false);
-                    yield true;
-                }
-                case 0x11 -> { // 0011: megaon
-                    setMegaMode(true);
-                    yield true;
-                }
-                default -> false;
-            };
-        }
-        if (megaModeInstruction) {
-            return VALID_INSTRUCTION;
-        }
-        if (!this.isMegaModeEnabled()) {
-            return super.execute(firstNibble, firstByte, NN);
-        }
         return switch (firstNibble) {
             case 0x0 -> switch (firstByte) {
                 case 0x00 -> switch (NN) {
-                    case 0xFE -> VALID_INSTRUCTION; // 00FE: lores. Doesn't work when mega mode is on
-                    case 0xFF -> VALID_INSTRUCTION; // 00FF: hires. Doesn't work when mega mode is on
+                    case 0x10 -> { // 0010: megaoff
+                        setMegaMode(false);
+                        yield VALID_INSTRUCTION;
+                    }
+                    case 0x11 -> { // 0011: megaon
+                        setMegaMode(true);
+                        yield VALID_INSTRUCTION;
+                    }
+                    //case 0xFE -> VALID_INSTRUCTION; // 00FE: lores. Doesn't work when mega mode is on
+                    //case 0xFF -> VALID_INSTRUCTION; // 00FF: hires. Doesn't work when mega mode is on
                     default -> {
                         if (getY(firstByte, NN) == 0xB) { // 00BN: scroll_up N
                             this.emulator.getVideoGenerator().scrollUp(getN(firstByte, NN));
