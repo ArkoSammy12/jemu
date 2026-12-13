@@ -1,6 +1,5 @@
 package io.github.arkosammy12.jemu.core.gameboycolor;
 
-import io.github.arkosammy12.jemu.core.hardware.CGBSM83;
 import io.github.arkosammy12.jemu.core.hardware.SM83;
 import io.github.arkosammy12.jemu.core.gameboy.DMGBus;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyEmulator;

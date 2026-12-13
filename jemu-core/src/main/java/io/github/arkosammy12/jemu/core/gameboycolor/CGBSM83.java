@@ -1,6 +1,7 @@
-package io.github.arkosammy12.jemu.core.hardware;
+package io.github.arkosammy12.jemu.core.gameboycolor;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
+import io.github.arkosammy12.jemu.core.hardware.SM83;
 
 public class CGBSM83<S extends CGBSM83.SystemBus> extends SM83<S> {
 

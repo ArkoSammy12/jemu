@@ -1,7 +1,6 @@
 package io.github.arkosammy12.jemu.core.nes;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
-import io.github.arkosammy12.jemu.core.hardware.NES6502;
 
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.OAMDATA_ADDR;
 
@@ -34,7 +33,7 @@ public class RP2A03<E extends NESEmulator> implements Bus {
     public static final int JOY2_ADDR = 0x4017;
 
     private final E emulator;
-    protected final NES6502 cpu;
+    protected final NES6502<?> cpu;
     private final NESAPU<?> apu;
     private final NESController<?> controller;
 
@@ -59,7 +58,7 @@ public class RP2A03<E extends NESEmulator> implements Bus {
 
     public RP2A03(E emulator, int apuSampleBufferSize) {
         this.emulator = emulator;
-        this.cpu = new NES6502(emulator);
+        this.cpu = new NES6502<>(emulator);
         this.apu = new NESAPU<>(emulator, apuSampleBufferSize);
         this.controller = new NESController<>(emulator);
     }
@@ -68,7 +67,7 @@ public class RP2A03<E extends NESEmulator> implements Bus {
         this.apu.reset();
     }
 
-    public NES6502 getCpu() {
+    public NES6502<?> getCpu() {
         return this.cpu;
     }
 

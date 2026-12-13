@@ -1,8 +1,10 @@
-package io.github.arkosammy12.jemu.core.hardware;
+package io.github.arkosammy12.jemu.core.nes;
 
-public class NES6502 extends NMOS6502 {
+import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
 
-    public NES6502(SystemBus systemBus) {
+public class NES6502<E extends NESEmulator> extends NMOS6502<E> {
+
+    public NES6502(E systemBus) {
         super(systemBus);
     }
 
