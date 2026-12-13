@@ -2,11 +2,12 @@ package io.github.arkosammy12.jemu.core.test.cpu;
 
 import io.github.arkosammy12.jemu.core.nes.NES6502;
 import io.github.arkosammy12.jemu.core.test.ssts.nes6502.NES6502TestCase;
+import io.github.arkosammy12.jemu.core.test.ssts.nes6502.NES6502TestCaseBench;
 import io.github.arkosammy12.jemu.core.test.ssts.nes6502.NES6502TestState;
 
-public class TestNES6502 extends NES6502 {
+public class TestNES6502<E extends NES6502TestCaseBench> extends NES6502<E> {
 
-    public TestNES6502(SystemBus systemBus) {
+    public TestNES6502(E systemBus) {
         super(systemBus);
     }
 
