@@ -1,4 +1,4 @@
-package io.github.arkosammy12.jemu.core.nes.mappers;
+package io.github.arkosammy12.jemu.core.nes.cartridge;
 
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;

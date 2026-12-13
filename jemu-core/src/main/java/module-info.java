@@ -14,7 +14,7 @@ module jemu.core {
     exports io.github.arkosammy12.jemu.core.gameboycolor;
     exports io.github.arkosammy12.jemu.core.nes;
     exports io.github.arkosammy12.jemu.core.nes.ines;
-    exports io.github.arkosammy12.jemu.core.nes.mappers;
+    exports io.github.arkosammy12.jemu.core.nes.cartridge;
     exports io.github.arkosammy12.jemu.core.gameboy.cartridge;
     exports io.github.arkosammy12.jemu.core.atari2600;
     exports io.github.arkosammy12.jemu.core.chip8;
