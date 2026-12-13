@@ -23,7 +23,9 @@ public class AudioEngine implements Closeable {
     private static final boolean BIG_ENDIAN_SAMPLES = false;
 
     private volatile AudioLine audioLine;
-    private volatile Supplier<byte @Nullable []> sampleFrameCallback;
+
+    @Nullable
+    private volatile Supplier<Optional<byte[]>> sampleFrameCallback;
 
     @Nullable
     private SoundDevice soundDevice;
@@ -59,7 +61,7 @@ public class AudioEngine implements Closeable {
         this.setVolume(50);
     }
 
-    public void setSampleFrameCallback(Supplier<byte @Nullable []> sampleFrameCallback) {
+    public void setSampleFrameCallback(Supplier<Optional<byte[]>> sampleFrameCallback) {
         synchronized (this.audioLineLock) {
             this.sampleFrameCallback = sampleFrameCallback;
         }
@@ -241,11 +243,11 @@ public class AudioEngine implements Closeable {
     }
 
     private void pushAudioFrame() {
-        Supplier<byte[]> callback;
+        Supplier<Optional<byte[]>> sampleFrameCallback;
         synchronized (this.audioLineLock) {
-            callback = this.sampleFrameCallback;
+            sampleFrameCallback = this.sampleFrameCallback;
         }
-        byte[] writtenSamples = callback == null ? this.emptySamples : callback.get();
+        byte[] writtenSamples = sampleFrameCallback == null ? this.emptySamples : sampleFrameCallback.get().orElse(null);
         AudioLine line;
         synchronized (this.audioLineLock) {
             if (this.audioLine == null) {

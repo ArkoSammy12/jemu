@@ -6,8 +6,6 @@ import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.drivers.AudioDriver;
 import io.github.arkosammy12.jemu.frontend.audio.AudioChannels;
 import io.github.arkosammy12.jemu.frontend.config.settings.SpeedMode;
-import io.github.arkosammy12.jemu.frontend.events.AudioSettingChangedEvent;
-import io.github.arkosammy12.jemu.frontend.events.core.SpeedModeSettingChangedEvent;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.Closeable;
@@ -27,17 +25,12 @@ public abstract class DefaultAudioRendererDriver implements AudioDriver, Closeab
     public DefaultAudioRendererDriver(Jemu jemu, Emulator emulator) throws LineUnavailableException {
         this.jemu = jemu;
         this.audioGenerator = emulator.getAudioGenerator();
-        this.jemu.getAudioEngine().setSampleFrameCallback(() -> {
-            AudioGenerator.SampleFrame sampleFrame = this.sampleFrameBuffer.poll();
-            if (sampleFrame == null) {
-                return null;
-            }
-            return this.audioGenerator.getSampleFrameResampler().resample(this.getSampleRate(), this.getSamplesPerFrame(), sampleFrame).map(this::ensureBitDepth).orElse(null);
-        });
 
         SpeedMode speedMode = jemu.getMainWindow().getConfigurations().getSettings().getSpeedSettings().getSpeedMode();
         this.jemu.getAudioEngine().setFramerate(speedMode.scaleFramerate(emulator.getFramerate()));
         this.jemu.getAudioEngine().setAudioChannels(this.audioGenerator.isStereo() ? AudioChannels.STEREO : AudioChannels.MONO);
+        this.jemu.getAudioEngine().setSampleFrameCallback(() -> Optional.ofNullable(this.sampleFrameBuffer.poll()).flatMap(sampleFrame -> this.audioGenerator.getSampleFrameResampler().resample(this.getSampleRate(), this.getSamplesPerFrame(), sampleFrame)).map(this::ensureBitDepth));
+
         if (speedMode == SpeedMode.UNLIMITED) {
             this.syncToAudio = false;
         }
