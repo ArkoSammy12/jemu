@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.arkosammy12</groupId>
         <artifactId>jemu</artifactId>
-        <version>3.0.0-SNAPSHOT</version>
+        <version>3.0.0</version>
     </parent>
 
     <artifactId>jemu-frontend</artifactId>
