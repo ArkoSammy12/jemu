@@ -130,8 +130,8 @@ public class GameBoyManager extends SystemManager {
             case PreferGameBoyColorSettingChangedEvent(boolean preferGameBoyColor) -> this.getEmulationSettings().setPreferGameBoyColor(preferGameBoyColor);
             case DMGPaletteSettingChangedEvent(GameBoySettings.DMGPalette dmgPalette) -> this.getEmulationSettings().setDMGPalette(dmgPalette);
             case UseBuiltInBootRomSettingChangedEvent(boolean useBuiltInBootRom) -> this.getEmulationSettings().setUseBuiltInBootROM(useBuiltInBootRom);
-            case GameBoyBootRomPathChangedEvent(@Nullable Path path) -> this.getEmulationSettings().setGameBoyBootRomPath(path);
-            case GameBoyColorBootRomPathChangedEvent(@Nullable Path path) -> this.getEmulationSettings().setGameBoyColorBootROMPath(path);
+            case GameBoyBootRomPathChangedEvent(Path path) -> this.getEmulationSettings().setGameBoyBootRomPath(path);
+            case GameBoyColorBootRomPathChangedEvent(Path path) -> this.getEmulationSettings().setGameBoyColorBootROMPath(path);
             default -> {}
         }
     }
@@ -182,6 +182,5 @@ public class GameBoyManager extends SystemManager {
         }
 
     }
-
 
 }

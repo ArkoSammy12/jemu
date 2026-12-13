@@ -4,10 +4,8 @@ import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.nes.NESCartridge;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
-import io.github.arkosammy12.jemu.core.nes.ines.NES20File;
 import io.github.arkosammy12.jemu.core.util.ToIntBiIntFunction;
 
-import java.util.Arrays;
 import java.util.Optional;
 
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_END;

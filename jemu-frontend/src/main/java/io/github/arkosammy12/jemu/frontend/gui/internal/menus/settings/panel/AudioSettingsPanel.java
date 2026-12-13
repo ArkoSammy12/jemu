@@ -17,7 +17,6 @@ import io.github.arkosammy12.jemu.frontend.util.settings.panel.IntegerPanelSpinn
 
 import javax.swing.*;
 import javax.swing.event.ChangeListener;
-import java.util.function.IntConsumer;
 
 public class AudioSettingsPanel extends PanelSettingsMenu {
 

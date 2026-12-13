@@ -113,5 +113,4 @@ public enum Chip8Variant {
         return this.defaultQuirkset;
     }
 
-
 }

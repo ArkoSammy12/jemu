@@ -15,7 +15,7 @@ public class SimonsBASICCartridge<E extends Commodore64Emulator> extends Commodo
     private boolean gameLine;
 
     public SimonsBASICCartridge(E emulator, CRTFile crtFile) {
-        super(emulator, crtFile);
+        super(emulator);
 
         List<CHIPPacket> chipPackets = crtFile.getChipPackets();
         if (chipPackets.size() != 2) {

@@ -2,7 +2,6 @@ package io.github.arkosammy12.jemu.core.atari2600.cartridges;
 
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
-import org.tinylog.Logger;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.*;
 

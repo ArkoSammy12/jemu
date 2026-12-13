@@ -4,7 +4,6 @@ import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.exceptions.MissingROMException;
-import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 
 import java.util.Optional;
 import java.util.function.BooleanSupplier;

@@ -2,8 +2,6 @@ package io.github.arkosammy12.jemu.core.nes.ines;
 
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 
-import java.util.Arrays;
-
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
 public sealed class ExtendedINESFile extends INESFile permits NES20File {

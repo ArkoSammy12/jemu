@@ -3,7 +3,6 @@ package io.github.arkosammy12.jemu.app.system.chip8.database;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import io.github.arkosammy12.jemu.app.system.chip8.BuiltInChip8Palette;
-import io.github.arkosammy12.jemu.app.system.chip8.Chip8Variant;
 import io.github.arkosammy12.jemu.core.chip8.Chip8Host;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +17,6 @@ import java.util.function.Function;
 
 import static io.github.arkosammy12.jemu.app.system.SystemManager.getSha1Hash;
 import static io.github.arkosammy12.jemu.app.system.SystemManager.loadFromResources;
-import static io.github.arkosammy12.jemu.app.system.chip8.Chip8Variant.*;
 
 public class Chip8Database {
 

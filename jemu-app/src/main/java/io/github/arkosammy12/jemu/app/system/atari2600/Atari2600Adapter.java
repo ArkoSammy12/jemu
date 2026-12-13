@@ -4,14 +4,11 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
-import io.github.arkosammy12.jemu.core.atari2600.Atari2600Controller;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600SystemHost;
 import io.github.arkosammy12.jemu.core.common.Emulator;
-import io.github.arkosammy12.jemu.core.common.SystemController;
 
 import javax.sound.sampled.LineUnavailableException;
-import java.awt.event.KeyEvent;
 import java.util.Optional;
 
 public class Atari2600Adapter extends SystemAdapter implements Atari2600SystemHost {

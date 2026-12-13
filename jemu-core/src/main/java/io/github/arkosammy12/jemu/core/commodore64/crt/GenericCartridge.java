@@ -17,7 +17,7 @@ public class GenericCartridge<E extends Commodore64Emulator> extends Commodore64
     private final boolean gameLine;
 
     public GenericCartridge(E emulator, CRTFile crtFile) {
-        super(emulator, crtFile);
+        super(emulator);
         this.exromLine = crtFile.getEXROMLineStatus();
         this.gameLine = crtFile.getGAMELineStatus();
 

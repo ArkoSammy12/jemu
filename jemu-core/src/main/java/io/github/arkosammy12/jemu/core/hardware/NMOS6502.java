@@ -21,8 +21,6 @@ public class NMOS6502<S extends NMOS6502.SystemBus> implements Processor {
 
     protected final S systemBus;
 
-    private final int aneMagic;
-
     private int programCounter; // PC, 16 bits
     private int accumulator; // A, 8 bits
     private int X; // 8 bits
@@ -59,7 +57,6 @@ public class NMOS6502<S extends NMOS6502.SystemBus> implements Processor {
 
     public NMOS6502(S systemBus) {
         this.systemBus = systemBus;
-        this.aneMagic = this.getANEMagic();
         // Trigger the initial resetting of the CPU
         this.brkSource = BRKSource.RESET;
     }

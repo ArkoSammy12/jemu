@@ -9,7 +9,7 @@ public abstract class Commodore64Cartridge<E extends Commodore64Emulator> implem
 
     protected final E emulator;
 
-    protected Commodore64Cartridge(E emulator, CRTFile crtFile) {
+    protected Commodore64Cartridge(E emulator) {
         this.emulator = emulator;
     }
 

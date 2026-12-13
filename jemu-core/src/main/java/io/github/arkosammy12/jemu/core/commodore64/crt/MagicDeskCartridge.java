@@ -16,7 +16,7 @@ public class MagicDeskCartridge<E extends Commodore64Emulator> extends Commodore
     private int bankBits;
 
     public MagicDeskCartridge(E emulator, CRTFile crtFile) {
-        super(emulator, crtFile);
+        super(emulator);
 
         List<CHIPPacket> chipPackets = crtFile.getChipPackets();
         if (chipPackets.size() < 4 || chipPackets.size() > 16) {

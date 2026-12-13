@@ -12,7 +12,6 @@ public final class StrictChip8Emulator extends Chip8Emulator {
 
     private long machineCycles;
     private long nextFrame;
-    private int cycleCounter;
 
     public StrictChip8Emulator(Chip8Host systemHost) {
         super(systemHost);

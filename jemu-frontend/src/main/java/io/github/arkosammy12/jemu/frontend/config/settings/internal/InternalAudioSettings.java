@@ -7,7 +7,6 @@ import io.github.arkosammy12.jemu.frontend.config.settings.AudioSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.sound.sampled.Mixer;
 import java.util.Optional;
 
 public class InternalAudioSettings implements AudioSettings {
