@@ -43,7 +43,7 @@ public class NESAdapter extends SystemAdapter implements NESHost {
 
     @Override
     protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
-        this.romTitle = initializer.getRomPath().map(path -> path.getFileName().toString()).orElse(null);
+        this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }
 
@@ -97,7 +97,7 @@ public class NESAdapter extends SystemAdapter implements NESHost {
     }
 
     public Optional<NESFileHeaderData> getDatabaseData(INESFile iNESFile, byte[] file) {
-        return this.nesManager.findDatabaseEntryFromNesFile(file, iNESFile.getHeaderData().getProgramRomSize() + iNESFile.getHeaderData().getCharacterRomSize(), iNESFile.getTrainer().isPresent());
+        return this.nesManager.findDatabaseEntryFromNesFile(file, iNESFile.getHeaderData().getProgramROMSize() + iNESFile.getHeaderData().getCharacterROMSize(), iNESFile.getTrainer().isPresent());
     }
 
 }

@@ -20,12 +20,12 @@ final class HeadlessGameBoyHost implements GameBoyHost {
     }
 
     @Override
-    public Optional<byte[]> getRom() {
+    public Optional<byte[]> getROM() {
         return Optional.of(this.rom);
     }
 
     @Override
-    public Optional<Path> getRomPath() {
+    public Optional<Path> getROMPath() {
         return Optional.of(this.romPath);
     }
 

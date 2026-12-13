@@ -16,4 +16,10 @@ public interface Emulator extends AutoCloseable {
 
     double getFramerate();
 
+    interface Resetable {
+
+        void reset();
+
+    }
+
 }

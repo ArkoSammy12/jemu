@@ -65,7 +65,7 @@ public class GameBoyAdapter extends SystemAdapter implements GameBoyHost {
     @Override
     protected Emulator createEmulator() {
         String title = null;
-        Optional<byte[]> optionalROM = this.getRom();
+        Optional<byte[]> optionalROM = this.getROM();
         if (optionalROM.isPresent()) {
             try {
                 StringBuilder titleBuilder = new StringBuilder();
@@ -85,7 +85,7 @@ public class GameBoyAdapter extends SystemAdapter implements GameBoyHost {
             }
         }
 
-        Optional<Path> romPathOptional = this.getRomPath();
+        Optional<Path> romPathOptional = this.getROMPath();
         if (romPathOptional.isPresent()) {
             Path romPath = romPathOptional.get();
             this.romTitle = title == null || title.isBlank() ? romPath.getFileName().toString() : title;

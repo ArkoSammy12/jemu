@@ -5,7 +5,6 @@ import io.github.arkosammy12.jemu.app.drivers.*;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
 import io.github.arkosammy12.jemu.app.util.exceptions.SystemRedirectException;
 import io.github.arkosammy12.jemu.core.common.Emulator;
-import io.github.arkosammy12.jemu.core.common.Resetable;
 import io.github.arkosammy12.jemu.core.common.SystemHost;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
@@ -57,12 +56,12 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
     }
 
     @Override
-    public Optional<byte[]> getRom() {
+    public Optional<byte[]> getROM() {
         return Optional.ofNullable(this.rom).map(rom -> Arrays.copyOf(rom, rom.length));
     }
 
     @Override
-    public Optional<Path> getRomPath() {
+    public Optional<Path> getROMPath() {
         return Optional.ofNullable(this.path);
     }
 
@@ -145,9 +144,9 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
         } else {
             this.rom = null;
         }
-        this.path = initializer.getRomPath().orElse(null);
+        this.path = initializer.getROMPath().orElse(null);
 
-        if (tryReset && this.emulator instanceof Resetable resetableEmulator) {
+        if (tryReset && this.emulator instanceof Emulator.Resetable resetableEmulator) {
             resetableEmulator.reset();
         } else {
             this.emulator = this.createEmulator();

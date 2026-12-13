@@ -341,13 +341,13 @@ public final class Jemu {
         return new EmulatorInitializer() {
 
             @Override
-            public Optional<Path> getRomPath() {
+            public Optional<Path> getROMPath() {
                 return mainWindow.getFileManager().getSelectedRomPath();
             }
 
             @Override
             public Optional<byte[]> getRomImage() {
-                return this.getRomPath().map(SystemAdapter::readRawRom);
+                return this.getROMPath().map(SystemAdapter::readRawRom);
             }
 
         };

@@ -4,17 +4,17 @@ import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 
 public interface NESFileHeaderData {
 
-    int getProgramRomSize();
+    int getProgramROMSize();
 
-    int getCharacterRomSize();
+    int getCharacterROMSize();
 
-    int getProgramRamSize();
+    int getProgramRAMSize();
 
-    int getNonVolatileProgramRamSize();
+    int getNonVolatileProgramRAMSize();
 
-    int getCharacterRamSize();
+    int getCharacterRAMSize();
 
-    int getNonVolatileCharacterRamSize();
+    int getNonVolatileCharacterRAMSize();
 
     int getMapperNumber();
 

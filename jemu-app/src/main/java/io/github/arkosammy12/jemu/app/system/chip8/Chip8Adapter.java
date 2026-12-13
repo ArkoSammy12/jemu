@@ -286,7 +286,7 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
 
     @Override
     protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
-        initializer.getRomPath().map(path -> path.getFileName().toString()).ifPresent(fileName -> this.romTitle = fileName);
+        initializer.getROMPath().map(path -> path.getFileName().toString()).ifPresent(fileName -> this.romTitle = fileName);
         super.initialize(initializer, tryReset);
     }
 

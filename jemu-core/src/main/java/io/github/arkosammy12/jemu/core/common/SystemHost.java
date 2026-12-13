@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface SystemHost {
 
-    Optional<byte[]> getRom();
+    Optional<byte[]> getROM();
 
-    Optional<Path> getRomPath();
+    Optional<Path> getROMPath();
 
     String getSystemName();
 

@@ -84,32 +84,32 @@ public sealed class INESFile permits ExtendedINESFile {
 
         return new NESFileHeaderData() {
             @Override
-            public int getProgramRomSize() {
+            public int getProgramROMSize() {
                 return programRomData.length;
             }
 
             @Override
-            public int getCharacterRomSize() {
+            public int getCharacterROMSize() {
                 return characterRomData == null ? 0 : characterRomData.length;
             }
 
             @Override
-            public int getProgramRamSize() {
+            public int getProgramRAMSize() {
                 return programRamSizeBytes;
             }
 
             @Override
-            public int getNonVolatileProgramRamSize() {
+            public int getNonVolatileProgramRAMSize() {
                 return nonVolatileProgramRamSize;
             }
 
             @Override
-            public int getCharacterRamSize() {
+            public int getCharacterRAMSize() {
                 return characterRamSizeBytes;
             }
 
             @Override
-            public int getNonVolatileCharacterRamSize() {
+            public int getNonVolatileCharacterRAMSize() {
                 return nonVolatileCharacterRamSize;
             }
 
@@ -198,11 +198,11 @@ public sealed class INESFile permits ExtendedINESFile {
     }
 
     public int getTotalProgramRamSize() {
-        return this.getHeaderData().getProgramRamSize() + this.getHeaderData().getNonVolatileProgramRamSize();
+        return this.getHeaderData().getProgramRAMSize() + this.getHeaderData().getNonVolatileProgramRAMSize();
     }
 
     public int getTotalCharacterRamSize() {
-        return this.getHeaderData().getCharacterRamSize() + this.getHeaderData().getNonVolatileCharacterRamSize();
+        return this.getHeaderData().getCharacterRAMSize() + this.getHeaderData().getNonVolatileCharacterRAMSize();
     }
 
 }

@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Resetable {
+public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Emulator.Resetable {
 
     private final CosmacVIPHost host;
     private final CosmacVIPHost.Chip8Interpreter chip8Interpreter;
@@ -38,10 +38,10 @@ public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Res
             this.chip8Interpreter = host.getChip8Interpreter();
             this.cpu = new CDP1802(this);
 
-            Optional<byte[]> rom = host.getRom();
+            Optional<byte[]> rom = host.getROM();
             this.bus = new CosmacVIPBus(this);
             this.bus.initializeROM(rom.orElse(null));
-            host.getRomPath().ifPresent(path -> {
+            host.getROMPath().ifPresent(path -> {
                 this.loadedRomFileName = path.getFileName().toString();
             });
 
@@ -70,9 +70,9 @@ public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Res
         };
 
         this.resetRunCycleFunction = () -> {
-            Path path = host.getRomPath().orElse(null);
+            Path path = host.getROMPath().orElse(null);
             String romPathFileName = path == null ? "" : path.getFileName().toString();
-            Optional<byte[]> rom = host.getRom();
+            Optional<byte[]> rom = host.getROM();
             if (!this.loadedRomFileName.equals(romPathFileName)) {
                 this.loadedRomFileName = romPathFileName;
                 this.bus.initializeROM(rom.orElse(null));

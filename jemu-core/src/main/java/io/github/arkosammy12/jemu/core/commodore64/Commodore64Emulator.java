@@ -58,8 +58,8 @@ public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
 
         this.commodore1531 = new Commodore1531(this);
 
-        Optional<Path> optionalROMPath = this.systemHost.getRomPath();
-        Optional<byte[]> bytes = this.systemHost.getRom();
+        Optional<Path> optionalROMPath = this.systemHost.getROMPath();
+        Optional<byte[]> bytes = this.systemHost.getROM();
         if (bytes.isPresent() && optionalROMPath.isEmpty()) {
             throw new ROMInitializationException("ROM path missing! Supported file types are :" + FileType.getFileExtensionsString());
         }

@@ -8,7 +8,7 @@ import io.github.arkosammy12.jemu.core.hardware.CDP1802;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
-public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, Resetable {
+public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, Emulator.Resetable {
 
     private final SystemHost systemHost;
     private String loadedRomFileName = "";
@@ -36,8 +36,8 @@ public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, R
 
         this.bus = new RCAStudioIIBus();
 
-        Path romPath = systemHost.getRomPath().orElse(null);
-        this.bus.initializeCartridge(romPath, systemHost.getRom().orElse(null));
+        Path romPath = systemHost.getROMPath().orElse(null);
+        this.bus.initializeCartridge(romPath, systemHost.getROM().orElse(null));
         if (romPath != null) {
             this.loadedRomFileName = romPath.getFileName().toString();
         }
@@ -49,11 +49,11 @@ public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, R
         };
 
         this.resetRunCycleFunction = () -> {
-            Path path = systemHost.getRomPath().orElse(null);
+            Path path = systemHost.getROMPath().orElse(null);
             String romPathFileName = path == null ? "" : path.getFileName().toString();
             if (!this.loadedRomFileName.equals(romPathFileName)) {
                 this.loadedRomFileName = romPathFileName;
-                this.bus.initializeCartridge(path, systemHost.getRom().orElse(null));
+                this.bus.initializeCartridge(path, systemHost.getROM().orElse(null));
             }
 
             this.vdp.reset();

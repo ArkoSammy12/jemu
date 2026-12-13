@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public interface EmulatorInitializer {
 
-    Optional<Path> getRomPath();
+    Optional<Path> getROMPath();
 
     Optional<byte[]> getRomImage();
 

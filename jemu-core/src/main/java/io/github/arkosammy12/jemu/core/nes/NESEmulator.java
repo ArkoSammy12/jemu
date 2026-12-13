@@ -9,7 +9,7 @@ import io.github.arkosammy12.jemu.core.nes.cartridge.NESCartridge;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-public class NESEmulator implements Emulator, NMOS6502.SystemBus, Resetable {
+public class NESEmulator implements Emulator, NMOS6502.SystemBus, Emulator.Resetable {
 
     private static final int NTSC_MASTER_CLOCK_FREQUENCY_HZ = 236_250_000 / 11;
     private static final int NTSC_CPU_CLOCK_DIVISOR = 12;
@@ -50,7 +50,7 @@ public class NESEmulator implements Emulator, NMOS6502.SystemBus, Resetable {
 
     public NESEmulator(NESHost systemHost) {
         this.systemHost = systemHost;
-        Optional<byte[]> optionalROM = systemHost.getRom();
+        Optional<byte[]> optionalROM = systemHost.getROM();
         if (optionalROM.isEmpty()) {
             throw new MissingROMException(systemHost);
         }
@@ -118,7 +118,7 @@ public class NESEmulator implements Emulator, NMOS6502.SystemBus, Resetable {
         }
 
         this.resetRunCycleFunction = () -> {
-            systemHost.getRom().ifPresent(newRom -> {
+            systemHost.getROM().ifPresent(newRom -> {
                 if (this.cartridge != null) {
                     this.cartridge.save();
                 }

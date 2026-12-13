@@ -19,7 +19,7 @@ public class Chip8Bus implements Bus {
     protected final int memoryBoundsMask;
 
     public Chip8Bus(Chip8Emulator emulator) {
-        Optional<byte[]> optionalRom = emulator.getHost().getRom();
+        Optional<byte[]> optionalRom = emulator.getHost().getROM();
         if (optionalRom.isEmpty()) {
             throw new MissingROMException(emulator);
         }

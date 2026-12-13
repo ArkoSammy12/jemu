@@ -36,7 +36,7 @@ public abstract class GameBoyCartridge implements Bus {
 
     public GameBoyCartridge(GameBoyEmulator emulator, int cartridgeType, byte[] romImage) {
         this.emulator = emulator;
-        Optional<byte[]> optionalROM = emulator.getHost().getRom();
+        Optional<byte[]> optionalROM = emulator.getHost().getROM();
         if (optionalROM.isEmpty()) {
             throw new MissingROMException(emulator);
         }
@@ -66,7 +66,7 @@ public abstract class GameBoyCartridge implements Bus {
     }
 
     public static GameBoyCartridge getCartridge(GameBoyEmulator emulator) {
-        Optional<byte[]> optionalROM = emulator.getHost().getRom();
+        Optional<byte[]> optionalROM = emulator.getHost().getROM();
         if (optionalROM.isEmpty()) {
             throw new MissingROMException(emulator);
         }
@@ -120,7 +120,7 @@ public abstract class GameBoyCartridge implements Bus {
         byte[] saveData = saveDataOptional.get();
 
         Path saveDataDirectory = optionalSaveDataDirectory.get();
-        String romName = FilenameUtils.getBaseName(this.emulator.getHost().getRomPath().toString());
+        String romName = FilenameUtils.getBaseName(this.emulator.getHost().getROMPath().toString());
         if (!Files.exists(saveDataDirectory)) {
             try {
                 Files.createDirectory(saveDataDirectory);
@@ -149,7 +149,7 @@ public abstract class GameBoyCartridge implements Bus {
             return Optional.empty();
         }
         Path saveDataDirectory = optionalSaveDataDirectory.get();
-        String romName = FilenameUtils.getBaseName(this.emulator.getHost().getRomPath().toString());
+        String romName = FilenameUtils.getBaseName(this.emulator.getHost().getROMPath().toString());
         Path saveDataFilePath = saveDataDirectory.resolve("%s.sav".formatted(romName));
         try {
             return Optional.of(Files.readAllBytes(saveDataFilePath));

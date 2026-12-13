@@ -70,32 +70,32 @@ class NES20Database {
         }
 
         @Override
-        public int getProgramRomSize() {
+        public int getProgramROMSize() {
             return this.prgRom.getSize();
         }
 
         @Override
-        public int getCharacterRomSize() {
+        public int getCharacterROMSize() {
             return this.chrRom == null ? 0 : this.chrRom.getSize();
         }
 
         @Override
-        public int getProgramRamSize() {
+        public int getProgramRAMSize() {
             return this.prgRam == null ? 0 : this.prgRam.getSize();
         }
 
         @Override
-        public int getNonVolatileProgramRamSize() {
+        public int getNonVolatileProgramRAMSize() {
             return this.prgNvRam == null ? 0 : this.prgNvRam.getSize();
         }
 
         @Override
-        public int getCharacterRamSize() {
+        public int getCharacterRAMSize() {
             return this.chrRam == null ? 0 : this.chrRam.getSize();
         }
 
         @Override
-        public int getNonVolatileCharacterRamSize() {
+        public int getNonVolatileCharacterRAMSize() {
             return this.chrNvRam == null ? 0 : this.chrNvRam.getSize();
         }
 

@@ -14,7 +14,7 @@ public abstract class Atari2600Cartridge<E extends Atari2600Emulator> {
 
     public Atari2600Cartridge(E emulator) {
         this.emulator = emulator;
-        Optional<byte[]> rom = emulator.getHost().getRom();
+        Optional<byte[]> rom = emulator.getHost().getROM();
         if (rom.isEmpty()) {
             throw new MissingROMException(emulator);
         }

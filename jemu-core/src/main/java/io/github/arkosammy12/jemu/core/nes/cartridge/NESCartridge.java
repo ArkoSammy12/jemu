@@ -35,7 +35,7 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
 
     public NESCartridge(E emulator, INESFile iNESFile) {
         this.emulator = emulator;
-        this.romPath = emulator.getHost().getRomPath().orElseThrow(() -> new ROMInitializationException("Missing ROM path for inserted .NES file!"));
+        this.romPath = emulator.getHost().getROMPath().orElseThrow(() -> new ROMInitializationException("Missing ROM path for inserted .NES file!"));
 
         this.iNESFile = iNESFile;
         this.iNESFileNametableArrangement = this.iNESFile.getHeaderData().getNametableArrangement() ? NESCartridge.NametableArrangement.HORIZONTAL : NESCartridge.NametableArrangement.VERTICAL;
@@ -309,7 +309,7 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
 
     protected boolean savePrgRam() {
         if (this.iNESFile instanceof NES20File nes20File) {
-            return nes20File.getHeaderData().getNonVolatileProgramRamSize() > 0;
+            return nes20File.getHeaderData().getNonVolatileProgramRAMSize() > 0;
         } else {
             return this.iNESFile.getHeaderData().hasBattery();
         }
@@ -317,7 +317,7 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
 
     protected boolean saveChrRam() {
         // TODO: Check if the battery bit is set in case this is the RacerMate mapper, as it does save its CHR-RAM if so
-        return this.iNESFile instanceof NES20File nes20File && nes20File.getHeaderData().getNonVolatileCharacterRamSize() > 0;
+        return this.iNESFile instanceof NES20File nes20File && nes20File.getHeaderData().getNonVolatileCharacterRAMSize() > 0;
     }
 
     public enum NametableArrangement {

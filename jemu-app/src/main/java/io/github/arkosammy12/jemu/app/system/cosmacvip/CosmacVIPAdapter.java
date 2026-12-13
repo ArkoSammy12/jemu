@@ -38,7 +38,7 @@ public class CosmacVIPAdapter extends SystemAdapter implements CosmacVIPHost {
 
     @Override
     protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
-        this.romTitle = initializer.getRomPath().map(path -> path.getFileName().toString()).orElse(null);
+        this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }
 
