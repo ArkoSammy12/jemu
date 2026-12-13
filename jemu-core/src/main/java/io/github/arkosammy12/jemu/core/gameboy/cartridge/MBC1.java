@@ -1,13 +1,12 @@
-package io.github.arkosammy12.jemu.core.gameboy.mbcs;
+package io.github.arkosammy12.jemu.core.gameboy.cartridge;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
-import io.github.arkosammy12.jemu.core.gameboy.GameBoyCartridge;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyEmulator;
 
 import java.util.OptionalInt;
 
-public class MBC1 extends GameBoyCartridge {
+class MBC1 extends GameBoyCartridge {
 
     private boolean ramGate;
     private int bank1 = 1;

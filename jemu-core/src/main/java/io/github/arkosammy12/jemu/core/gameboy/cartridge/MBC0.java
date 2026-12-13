@@ -1,13 +1,12 @@
-package io.github.arkosammy12.jemu.core.gameboy.mbcs;
+package io.github.arkosammy12.jemu.core.gameboy.cartridge;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
-import io.github.arkosammy12.jemu.core.gameboy.GameBoyCartridge;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyEmulator;
 
 import java.util.OptionalInt;
 
-public class MBC0 extends GameBoyCartridge {
+class MBC0 extends GameBoyCartridge {
 
     public MBC0(GameBoyEmulator emulator, int cartridgeType, byte[] romImage) {
         super(emulator, cartridgeType, romImage);

@@ -1,10 +1,10 @@
-package io.github.arkosammy12.jemu.core.gameboy;
+package io.github.arkosammy12.jemu.core.gameboy.cartridge;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 import io.github.arkosammy12.jemu.core.common.SystemHost;
 import io.github.arkosammy12.jemu.core.exceptions.MissingROMException;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
-import io.github.arkosammy12.jemu.core.gameboy.mbcs.*;
+import io.github.arkosammy12.jemu.core.gameboy.GameBoyEmulator;
 import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 import org.tinylog.Logger;

@@ -1,4 +1,4 @@
-package io.github.arkosammy12.jemu.core.gameboy.mbcs;
+package io.github.arkosammy12.jemu.core.gameboy.cartridge;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyEmulator;
@@ -7,7 +7,7 @@ import org.tinylog.Logger;
 
 import java.util.Optional;
 
-public class RTCMBC3 extends MBC3 {
+class RTCMBC3 extends MBC3 {
 
     private static final int CLOCK_FREQUENCY = 32768;
 
