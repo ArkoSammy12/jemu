@@ -3,7 +3,7 @@ package io.github.arkosammy12.jemu.app.system.atari2600;
 import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
-import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
+import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600SystemHost;
 import io.github.arkosammy12.jemu.core.common.Emulator;

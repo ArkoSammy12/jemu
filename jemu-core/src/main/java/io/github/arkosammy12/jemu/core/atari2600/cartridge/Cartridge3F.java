@@ -1,6 +1,5 @@
-package io.github.arkosammy12.jemu.core.atari2600.cartridges;
+package io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
-import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_2;

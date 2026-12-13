@@ -1,5 +1,6 @@
 package io.github.arkosammy12.jemu.core.atari2600;
 
+import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.common.SystemHost;
 
 import java.util.Optional;

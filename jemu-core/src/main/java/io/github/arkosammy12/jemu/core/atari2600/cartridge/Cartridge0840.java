@@ -1,6 +1,5 @@
-package io.github.arkosammy12.jemu.core.atari2600.cartridges;
+package io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
-import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
 public class Cartridge0840<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {

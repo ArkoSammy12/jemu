@@ -1,5 +1,6 @@
 package io.github.arkosammy12.jemu.core.atari2600;
 
+import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.hardware.MOS6532;

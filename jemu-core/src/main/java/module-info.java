@@ -27,5 +27,6 @@ module jemu.core {
     exports io.github.arkosammy12.jemu.core.commodore64.tape;
 
     exports io.github.arkosammy12.jemu.core.util;
+    exports io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
 }

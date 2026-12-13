@@ -1,7 +1,7 @@
 package io.github.arkosammy12.jemu.app.system.atari2600;
 
 import com.google.gson.annotations.SerializedName;
-import io.github.arkosammy12.jemu.core.atari2600.Atari2600Cartridge;
+import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600SystemHost;
 

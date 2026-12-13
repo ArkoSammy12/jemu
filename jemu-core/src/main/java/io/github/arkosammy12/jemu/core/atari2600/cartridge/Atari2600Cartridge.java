@@ -1,6 +1,7 @@
-package io.github.arkosammy12.jemu.core.atari2600;
+package io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
-import io.github.arkosammy12.jemu.core.atari2600.cartridges.*;
+import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
+import io.github.arkosammy12.jemu.core.atari2600.Atari2600SystemHost;
 import io.github.arkosammy12.jemu.core.exceptions.MissingROMException;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
 
