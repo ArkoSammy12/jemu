@@ -6,10 +6,14 @@ import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_16;
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
-public class NES20File extends ExtendedINESFile {
+public final class NES20File extends ExtendedINESFile {
 
-    public <E extends NESEmulator> NES20File(E emulator, byte[] file) {
-        super(emulator, file);
+    public NES20File(byte[] file) {
+        super(file);
+    }
+
+    public NES20File(NESFileHeaderData nesFileHeaderData, byte[] file) {
+        super(nesFileHeaderData, file);
     }
 
     public static int parseNes20ProgramRomSizeBytes(byte[] file) {

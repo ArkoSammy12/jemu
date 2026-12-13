@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.app.system.nes;
 
 import com.fasterxml.jackson.annotation.JsonRootName;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
-import io.github.arkosammy12.jemu.core.nes.ines.CartridgeInfo;
+import io.github.arkosammy12.jemu.core.nes.ines.NESFileHeaderData;
 import org.jetbrains.annotations.Nullable;
 import tools.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty;
@@ -24,7 +24,7 @@ class NES20Database {
         return this.games;
     }
 
-    static class Game implements CartridgeInfo {
+    static class Game implements NESFileHeaderData {
 
         @JacksonXmlProperty(localName = "prgrom")
         private CartridgeRomSection prgRom;

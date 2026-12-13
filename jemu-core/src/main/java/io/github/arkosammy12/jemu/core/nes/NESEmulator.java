@@ -56,9 +56,9 @@ public class NESEmulator implements Emulator, NMOS6502.SystemBus, Resetable {
         }
 
         byte[] rom = optionalROM.get();
-        this.cartridge = NESCartridge.getCartridge(this, INESFile.getINESFile(this, rom));
+        this.cartridge = NESCartridge.getCartridge(this, this.systemHost.getINESFile(rom));
 
-        this.tvSystem = this.cartridge.getINESFile().getTVSystem();
+        this.tvSystem = this.cartridge.getINESFile().getHeaderData().getTVSystem();
         boolean deriveCyclesFromMasterClock;
         switch (this.tvSystem) {
             case NTSC, MULTIPLE_REGION -> {
@@ -122,7 +122,7 @@ public class NESEmulator implements Emulator, NMOS6502.SystemBus, Resetable {
                 if (this.cartridge != null) {
                     this.cartridge.save();
                 }
-                this.cartridge = NESCartridge.getCartridge(this, INESFile.getINESFile(this, newRom));
+                this.cartridge = NESCartridge.getCartridge(this, this.systemHost.getINESFile(newRom));
             });
 
             this.ricohCore.reset();

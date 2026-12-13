@@ -22,7 +22,7 @@ public class UxROMCartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     public UxROMCartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        this.hasBusConflicts = switch (iNESFile.getSubmapperNumber()) {
+        this.hasBusConflicts = switch (iNESFile.getHeaderData().getSubmapperNumber()) {
             case 0, 2 -> true;
             default -> false;
         };

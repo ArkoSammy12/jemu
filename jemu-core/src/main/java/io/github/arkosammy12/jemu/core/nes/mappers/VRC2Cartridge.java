@@ -46,23 +46,23 @@ public class VRC2Cartridge<E extends NESEmulator> extends NESCartridge<E> {
     }
 
     protected int getA0Bit() {
-        return switch (this.iNESFile.getMapperNumber()) {
+        return switch (this.iNESFile.getHeaderData().getMapperNumber()) {
             case 23 -> 0;
             case 22, 25 -> 1;
-            default -> throw new EmulatorException("Invalid mapper number %d for VRC2!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new EmulatorException("Invalid mapper number %d for VRC2!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
     }
 
     protected int getA1Bit() {
-        return switch (this.iNESFile.getMapperNumber()) {
+        return switch (this.iNESFile.getHeaderData().getMapperNumber()) {
             case 23 -> 1;
             case 22, 25 -> 0;
-            default -> throw new EmulatorException("Invalid mapper number %d for VRC2!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new EmulatorException("Invalid mapper number %d for VRC2!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
     }
 
     protected ToIntBiIntFunction getSetChrSelectLowFunction() {
-        if (this.iNESFile.getMapperNumber() == 22) {
+        if (this.iNESFile.getHeaderData().getMapperNumber() == 22) {
             return (chrSelect, value) -> (chrSelect & 0b011111000) | ((value >>> 1) & 0b111);
         } else {
             return (chrSelect, value) -> (chrSelect & 0b111110000) | (value & 0b1111);
@@ -71,7 +71,7 @@ public class VRC2Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     protected ToIntBiIntFunction getSetChrSelectHighFunction() {
         // VRC2 only has 4 high bits of CHR select
-        if (this.iNESFile.getMapperNumber() == 22) {
+        if (this.iNESFile.getHeaderData().getMapperNumber() == 22) {
             return (chrSelect, value) -> ((value & 0b01111) << 3) | (chrSelect & 0b000000111);
         } else {
             return (chrSelect, value) -> ((value & 0b01111) << 4) | (chrSelect & 0b000001111);

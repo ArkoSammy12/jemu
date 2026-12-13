@@ -52,7 +52,7 @@ public class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     public MMC3Cartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        if (iNESFile.hasAlternativeNametableLayout()) {
+        if (iNESFile.getHeaderData().hasAlternativeNametableLayout()) {
             this.nametableArrangementSupplier = () -> NametableArrangement.FOUR_SCREEN;
         } else {
             this.nametableArrangementSupplier = () -> this.nametableArrangement;
@@ -62,7 +62,7 @@ public class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     @Override
     protected VRAMSize getVRAMSize() {
-        return this.iNESFile.hasAlternativeNametableLayout() ? VRAMSize.KB_4 : VRAMSize.KB_2;
+        return this.iNESFile.getHeaderData().hasAlternativeNametableLayout() ? VRAMSize.KB_4 : VRAMSize.KB_2;
     }
 
     @Override

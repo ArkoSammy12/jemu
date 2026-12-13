@@ -16,14 +16,14 @@ public class INESMapper218Cartridge<E extends NESEmulator> extends NESCartridge<
 
     public INESMapper218Cartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        if (iNESFile.hasAlternativeNametableLayout()) {
-            if (iNESFile.getNametableArrangement()) {
+        if (iNESFile.getHeaderData().hasAlternativeNametableLayout()) {
+            if (iNESFile.getHeaderData().getNametableArrangement()) {
                 ciramWiring = CIRAMWiring.PPU_A13;
             } else {
                 ciramWiring = CIRAMWiring.PPU_A12;
             }
         } else {
-            if (iNESFile.getNametableArrangement()) {
+            if (iNESFile.getHeaderData().getNametableArrangement()) {
                 ciramWiring = CIRAMWiring.PPU_A10;
             } else {
                 ciramWiring = CIRAMWiring.PPU_A11;

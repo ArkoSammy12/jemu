@@ -4,10 +4,14 @@ import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
-public class ExtendedINESFile extends INESFile {
+public sealed class ExtendedINESFile extends INESFile permits NES20File {
 
-    public <E extends NESEmulator> ExtendedINESFile(E emulator, byte[] file) {
-        super(emulator, file);
+    public ExtendedINESFile(byte[] file) {
+        super(file);
+    }
+
+    public ExtendedINESFile(NESFileHeaderData nesFileHeaderData, byte[] file) {
+        super(nesFileHeaderData, file);
     }
 
     protected int getMapperNumber(byte[] file) {

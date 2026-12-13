@@ -1,6 +1,7 @@
 package io.github.arkosammy12.jemu.core.nes.ines;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
+import io.github.arkosammy12.jemu.core.nes.NESCartridge;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,26 +11,20 @@ import java.util.Optional;
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_16;
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
-public class INESFile {
+public sealed class INESFile permits ExtendedINESFile {
 
-    private final boolean nametableArrangement;
-    private final boolean hasBattery;
-    private final boolean hasAlternativeNametableLayout;
     private final byte[] programRomData;
     private final byte @Nullable [] characterRomData;
     private final byte @Nullable [] byteTrainer;
 
-    private final int mapperNumber;
-    private final int submapperNumber;
-    private final int programRamSizeBytes;
-    private final int nonVolatileProgramRamSizeBytes;
-    private final int characterRamSizeBytes;
-    private final int nonVolatileCharacterRamSizeBytes;
-    private final NESEmulator.TVSystem tvSystem;
+    private final NESFileHeaderData nesFileHeaderData;
 
-    public <E extends NESEmulator> INESFile(E emulator, byte[] file) {
+    public INESFile(byte[] file) {
+        this(null, file);
+    }
 
-        int flags6 = (int) file[6] & 0xFF;;
+    public INESFile(NESFileHeaderData nesFileHeaderData, byte[] file) {
+        int flags6 = (int) file[6] & 0xFF;
         boolean hasByeTrainer = (flags6 & (1 << 2)) != 0;
 
         int programRomDataBeginIndex = 16;
@@ -61,31 +56,83 @@ public class INESFile {
             System.arraycopy(file, characterRomDataBeginIndex, this.characterRomData, 0, this.characterRomData.length);
         }
 
-        Optional<CartridgeInfo> externalCartridgeInfo = emulator.getHost().getExternalCartridgeInfo(programRomSizeBytes + characterRomSizeBytes, hasByeTrainer);
-        if (externalCartridgeInfo.isPresent()) {
-            CartridgeInfo cartridgeInfo = externalCartridgeInfo.get();
-            this.mapperNumber = cartridgeInfo.getMapperNumber();
-            this.submapperNumber = cartridgeInfo.getSubmapperNumber();
-            this.programRamSizeBytes = cartridgeInfo.getProgramRamSize();
-            this.characterRamSizeBytes = cartridgeInfo.getCharacterRamSize();
-            this.nonVolatileProgramRamSizeBytes = cartridgeInfo.getNonVolatileProgramRamSize();
-            this.nonVolatileCharacterRamSizeBytes = cartridgeInfo.getNonVolatileCharacterRamSize();
-            this.tvSystem = cartridgeInfo.getTVSystem();
-            this.nametableArrangement = cartridgeInfo.getNametableArrangement();
-            this.hasBattery = cartridgeInfo.hasBattery();
-            this.hasAlternativeNametableLayout = cartridgeInfo.hasAlternativeNametableLayout();
-        } else {
-            this.mapperNumber = this.getMapperNumber(file);
-            this.submapperNumber = this.getSubmapperNumber(file);
-            this.programRamSizeBytes = this.getProgramRamSize(file);
-            this.characterRamSizeBytes = this.getCharacterRamSize(file);
-            this.nonVolatileProgramRamSizeBytes = this.getNonVolatileProgramRamSize(file);
-            this.nonVolatileCharacterRamSizeBytes = this.getNonVolatileCharacterRamSize(file);
-            this.tvSystem = this.getTVSystem(file);
-            this.nametableArrangement = (flags6 & 1) != 0;
-            this.hasBattery = (flags6 & (1 << 1)) != 0;
-            this.hasAlternativeNametableLayout = (flags6 & (1 << 3)) != 0;
-        }
+        this.nesFileHeaderData = nesFileHeaderData != null ? nesFileHeaderData : this.getINESFileHeaderData(file);
+    }
+
+    private NESFileHeaderData getINESFileHeaderData(byte[] file) {
+        int flags6 = (int) file[6] & 0xFF;
+        int mapperNumber = this.getMapperNumber(file);
+        int submapperNumber = this.getSubmapperNumber(file);
+        int programRamSizeBytes = this.getProgramRamSize(file);
+        int characterRamSizeBytes = this.getCharacterRamSize(file);
+        int nonVolatileProgramRamSize = this.getNonVolatileProgramRamSize(file);
+        int nonVolatileCharacterRamSize = this.getNonVolatileCharacterRamSize(file);
+        NESEmulator.TVSystem tvSystem = this.getTVSystem(file);
+        boolean nametableArrangement = (flags6 & 1) != 0;
+        boolean hasBattery = (flags6 & (1 << 1)) != 0;
+        boolean hasAlternativeNametableLayout = (flags6 & (1 << 3)) != 0;
+
+        return new NESFileHeaderData() {
+            @Override
+            public int getProgramRomSize() {
+                return programRomData.length;
+            }
+
+            @Override
+            public int getCharacterRomSize() {
+                return characterRomData == null ? 0 : characterRomData.length;
+            }
+
+            @Override
+            public int getProgramRamSize() {
+                return programRamSizeBytes;
+            }
+
+            @Override
+            public int getNonVolatileProgramRamSize() {
+                return nonVolatileProgramRamSize;
+            }
+
+            @Override
+            public int getCharacterRamSize() {
+                return characterRamSizeBytes;
+            }
+
+            @Override
+            public int getNonVolatileCharacterRamSize() {
+                return nonVolatileCharacterRamSize;
+            }
+
+            @Override
+            public int getMapperNumber() {
+                return mapperNumber;
+            }
+
+            @Override
+            public int getSubmapperNumber() {
+                return submapperNumber;
+            }
+
+            @Override
+            public boolean getNametableArrangement() {
+                return nametableArrangement;
+            }
+
+            @Override
+            public boolean hasAlternativeNametableLayout() {
+                return hasAlternativeNametableLayout;
+            }
+
+            @Override
+            public boolean hasBattery() {
+                return hasBattery;
+            }
+
+            @Override
+            public NESEmulator.TVSystem getTVSystem() {
+                return tvSystem;
+            }
+        };
     }
 
     protected int getProgramRomSizeBytes(byte[] file) {
@@ -136,90 +183,16 @@ public class INESFile {
         return Optional.ofNullable(this.byteTrainer == null ? null : Arrays.copyOf(this.byteTrainer, this.byteTrainer.length));
     }
 
-    public int getMapperNumber() {
-        return this.mapperNumber;
-    }
-
-    public int getSubmapperNumber() {
-        return this.submapperNumber;
-    }
-
-    public int getProgramRamSize() {
-        return this.programRamSizeBytes;
-    }
-
-    public int getCharacterRamSize() {
-        return this.characterRamSizeBytes;
-    }
-
-    public int getNonVolatileProgramRamSizeBytes() {
-        return this.nonVolatileProgramRamSizeBytes;
-    }
-
-    public int getNonVolatileCharacterRamSizeBytes() {
-        return this.nonVolatileCharacterRamSizeBytes;
+    public NESFileHeaderData getHeaderData() {
+        return this.nesFileHeaderData;
     }
 
     public int getTotalProgramRamSize() {
-        return this.getProgramRamSize() + this.getNonVolatileProgramRamSizeBytes();
+        return this.getHeaderData().getProgramRamSize() + this.getHeaderData().getNonVolatileProgramRamSize();
     }
 
     public int getTotalCharacterRamSize() {
-        return this.getCharacterRamSize() + this.getNonVolatileCharacterRamSizeBytes();
-    }
-
-    public boolean getNametableArrangement() {
-        return this.nametableArrangement;
-    }
-
-    public boolean hasBattery() {
-        return this.hasBattery;
-    }
-
-    public boolean hasAlternativeNametableLayout() {
-        return this.hasAlternativeNametableLayout;
-    }
-
-    public NESEmulator.TVSystem getTVSystem() {
-        return this.tvSystem;
-    }
-
-    public static <E extends NESEmulator> INESFile getINESFile(E emulator, byte[] file) {
-        try {
-            int maskedByte7 = (int) file[7] & 0x0C;
-            boolean bytes12To15AreZero = true;
-            for (int i = 12; i <= 15; i++) {
-                if (((int) file[i] & 0xFF) != 0) {
-                    bytes12To15AreZero = false;
-                    break;
-                }
-            }
-
-            boolean hasByeTrainer = (((int) file[6] & 0xFF) & (1 << 2)) != 0;
-            int programRomSizeBytes = NES20File.parseNes20ProgramRomSizeBytes(file);
-            int characterRomSizeBytes = NES20File.parseNes20CharacterRomSizeBytes(file);
-
-            int finalIndex = 16;
-            if (hasByeTrainer) {
-                finalIndex += 512;
-            }
-
-            finalIndex += programRomSizeBytes;
-            finalIndex += characterRomSizeBytes;
-
-            if (maskedByte7 == 0x08 && finalIndex <= file.length) {
-                return new NES20File(emulator, file);
-            } else if (maskedByte7 == 0x04) {
-                return new INESFile(emulator, file);
-            } else if (maskedByte7 == 0x00 && bytes12To15AreZero) {
-                return new ExtendedINESFile(emulator, file);
-            } else {
-                return new INESFile(emulator, file);
-            }
-
-        } catch (ArrayIndexOutOfBoundsException e) {
-            throw new EmulatorException("Error initializing from iNES file!", e);
-        }
+        return this.getHeaderData().getCharacterRamSize() + this.getHeaderData().getNonVolatileCharacterRamSize();
     }
 
 }

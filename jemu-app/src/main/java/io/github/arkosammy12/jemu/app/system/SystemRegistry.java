@@ -15,6 +15,7 @@ import io.github.arkosammy12.jemu.app.system.atari2600.Atari2600Manager;
 import io.github.arkosammy12.jemu.app.system.atari2600.Atari2600Settings;
 import io.github.arkosammy12.jemu.app.system.gameboy.GameBoySettings;
 import io.github.arkosammy12.jemu.app.system.nes.NESManager;
+import io.github.arkosammy12.jemu.app.system.nes.NESSettings;
 import io.github.arkosammy12.jemu.app.system.rcastudioii.RCAStudioIIManager;
 import io.github.arkosammy12.jemu.core.cosmacvip.CosmacVIPHost;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyHost;
@@ -174,6 +175,9 @@ public final class SystemRegistry implements SystemCatalog {
         @SerializedName("commodore64")
         private volatile Commodore64Settings commodore64Settings = new Commodore64Settings();
 
+        @SerializedName("nes")
+        private volatile NESSettings nesSettings = new NESSettings();
+
         public Chip8Settings getChip8Settings() {
             return this.chip8Settings;
         }
@@ -188,6 +192,10 @@ public final class SystemRegistry implements SystemCatalog {
 
         public Commodore64Settings getCommodore64Settings() {
             return this.commodore64Settings;
+        }
+
+        public NESSettings getNESSettings() {
+            return this.nesSettings;
         }
 
     }

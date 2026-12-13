@@ -51,15 +51,15 @@ public class VRC6Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     public VRC6Cartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        this.a0Bit = switch (iNESFile.getMapperNumber()) {
+        this.a0Bit = switch (iNESFile.getHeaderData().getMapperNumber()) {
             case 24 -> 0;
             case 26 -> 1;
-            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC6!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC6!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
-        this.a1Bit = switch (iNESFile.getMapperNumber()) {
+        this.a1Bit = switch (iNESFile.getHeaderData().getMapperNumber()) {
             case 24 -> 1;
             case 26 -> 0;
-            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC6!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC6!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
     }
 

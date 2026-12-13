@@ -20,45 +20,45 @@ public class VRC4Cartridge<E extends NESEmulator> extends VRC2Cartridge<E> {
 
     @Override
     protected int getA0Bit() {
-        return switch (this.iNESFile.getMapperNumber()) {
-            case 21 -> switch (this.iNESFile.getSubmapperNumber()) {
+        return switch (this.iNESFile.getHeaderData().getMapperNumber()) {
+            case 21 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 1;
                 case 2 -> 6;
-                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            case 23 -> switch (this.iNESFile.getSubmapperNumber()) {
+            case 23 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 0;
                 case 2 -> 2;
-                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            case 25 -> switch (this.iNESFile.getSubmapperNumber()) {
+            case 25 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 1;
                 case 2 -> 3;
-                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new ROMInitializationException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC4!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new ROMInitializationException("Invalid mapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
     }
 
     @Override
     protected int getA1Bit() {
-        return switch (this.iNESFile.getMapperNumber()) {
-            case 21 -> switch (this.iNESFile.getSubmapperNumber()) {
+        return switch (this.iNESFile.getHeaderData().getMapperNumber()) {
+            case 21 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 2;
                 case 2 -> 7;
-                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            case 23 -> switch (this.iNESFile.getSubmapperNumber()) {
+            case 23 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 1;
                 case 2 -> 3;
-                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            case 25 -> switch (this.iNESFile.getSubmapperNumber()) {
+            case 25 -> switch (this.iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> 0;
                 case 2 -> 2;
-                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getSubmapperNumber()));
+                default -> throw new EmulatorException("Invalid submapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getSubmapperNumber()));
             };
-            default -> throw new EmulatorException("Invalid mapper number %d for VRC4!".formatted(this.iNESFile.getMapperNumber()));
+            default -> throw new EmulatorException("Invalid mapper number %d for VRC4!".formatted(this.iNESFile.getHeaderData().getMapperNumber()));
         };
     }
 

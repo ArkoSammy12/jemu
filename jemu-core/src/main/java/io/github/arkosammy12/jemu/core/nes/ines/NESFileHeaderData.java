@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.nes.ines;
 
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 
-public interface CartridgeInfo {
+public interface NESFileHeaderData {
 
     int getProgramRomSize();
 

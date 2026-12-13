@@ -23,7 +23,7 @@ public class INESMapper71Cartridge<E extends NESEmulator> extends NESCartridge<E
 
     public INESMapper71Cartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        if (iNESFile.getSubmapperNumber() == 1) {
+        if (iNESFile.getHeaderData().getSubmapperNumber() == 1) {
             this.nametableArrangementSupplier = () -> this.nametableArrangement;
         } else {
             this.nametableArrangementSupplier = () -> this.iNESFileNametableArrangement;

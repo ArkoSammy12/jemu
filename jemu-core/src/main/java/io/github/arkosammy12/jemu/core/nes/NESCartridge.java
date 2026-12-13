@@ -38,7 +38,7 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
         this.romPath = emulator.getHost().getRomPath().orElseThrow(() -> new ROMInitializationException("Missing ROM path for inserted .NES file!"));
 
         this.iNESFile = iNESFile;
-        this.iNESFileNametableArrangement = this.iNESFile.getNametableArrangement() ? NESCartridge.NametableArrangement.HORIZONTAL : NESCartridge.NametableArrangement.VERTICAL;
+        this.iNESFileNametableArrangement = this.iNESFile.getHeaderData().getNametableArrangement() ? NESCartridge.NametableArrangement.HORIZONTAL : NESCartridge.NametableArrangement.VERTICAL;
 
         byte[] programRomData = iNESFile.getProgramRom();
         this.programROM = Arrays.copyOf(programRomData, programRomData.length);
@@ -73,15 +73,15 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
     }
 
     public static <E extends NESEmulator> NESCartridge<E> getCartridge(E emulator, INESFile iNESFile) {
-        int mapperNumber = iNESFile.getMapperNumber();
-        int subMapperNumber = iNESFile.getSubmapperNumber();
+        int mapperNumber = iNESFile.getHeaderData().getMapperNumber();
+        int subMapperNumber = iNESFile.getHeaderData().getSubmapperNumber();
         return switch (mapperNumber) {
             case 0 -> new NROMCartridge<>(emulator, iNESFile);
             case 1 -> new MMC1Cartridge<>(emulator, iNESFile);
             case 2 -> new UxROMCartridge<>(emulator, iNESFile);
             case 3 -> new CNROMCartridge<>(emulator, iNESFile);
             case 4 -> {
-                if (iNESFile.getSubmapperNumber() == 1) {
+                if (iNESFile.getHeaderData().getSubmapperNumber() == 1) {
                     yield new MMC6Cartridge<>(emulator, iNESFile);
                 } else {
                     yield new MMC3Cartridge<>(emulator, iNESFile);
@@ -109,7 +109,7 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
             };
             case 24, 26 -> new VRC6Cartridge<>(emulator, iNESFile);
             case 28 -> new Action53Cartridge<>(emulator, iNESFile);
-            case 34 -> switch (iNESFile.getSubmapperNumber()) {
+            case 34 -> switch (iNESFile.getHeaderData().getSubmapperNumber()) {
                 case 1 -> new NINA0012Cartridge<>(emulator, iNESFile);
                 case 2 -> new BNROMCartridge<>(emulator, iNESFile);
                 default -> {
@@ -309,15 +309,15 @@ public abstract class NESCartridge<E extends NESEmulator> implements Bus {
 
     protected boolean savePrgRam() {
         if (this.iNESFile instanceof NES20File nes20File) {
-            return nes20File.getNonVolatileProgramRamSizeBytes() > 0;
+            return nes20File.getHeaderData().getNonVolatileProgramRamSize() > 0;
         } else {
-            return this.iNESFile.hasBattery();
+            return this.iNESFile.getHeaderData().hasBattery();
         }
     }
 
     protected boolean saveChrRam() {
         // TODO: Check if the battery bit is set in case this is the RacerMate mapper, as it does save its CHR-RAM if so
-        return this.iNESFile instanceof NES20File nes20File && nes20File.getNonVolatileCharacterRamSizeBytes() > 0;
+        return this.iNESFile instanceof NES20File nes20File && nes20File.getHeaderData().getNonVolatileCharacterRamSize() > 0;
     }
 
     public enum NametableArrangement {

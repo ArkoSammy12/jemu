@@ -20,7 +20,7 @@ public class AxROMCartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     public AxROMCartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        this.hasBusConflicts = iNESFile.getSubmapperNumber() == 2;
+        this.hasBusConflicts = iNESFile.getHeaderData().getSubmapperNumber() == 2;
     }
 
     @Override

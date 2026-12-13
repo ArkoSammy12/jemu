@@ -21,7 +21,7 @@ public class CNROMCartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     public CNROMCartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);
-        this.hasBusConflict = switch (iNESFile.getSubmapperNumber()) {
+        this.hasBusConflict = switch (iNESFile.getHeaderData().getSubmapperNumber()) {
             case 0, 2 -> true;
             default -> false;
         };

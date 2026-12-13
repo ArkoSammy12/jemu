@@ -33,7 +33,11 @@ public class SettingsWindow extends JFrame {
         jTabbedPane.add(new VideoSettingsPanel(mainWindow, eventPublisher), "Video");
 
         for (SystemDescriptor systemDescriptor : mainWindow.getSystemCatalog().getSystemDescriptors()) {
-            systemDescriptor.getSettingsWindowContents().ifPresent(contentsSupplier -> jTabbedPane.add(contentsSupplier.apply(eventPublisher), systemDescriptor.getName()));
+            systemDescriptor.getSettingsWindowContents().ifPresent(contentsSupplier -> {
+                JPanel contents = contentsSupplier.apply(eventPublisher);
+                String panelName = contents.getName();
+                jTabbedPane.add(contents, panelName != null ? panelName : systemDescriptor.getName());
+            });
         }
 
         contentPanel.add(jTabbedPane);
