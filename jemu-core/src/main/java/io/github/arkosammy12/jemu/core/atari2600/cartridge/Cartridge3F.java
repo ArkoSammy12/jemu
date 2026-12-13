@@ -4,7 +4,7 @@ import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_2;
 
-public class Cartridge3F<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
+class Cartridge3F<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
 
     private static final int ARM_MASK = 0x00C0;
 

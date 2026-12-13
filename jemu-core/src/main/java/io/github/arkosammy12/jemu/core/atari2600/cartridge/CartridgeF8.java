@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
-public class CartridgeF8<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
+class CartridgeF8<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
 
     private int bankBits = 0b0__0000_0000_0000;
 

@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
-public class CartridgeFA<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
+class CartridgeFA<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
 
     private final byte[] ram = new byte[256];
 

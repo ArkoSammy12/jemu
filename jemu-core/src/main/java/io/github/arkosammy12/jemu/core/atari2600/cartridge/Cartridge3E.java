@@ -4,7 +4,7 @@ import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.*;
 
-public class Cartridge3E<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
+class Cartridge3E<E extends Atari2600Emulator> extends Atari2600Cartridge<E> {
 
     private final byte[] ram = new byte[32 * KB_1];
     private final int lastRomBankBits;
