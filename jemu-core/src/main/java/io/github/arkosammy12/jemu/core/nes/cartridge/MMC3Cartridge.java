@@ -1,7 +1,6 @@
 package io.github.arkosammy12.jemu.core.nes.mappers;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
-import io.github.arkosammy12.jemu.core.nes.NESCartridge;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 import io.github.arkosammy12.jemu.core.util.ActionSignal;
@@ -14,7 +13,7 @@ import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_START;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_END;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_START;
 
-public class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
+class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     protected static final int A12 = 1 << 12;
 

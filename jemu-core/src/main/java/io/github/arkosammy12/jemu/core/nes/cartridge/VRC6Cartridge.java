@@ -2,7 +2,6 @@ package io.github.arkosammy12.jemu.core.nes.mappers;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
-import io.github.arkosammy12.jemu.core.nes.NESCartridge;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 
@@ -11,7 +10,7 @@ import java.util.Optional;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.*;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_END;
 
-public class VRC6Cartridge<E extends NESEmulator> extends NESCartridge<E> {
+class VRC6Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     private static final double NES_PULSE_FULL_VOLUME = 95.88 / ((8128.0 / 15.0) + 100.0);
     private static final double VRC6_PULSE_FULL_VOLUME = 15.0 / 61.0;

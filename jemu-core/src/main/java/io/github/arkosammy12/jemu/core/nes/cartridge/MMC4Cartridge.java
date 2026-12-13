@@ -3,7 +3,7 @@ package io.github.arkosammy12.jemu.core.nes.mappers;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 
-public class MMC4Cartridge<E extends NESEmulator> extends MMC2Cartridge<E> {
+class MMC4Cartridge<E extends NESEmulator> extends MMC2Cartridge<E> {
 
     public MMC4Cartridge(E emulator, INESFile iNESFile) {
         super(emulator, iNESFile);

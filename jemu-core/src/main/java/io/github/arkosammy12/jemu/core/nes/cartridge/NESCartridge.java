@@ -1,10 +1,10 @@
-package io.github.arkosammy12.jemu.core.nes;
+package io.github.arkosammy12.jemu.core.nes.mappers;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
+import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 import io.github.arkosammy12.jemu.core.nes.ines.NES20File;
-import io.github.arkosammy12.jemu.core.nes.mappers.*;
 import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 import org.tinylog.Logger;

@@ -3,7 +3,7 @@ package io.github.arkosammy12.jemu.core.nes.mappers;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 
-public class MMC6Cartridge<E extends NESEmulator> extends MMC3Cartridge<E> {
+class MMC6Cartridge<E extends NESEmulator> extends MMC3Cartridge<E> {
 
     private boolean prgRamEnabled;
     private boolean allowPrgRamWritesFirstHalf;

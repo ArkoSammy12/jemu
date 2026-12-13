@@ -7,7 +7,7 @@ import java.util.List;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
-public class SimonsBASICCartridge<E extends Commodore64Emulator> extends Commodore64Cartridge<E> {
+class SimonsBASICCartridge<E extends Commodore64Emulator> extends Commodore64Cartridge<E> {
 
     private final byte[] romL = new byte[KB_8];
     private final byte[] romH = new byte[KB_8];

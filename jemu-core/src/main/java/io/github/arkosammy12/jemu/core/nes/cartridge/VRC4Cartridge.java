@@ -8,7 +8,7 @@ import io.github.arkosammy12.jemu.core.util.ToIntBiIntFunction;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_2;
 
-public class VRC4Cartridge<E extends NESEmulator> extends VRC2Cartridge<E> {
+class VRC4Cartridge<E extends NESEmulator> extends VRC2Cartridge<E> {
 
     private boolean wramControl;
     private boolean swapMode;

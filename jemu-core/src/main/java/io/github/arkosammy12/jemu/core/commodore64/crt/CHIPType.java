@@ -1,6 +1,6 @@
 package io.github.arkosammy12.jemu.core.commodore64.crt;
 
-public enum CHIPType {
+enum CHIPType {
     ROM(0),
     RAM(1),
     FLASH_ROM(2),

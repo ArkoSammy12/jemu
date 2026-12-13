@@ -1,7 +1,6 @@
 package io.github.arkosammy12.jemu.core.nes.mappers;
 
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
-import io.github.arkosammy12.jemu.core.nes.NESCartridge;
 import io.github.arkosammy12.jemu.core.nes.NESEmulator;
 import io.github.arkosammy12.jemu.core.nes.ines.INESFile;
 
@@ -12,7 +11,7 @@ import static io.github.arkosammy12.jemu.core.nes.RP2C02.CIRAM_START;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_END;
 import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_START;
 
-public class Action53Cartridge<E extends NESEmulator> extends NESCartridge<E> {
+class Action53Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     private static final int[][][] PRG_BANK_LUT = new int[2][16][3];
 

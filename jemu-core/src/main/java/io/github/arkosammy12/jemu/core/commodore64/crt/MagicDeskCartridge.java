@@ -7,7 +7,7 @@ import java.util.List;
 
 import static io.github.arkosammy12.jemu.core.util.ByteSizes.KB_8;
 
-public class MagicDeskCartridge<E extends Commodore64Emulator> extends Commodore64Cartridge<E> {
+class MagicDeskCartridge<E extends Commodore64Emulator> extends Commodore64Cartridge<E> {
 
     private final byte[] rom;
 

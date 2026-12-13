@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class T64Image implements TapeImage {
+class T64Image implements TapeImage {
 
     private static final double PAL_SHORT_HALF_PERIOD_S = 182.7 * 0.000001;
     private static final double PAL_MEDIUM_HALF_PERIOD_S = 265.7 * 0.000001;

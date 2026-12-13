@@ -5,7 +5,7 @@ import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TAPImage implements TapeImage {
+class TAPImage implements TapeImage {
 
     private final int[] pulseLengths;
 
