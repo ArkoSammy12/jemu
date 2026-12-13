@@ -59,6 +59,17 @@ public sealed class INESFile permits ExtendedINESFile {
         this.nesFileHeaderData = nesFileHeaderData != null ? nesFileHeaderData : this.getINESFileHeaderData(file);
     }
 
+    protected INESFile(INESFile iNESFile, NESFileHeaderData nesFileHeaderData) {
+        this.programRomData = Arrays.copyOf(iNESFile.programRomData, iNESFile.programRomData.length);
+        this.characterRomData = iNESFile.characterRomData == null ? null : Arrays.copyOf(iNESFile.characterRomData, iNESFile.characterRomData.length);
+        this.byteTrainer = iNESFile.byteTrainer == null ? null : Arrays.copyOf(iNESFile.byteTrainer, iNESFile.byteTrainer.length);
+        this.nesFileHeaderData = nesFileHeaderData;
+    }
+
+    public INESFile withHeaderData(NESFileHeaderData nesFileHeaderData) {
+        return new INESFile(this, nesFileHeaderData);
+    }
+
     private NESFileHeaderData getINESFileHeaderData(byte[] file) {
         int flags6 = (int) file[6] & 0xFF;
         int mapperNumber = this.getMapperNumber(file);

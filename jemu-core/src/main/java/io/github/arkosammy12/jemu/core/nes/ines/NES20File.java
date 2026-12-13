@@ -16,6 +16,14 @@ public final class NES20File extends ExtendedINESFile {
         super(nesFileHeaderData, file);
     }
 
+    private NES20File(INESFile iNESFile, NESFileHeaderData nesFileHeaderData) {
+        super(iNESFile, nesFileHeaderData);
+    }
+
+    public NES20File withHeaderData(NESFileHeaderData nesFileHeaderData) {
+        return new NES20File(this, nesFileHeaderData);
+    }
+
     public static int parseNes20ProgramRomSizeBytes(byte[] file) {
         int programRomLsb = (int) file[4] & 0xFF;
         int programRomMsb = (int) file[9] & 0x0F;

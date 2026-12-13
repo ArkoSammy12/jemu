@@ -86,35 +86,9 @@ public class NESAdapter extends SystemAdapter implements NESHost {
                 case NEVER -> iNESFile;
                 case OVER_INES_HEADER -> switch (iNESFile) {
                     case NES20File _ -> iNESFile;
-                    case ExtendedINESFile _ -> {
-                        Optional<NESFileHeaderData> databaseData = this.getDatabaseData(iNESFile, file);
-                        if (databaseData.isPresent()) {
-                            yield new ExtendedINESFile(databaseData.get(), file);
-                        } else {
-                            yield iNESFile;
-                        }
-                    }
-                    case INESFile _ -> {
-                        Optional<NESFileHeaderData> databaseData = this.getDatabaseData(iNESFile, file);
-                        if (databaseData.isPresent()) {
-                            yield new INESFile(databaseData.get(), file);
-                        } else {
-                            yield iNESFile;
-                        }
-                    }
+                    case ExtendedINESFile _, INESFile _ -> this.getDatabaseData(iNESFile, file).map(iNESFile::withHeaderData).orElse(iNESFile);
                 };
-                case ALWAYS -> {
-                    Optional<NESFileHeaderData> databaseData = this.getDatabaseData(iNESFile, file);
-                    if (databaseData.isEmpty()) {
-                        yield iNESFile;
-                    } else {
-                        yield switch (iNESFile) {
-                            case NES20File _ -> new NES20File(databaseData.get(), file);
-                            case ExtendedINESFile _ -> new ExtendedINESFile(databaseData.get(), file);
-                            case INESFile _ -> new INESFile(databaseData.get(), file);
-                        };
-                    }
-                }
+                case ALWAYS -> this.getDatabaseData(iNESFile, file).map(iNESFile::withHeaderData).orElse(iNESFile);
             };
 
         } catch (ArrayIndexOutOfBoundsException e) {
