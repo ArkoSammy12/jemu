@@ -65,7 +65,7 @@ public class VP595<E extends CosmacVIPEmulator> implements AudioGenerator {
         if (optionalAudioDriver.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new SampleFrame(this.emulator.getCpu().getQ(), this.frequencyLatch));
+        return Optional.of(new SampleFrame(this.emulator.getCPU().getQ(), this.frequencyLatch));
     }
 
     @Override

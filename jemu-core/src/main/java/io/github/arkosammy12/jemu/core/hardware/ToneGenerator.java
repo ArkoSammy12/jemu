@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-public class ToneGenerator<E extends CDP1802System> implements AudioGenerator {
+public class ToneGenerator<E extends CDP1802.System> implements AudioGenerator {
 
     public static final int SQUARE_WAVE_AMPLITUDE = 4;
 
@@ -68,7 +68,7 @@ public class ToneGenerator<E extends CDP1802System> implements AudioGenerator {
             return Optional.empty();
         }
 
-        return Optional.of(new SampleFrame(this.emulator.getCpu().getQ()));
+        return Optional.of(new SampleFrame(this.emulator.getCPU().getQ()));
     }
 
     @Override

@@ -3,7 +3,6 @@ package io.github.arkosammy12.jemu.core.cosmacvip;
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.hardware.CDP1802;
-import io.github.arkosammy12.jemu.core.hardware.CDP1802System;
 import io.github.arkosammy12.jemu.core.hardware.CDP1861;
 import io.github.arkosammy12.jemu.core.hardware.ToneGenerator;
 
@@ -11,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-public class CosmacVIPEmulator implements CDP1802System, CDP1802.SystemBus, Resetable {
+public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Resetable {
 
     private final CosmacVIPHost host;
     private final CosmacVIPHost.Chip8Interpreter chip8Interpreter;
@@ -104,7 +103,7 @@ public class CosmacVIPEmulator implements CDP1802System, CDP1802.SystemBus, Rese
     }
 
     @Override
-    public CDP1802 getCpu() {
+    public CDP1802 getCPU() {
         return this.cpu;
     }
 

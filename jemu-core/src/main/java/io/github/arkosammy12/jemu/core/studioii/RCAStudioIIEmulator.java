@@ -1,7 +1,6 @@
 package io.github.arkosammy12.jemu.core.studioii;
 
 import io.github.arkosammy12.jemu.core.common.*;
-import io.github.arkosammy12.jemu.core.hardware.CDP1802System;
 import io.github.arkosammy12.jemu.core.hardware.CDP1861;
 import io.github.arkosammy12.jemu.core.hardware.ToneGenerator;
 import io.github.arkosammy12.jemu.core.hardware.CDP1802;
@@ -9,7 +8,7 @@ import io.github.arkosammy12.jemu.core.hardware.CDP1802;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
-public class RCAStudioIIEmulator implements CDP1802System, CDP1802.SystemBus, Resetable {
+public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, Resetable {
 
     private final SystemHost systemHost;
     private String loadedRomFileName = "";
@@ -78,7 +77,7 @@ public class RCAStudioIIEmulator implements CDP1802System, CDP1802.SystemBus, Re
     }
 
     @Override
-    public CDP1802 getCpu() {
+    public CDP1802 getCPU() {
         return this.cpu;
     }
 
