@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-public class ToneGenerator<E extends CDP1802.System> implements AudioGenerator {
+public class RCAToneGenerator<E extends CDP1802.System> implements AudioGenerator {
 
     public static final int SQUARE_WAVE_AMPLITUDE = 4;
 
@@ -21,7 +21,7 @@ public class ToneGenerator<E extends CDP1802.System> implements AudioGenerator {
             0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0
     };
 
-    public ToneGenerator(E emulator) {
+    public RCAToneGenerator(E emulator) {
         this.emulator = emulator;
         this.resampler = new SampleFrameResampler() {
 

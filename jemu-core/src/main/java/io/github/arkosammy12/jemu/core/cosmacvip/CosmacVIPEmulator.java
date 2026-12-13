@@ -4,7 +4,7 @@ import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.hardware.CDP1802;
 import io.github.arkosammy12.jemu.core.hardware.CDP1861;
-import io.github.arkosammy12.jemu.core.hardware.ToneGenerator;
+import io.github.arkosammy12.jemu.core.hardware.RCAToneGenerator;
 
 import java.nio.file.Path;
 import java.util.Optional;
@@ -56,7 +56,7 @@ public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Res
                 this.frameRate = 61;
             } else {
                 this.vdp = new CDP1861<>(this);
-                this.audioGenerator = new ToneGenerator<>(this);
+                this.audioGenerator = new RCAToneGenerator<>(this);
                 this.frameRate = 60;
             }
         } catch (Exception e) {

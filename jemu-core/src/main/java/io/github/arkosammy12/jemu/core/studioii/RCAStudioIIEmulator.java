@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.studioii;
 
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.hardware.CDP1861;
-import io.github.arkosammy12.jemu.core.hardware.ToneGenerator;
+import io.github.arkosammy12.jemu.core.hardware.RCAToneGenerator;
 import io.github.arkosammy12.jemu.core.hardware.CDP1802;
 
 import java.nio.file.Path;
@@ -31,7 +31,7 @@ public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, R
         this.systemHost = systemHost;
         this.cpu = new CDP1802(this);
         this.vdp = new CDP1861<>(this);
-        this.audioGenerator = new ToneGenerator<>(this);
+        this.audioGenerator = new RCAToneGenerator<>(this);
         this.keypad = new RCAStudioIIKeypad();
 
         this.bus = new RCAStudioIIBus();

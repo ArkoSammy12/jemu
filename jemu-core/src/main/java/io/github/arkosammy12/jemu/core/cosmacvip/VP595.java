@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-import static io.github.arkosammy12.jemu.core.hardware.ToneGenerator.SQUARE_WAVE_AMPLITUDE;
+import static io.github.arkosammy12.jemu.core.hardware.RCAToneGenerator.SQUARE_WAVE_AMPLITUDE;
 
 public class VP595<E extends CosmacVIPEmulator> implements AudioGenerator {
 
