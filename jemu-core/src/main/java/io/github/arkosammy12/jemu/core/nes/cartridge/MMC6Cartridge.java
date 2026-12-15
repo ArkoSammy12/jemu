@@ -103,8 +103,14 @@ class MMC6Cartridge<E extends NESEmulator> extends MMC3Cartridge<E> {
     // If making changes to this, also change in MMC3 if needed
     @Override
     public void observePPUAddress(int address) {
+        if (this.h1Counter > 0 && (address & A12) != 0) {
+            this.h1Counter = H1_COUNTER_INITIAL;
+        }
+
         if (address != this.previousPPUAddress) {
-            if ((address & A12) != 0 && (this.previousPPUAddress & A12) == 0 && this.cyclesDown >= 4) {
+            if ((address & A12) != 0 && (this.previousPPUAddress & A12) == 0 && this.a12CyclesDown >= A12_LOW_M2_MINIMUM) {
+                this.h1Counter = H1_COUNTER_INITIAL;
+
                 boolean reloadIrqCounter = this.irqCounter <= 0 || this.irqReload;
                 boolean reloadedToZero = this.irqReload && this.irqCounterReload == 0;
                 if (reloadIrqCounter) {

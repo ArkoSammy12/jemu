@@ -16,6 +16,8 @@ import static io.github.arkosammy12.jemu.core.nes.RP2C02.PALETTE_RAM_START;
 class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
 
     protected static final int A12 = 1 << 12;
+    protected static final int A12_LOW_M2_MINIMUM = 4;
+    protected static final int H1_COUNTER_INITIAL = 3;
 
     private final Supplier<NametableArrangement> nametableArrangementSupplier;
 
@@ -42,10 +44,13 @@ class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
     private int R7;
 
     protected int irqCounter;
+    protected boolean irqRequestReload;
     protected boolean irqReload;
+    protected boolean irqClearRequest;
     private boolean irqSignal;
     protected int previousPPUAddress;
-    protected int cyclesDown = 3;
+    protected int a12CyclesDown = 3;
+    protected int h1Counter = 0;
 
     protected final ActionSignal setIRQSignal;
 
@@ -149,8 +154,10 @@ class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
             if ((address & 1) == 0) {
                 this.irqCounterReload = value & 0xFF;
             } else {
-                this.irqCounter = 0;
-                this.irqReload = true;
+                this.irqCounter |= 0x00;
+                if (!this.irqClearRequest) {
+                    this.irqRequestReload = true;
+                }
             }
         } else if (address >= 0xE000 && address <= 0xFFFF) {
             if ((address & 1) == 0) {
@@ -167,16 +174,27 @@ class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
         if ((this.previousPPUAddress & A12) == 0) {
             // Cap the cyclesDown counter to 10, since we just care that it is at least 4 when clocking the scanline counter.
             // This way we prevent a potential integer overflow.
-            if (this.cyclesDown < 10) {
-                this.cyclesDown++;
+            if (this.a12CyclesDown < 10) {
+                this.a12CyclesDown++;
             }
         } else {
-            this.cyclesDown = 0;
+            this.a12CyclesDown = 0;
+        }
+        if (this.h1Counter > 0) {
+            this.h1Counter--;
         }
     }
 
     @Override
     public void onPPUHalfDot() {
+        if (this.irqClearRequest) {
+            this.irqRequestReload = false;
+        }
+        if (this.h1Counter > 0) {
+            this.irqClearRequest = this.irqReload;
+        } else {
+            this.irqReload = this.irqRequestReload;
+        }
         this.setIRQSignal.tick();
     }
 
@@ -265,16 +283,22 @@ class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
     // If making changes to this, also change in MMC6 if needed
     @Override
     public void observePPUAddress(int address) {
+        if (this.h1Counter > 0 && (address & A12) != 0) {
+            this.h1Counter = H1_COUNTER_INITIAL;
+        }
+
         if (address != this.previousPPUAddress) {
-            if ((address & A12) != 0 && (this.previousPPUAddress & A12) == 0 && this.cyclesDown >= 4) {
+            if ((address & A12) != 0 && (this.previousPPUAddress & A12) == 0 && this.a12CyclesDown >= A12_LOW_M2_MINIMUM) {
+                this.h1Counter = H1_COUNTER_INITIAL;
+
                 if (this.irqCounter <= 0 || this.irqReload) {
                     this.irqCounter = this.irqCounterReload;
-                    this.irqReload = false;
                 } else {
                     this.irqCounter--;
                 }
 
                 if (this.irqCounter <= 0 && this.irqEnabled) {
+                    //IO.println("aaa");
                     this.setIRQSignal.trigger(0);
                 }
             }
