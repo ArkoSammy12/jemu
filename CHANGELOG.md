@@ -9,6 +9,7 @@
   - Add support for the Action53 mapper cartridge.
   - Add support for iNES mapper 38 (BNROM and NINA-001/002).
   - Added "Use Database" setting to select whether the database should always be used, if it should only be used if the `.nes` does not have a NES 2.0 header, or never.
+  - Emulate the MMC3 $C001 write glitch.
   
 - MEGA-CHIP:
   - Change the default IPF from `3000` to `5000`.
