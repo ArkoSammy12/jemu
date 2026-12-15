@@ -115,7 +115,6 @@ class MMC6Cartridge<E extends NESEmulator> extends MMC3Cartridge<E> {
                 boolean reloadedToZero = this.irqReload && this.irqCounterReload == 0;
                 if (reloadIrqCounter) {
                     this.irqCounter = this.irqCounterReload;
-                    this.irqReload = false;
                 } else {
                     this.irqCounter--;
                 }

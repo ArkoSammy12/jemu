@@ -298,7 +298,6 @@ class MMC3Cartridge<E extends NESEmulator> extends NESCartridge<E> {
                 }
 
                 if (this.irqCounter <= 0 && this.irqEnabled) {
-                    //IO.println("aaa");
                     this.setIRQSignal.trigger(0);
                 }
             }
