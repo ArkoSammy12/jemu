@@ -7,6 +7,8 @@ import io.github.arkosammy12.jemu.core.chip8.display.Chip8Display;
 import io.github.arkosammy12.jemu.core.chip8.interpreters.Chip8Interpreter;
 import io.github.arkosammy12.jemu.core.common.*;
 
+import java.io.IOException;
+
 import static io.github.arkosammy12.jemu.core.chip8.interpreters.Chip8Interpreter.*;
 
 public class Chip8Emulator implements Emulator {
@@ -152,7 +154,7 @@ public class Chip8Emulator implements Emulator {
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() throws IOException {
 
     }
 

@@ -7,6 +7,8 @@ import io.github.arkosammy12.jemu.core.hardware.MOS6532;
 import io.github.arkosammy12.jemu.core.hardware.NMOS6507;
 import io.github.arkosammy12.jemu.core.util.MOSIOPort;
 
+import java.io.IOException;
+
 import static io.github.arkosammy12.jemu.core.atari2600.Atari2600Controller.Actions.*;
 
 public class Atari2600Emulator implements Emulator, NMOS6507.SystemBus, MOS6532.SystemBus, TelevisionInterfaceAdaptor.SystemBus {
@@ -221,7 +223,7 @@ public class Atari2600Emulator implements Emulator, NMOS6507.SystemBus, MOS6532.
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() throws IOException {
 
     }
 

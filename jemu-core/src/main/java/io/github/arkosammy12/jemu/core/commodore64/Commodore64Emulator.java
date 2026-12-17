@@ -12,6 +12,7 @@ import io.github.arkosammy12.jemu.core.util.MOSIOPort;
 import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -351,7 +352,7 @@ public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() throws IOException {
 
     }
 
