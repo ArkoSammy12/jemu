@@ -11,6 +11,8 @@ import io.github.arkosammy12.jemu.core.gameboy.GameBoyJoypad;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
+import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.jetbrains.annotations.Nullable;
 
 import javax.sound.sampled.LineUnavailableException;
@@ -19,18 +21,11 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class GameBoyManager extends SystemManager {
 
     private final GameBoyHost.Model gameboyModel;
-
-    @Nullable
-    private volatile GameBoyMenuBarSettings gameBoyMenuBarSettings;
-
-    @Nullable
-    private volatile GameBoyPanelSettings gameBoyPanelSettings;
 
     public GameBoyManager(Jemu jemu, SystemRegistry systemRegistry, GameBoyHost.Model gameboyModel) {
         super(jemu, systemRegistry);
@@ -87,45 +82,19 @@ public class GameBoyManager extends SystemManager {
         return this.systemRegistry.getEmulationSettings().getGameBoySettings();
     }
 
-    private Optional<GameBoyMenuBarSettings> getMenuBarSettings() {
-        return Optional.ofNullable(this.gameBoyMenuBarSettings);
-    }
-
-    private Optional<GameBoyPanelSettings> getPanelSettings() {
-        return Optional.ofNullable(this.gameBoyPanelSettings);
+    @Override
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return this.gameboyModel == GameBoyHost.Model.DMG ? Optional.of(new GameBoyMenuBarSettings(this, eventPublisher)) : Optional.empty();
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JMenu>> getSettingsMenuBarContents() {
-        if (this.gameboyModel == GameBoyHost.Model.DMG) {
-            return Optional.of(mainWindow -> {
-                GameBoyMenuBarSettings gameBoyMenuBarSettings = new GameBoyMenuBarSettings(this, mainWindow);
-                this.gameBoyMenuBarSettings = gameBoyMenuBarSettings;
-                return gameBoyMenuBarSettings;
-            });
-        } else {
-            return Optional.empty();
-        }
-    }
-
-    @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JPanel>> getSettingsWindowContents() {
-        if (this.gameboyModel == GameBoyHost.Model.DMG) {
-            return Optional.of(eventPublisher -> {
-                GameBoyPanelSettings gameBoyPanelSettings = new GameBoyPanelSettings(this, eventPublisher);
-                this.gameBoyPanelSettings = gameBoyPanelSettings;
-                return gameBoyPanelSettings;
-            });
-        } else {
-            return Optional.empty();
-        }
+    protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
+        return this.gameboyModel == GameBoyHost.Model.DMG ? Optional.of(new GameBoyPanelSettings(this, eventPublisher)) : Optional.empty();
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        this.getMenuBarSettings().ifPresent(gameBoyMenuBarSettings -> gameBoyMenuBarSettings.onEvent(coreSettingChangedEvent));
-        this.getPanelSettings().ifPresent(gameBoyPanelSettings -> gameBoyPanelSettings.onEvent(coreSettingChangedEvent));
         switch (coreSettingChangedEvent) {
             case PreferGameBoyColorSettingChangedEvent(boolean preferGameBoyColor) -> this.getEmulationSettings().setPreferGameBoyColor(preferGameBoyColor);
             case DMGPaletteSettingChangedEvent(GameBoySettings.DMGPalette dmgPalette) -> this.getEmulationSettings().setDMGPalette(dmgPalette);

@@ -9,25 +9,19 @@ import io.github.arkosammy12.jemu.core.nes.ines.NESFileHeaderData;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
-import org.jetbrains.annotations.Nullable;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
+import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.tinylog.Logger;
 import tools.jackson.dataformat.xml.XmlMapper;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.swing.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class NESManager extends SystemManager {
 
     private final Map<String, NES20Database.Game> databaseMap;
-
-    @Nullable
-    private volatile NESMenuBarSettings nesMenuBarSettings;
-
-    @Nullable
-    private volatile NESPanelSettings nesPanelSettings;
 
     public NESManager(Jemu jemu, SystemRegistry systemRegistry) {
         super(jemu, systemRegistry);
@@ -88,14 +82,6 @@ public class NESManager extends SystemManager {
         return this.systemRegistry.getEmulationSettings().getNESSettings();
     }
 
-    private Optional<NESMenuBarSettings> getMenuBarSettings() {
-        return Optional.ofNullable(this.nesMenuBarSettings);
-    }
-
-    private Optional<NESPanelSettings> getPanelSettings() {
-        return Optional.ofNullable(this.nesPanelSettings);
-    }
-
     Optional<NESFileHeaderData> findDatabaseEntryFromNesFile(byte[] nesFile, int totalRomSize, boolean hasByteTrainer) {
         try {
             if (totalRomSize < 0) {
@@ -126,28 +112,18 @@ public class NESManager extends SystemManager {
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JMenu>> getSettingsMenuBarContents() {
-        return Optional.of(mainWindow -> {
-            NESMenuBarSettings nesMenuBarSettings = new NESMenuBarSettings(this, mainWindow);
-            this.nesMenuBarSettings = nesMenuBarSettings;
-            return nesMenuBarSettings;
-        });
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new NESMenuBarSettings(this, eventPublisher));
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JPanel>> getSettingsWindowContents() {
-        return Optional.of(mainWindow -> {
-            NESPanelSettings nesPanelSettings = new NESPanelSettings(this, mainWindow);
-            this.nesPanelSettings = nesPanelSettings;
-            return nesPanelSettings;
-        });
+    protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new NESPanelSettings(this, eventPublisher));
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        this.getMenuBarSettings().ifPresent(nesMenuBarSettings -> nesMenuBarSettings.onEvent(coreSettingChangedEvent));
-        this.getPanelSettings().ifPresent(nesPanelSettings -> nesPanelSettings.onEvent(coreSettingChangedEvent));
         switch (coreSettingChangedEvent) {
             case UseDatabaseSettingChangedEvent(NESSettings.UseDatabaseSetting useDatabaseSetting) -> this.getEmulationSettings().setUseDatabaseSetting(useDatabaseSetting);
             default -> {}

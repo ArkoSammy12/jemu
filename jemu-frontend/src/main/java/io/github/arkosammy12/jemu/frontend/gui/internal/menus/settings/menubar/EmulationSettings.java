@@ -9,7 +9,7 @@ public class EmulationSettings extends MenuBarMenu {
     public EmulationSettings(MainWindow mainWindow) {
         this.getJMenu().setText("Emulation");
         for (SystemDescriptor systemDescriptor : mainWindow.getSystemCatalog().getSystemDescriptors()) {
-            systemDescriptor.getSettingsMenuBarContents().ifPresent(contentsSupplier -> this.getJMenu().add(contentsSupplier.apply(mainWindow)));
+            systemDescriptor.createMenuSettings(mainWindow).ifPresent(contents -> this.getJMenu().add(contents));
         }
     }
 

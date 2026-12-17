@@ -9,22 +9,17 @@ import io.github.arkosammy12.jemu.core.commodore64.Commodore64Emulator;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
+import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class Commodore64Manager extends SystemManager {
-
-    @Nullable
-    private volatile Commodore64MenuBarSettings commodore64MenuBarSettings;
-
-    @Nullable
-    private volatile Commodore64PanelSettings commodore64PanelSettings;
 
     public Commodore64Manager(Jemu jemu, SystemRegistry systemRegistry) {
         super(jemu, systemRegistry);
@@ -168,37 +163,19 @@ public class Commodore64Manager extends SystemManager {
         return this.systemRegistry.getEmulationSettings().getCommodore64Settings();
     }
 
-    private Optional<Commodore64MenuBarSettings> getMenuBarSettings() {
-        return Optional.ofNullable(this.commodore64MenuBarSettings);
-    }
-
-    private Optional<Commodore64PanelSettings> getPanelSettings() {
-        return Optional.ofNullable(this.commodore64PanelSettings);
+    @Override
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new Commodore64MenuBarSettings(this, eventPublisher));
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JMenu>> getSettingsMenuBarContents() {
-        return Optional.of(eventPublisher -> {
-            Commodore64MenuBarSettings commodore64MenuBarSettings = new Commodore64MenuBarSettings(this, eventPublisher);
-            this.commodore64MenuBarSettings = commodore64MenuBarSettings;
-            return commodore64MenuBarSettings;
-        });
-    }
-
-    @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JPanel>> getSettingsWindowContents() {
-        return Optional.of(eventPublisher -> {
-            Commodore64PanelSettings commodore64PanelSettings = new Commodore64PanelSettings(this, eventPublisher);
-            this.commodore64PanelSettings = commodore64PanelSettings;
-            return commodore64PanelSettings;
-        });
+    protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new Commodore64PanelSettings(this, eventPublisher));
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        this.getMenuBarSettings().ifPresent(commodore64MenuBarSettings -> commodore64MenuBarSettings.onEvent(coreSettingChangedEvent));
-        this.getPanelSettings().ifPresent(commodore64PanelSettings -> commodore64PanelSettings.onEvent(coreSettingChangedEvent));
         switch (coreSettingChangedEvent) {
             case VICIIPaletteSettingChangedEvent(Commodore64Settings.VICIIPalette viciiPalette) -> this.getEmulationSettings().setVICIIPalette(viciiPalette);
             case SwapJoysticksSettingChangedEvent(boolean swapJoysticks) -> this.getEmulationSettings().setSwapJoysticks(swapJoysticks);

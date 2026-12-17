@@ -10,11 +10,11 @@ import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.events.Event;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
-import org.jetbrains.annotations.Nullable;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
+import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 
 import javax.swing.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class Chip8Manager extends SystemManager {
@@ -22,12 +22,6 @@ public class Chip8Manager extends SystemManager {
     public static final Category CATEGORY = () -> "CHIP-8";
 
     private final Chip8Variant variant;
-
-    @Nullable
-    private volatile Chip8MenuBarSettings chip8MenuBarSettings;
-
-    @Nullable
-    private volatile Chip8PanelSettings chip8PanelSettings;
 
     public Chip8Manager(Jemu jemu, SystemRegistry systemRegistry, Chip8Variant variant) {
         super(jemu, systemRegistry);
@@ -85,45 +79,19 @@ public class Chip8Manager extends SystemManager {
         return this.systemRegistry.getEmulationSettings().getChip8Settings();
     }
 
-    private Optional<Chip8MenuBarSettings> getMenuBarSettings() {
-        return Optional.ofNullable(this.chip8MenuBarSettings);
-    }
-
-    private Optional<Chip8PanelSettings> getPanelSettings() {
-        return Optional.ofNullable(this.chip8PanelSettings);
+    @Override
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return this.variant == Chip8Variant.CHIP_8 ? Optional.of(new Chip8MenuBarSettings(this, eventPublisher)) : Optional.empty();
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JMenu>> getSettingsMenuBarContents() {
-        if (this.variant == Chip8Variant.CHIP_8) {
-            return Optional.of(mainWindow -> {
-                Chip8MenuBarSettings chip8MenuBarSettings = new Chip8MenuBarSettings(this, mainWindow);
-                this.chip8MenuBarSettings = chip8MenuBarSettings;
-                return chip8MenuBarSettings;
-            });
-        } else {
-            return Optional.empty();
-        }
-    }
-
-    @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JPanel>> getSettingsWindowContents() {
-        if (this.variant == Chip8Variant.CHIP_8) {
-            return Optional.of(mainWindow -> {
-                Chip8PanelSettings chip8PanelSettings = new Chip8PanelSettings(this, mainWindow);
-                this.chip8PanelSettings = chip8PanelSettings;
-                return chip8PanelSettings;
-            });
-        } else {
-            return Optional.empty();
-        }
+    protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
+        return this.variant == Chip8Variant.CHIP_8 ? Optional.of(new Chip8PanelSettings(this, eventPublisher)) : Optional.empty();
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        this.getMenuBarSettings().ifPresent(chip8MenuBarSettings -> chip8MenuBarSettings.onEvent(coreSettingChangedEvent));
-        this.getPanelSettings().ifPresent(chip8PanelSettings -> chip8PanelSettings.onEvent(coreSettingChangedEvent));
         switch (coreSettingChangedEvent) {
             case ShowUsedVariantSettingChangedEvent(boolean value) -> this.getEmulationSettings().setShowUsedVariant(value);
             case ShowIpfMetricsSettingChangedEvent(boolean value) -> this.getEmulationSettings().setShowIpfMetrics(value);

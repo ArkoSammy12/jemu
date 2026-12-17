@@ -9,24 +9,18 @@ import io.github.arkosammy12.jemu.core.atari2600.Atari2600Controller;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
-import org.jetbrains.annotations.Nullable;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
+import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.tinylog.Logger;
 
 import javax.sound.sampled.LineUnavailableException;
 import javax.swing.*;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class Atari2600Manager extends SystemManager {
 
     private final Map<String, Atari2600Database.Entry> databaseMap;
-
-    @Nullable
-    private volatile Atari2600MenuBarSettings atari2600MenuBarSettings;
-
-    @Nullable
-    private volatile Atari2600PanelSettings atari2600PanelSettings;
 
     public Atari2600Manager(Jemu jemu, SystemRegistry systemRegistry) {
         super(jemu, systemRegistry);
@@ -90,14 +84,6 @@ public class Atari2600Manager extends SystemManager {
         return this.systemRegistry.getEmulationSettings().getAtari2600Settings();
     }
 
-    private Optional<Atari2600MenuBarSettings> getMenuBarSettings() {
-        return Optional.ofNullable(this.atari2600MenuBarSettings);
-    }
-
-    private Optional<Atari2600PanelSettings> getPanelSettings() {
-        return Optional.ofNullable(this.atari2600PanelSettings);
-    }
-
     Optional<Atari2600Database.Entry> getDatabaseEntryForRom(byte[] rom) {
         try {
             return Optional.ofNullable(this.databaseMap.get(SystemManager.getSha1Hash(rom)));
@@ -107,28 +93,18 @@ public class Atari2600Manager extends SystemManager {
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JMenu>> getSettingsMenuBarContents() {
-        return Optional.of(mainWindow -> {
-            Atari2600MenuBarSettings atari2600MenuBarSettings = new Atari2600MenuBarSettings(this, mainWindow);
-            this.atari2600MenuBarSettings = atari2600MenuBarSettings;
-            return atari2600MenuBarSettings;
-        });
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new Atari2600MenuBarSettings(this, eventPublisher));
     }
 
     @Override
-    public Optional<? extends Function<? super EventPublisher, ? extends JPanel>> getSettingsWindowContents() {
-        return Optional.of(mainWindow -> {
-            Atari2600PanelSettings atari2600PanelSettings = new Atari2600PanelSettings(this, mainWindow);
-            this.atari2600PanelSettings = atari2600PanelSettings;
-            return atari2600PanelSettings;
-        });
+    protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new Atari2600PanelSettings(this, eventPublisher));
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        this.getMenuBarSettings().ifPresent(atari2600MenuBarSettings -> atari2600MenuBarSettings.onEvent(coreSettingChangedEvent));
-        this.getPanelSettings().ifPresent(atari2600PanelSettings -> atari2600PanelSettings.onEvent(coreSettingChangedEvent));
         switch (coreSettingChangedEvent) {
             case TVTypeSettingChangedEvent(Atari2600Settings.TVType tvType) -> this.getEmulationSettings().setTVType(tvType);
             case LeftPlayerDifficultyChangedEvent(Atari2600Settings.PlayerDifficulty playerDifficulty) -> this.getEmulationSettings().setLeftDifficulty(playerDifficulty);
