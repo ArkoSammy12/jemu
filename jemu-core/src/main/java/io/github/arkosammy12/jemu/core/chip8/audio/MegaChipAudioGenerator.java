@@ -82,7 +82,7 @@ public class MegaChipAudioGenerator<E extends MegaChipEmulator> extends Abstract
 
     @Override
     public void onFrame() {
-        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioDriver();
+        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioRenderer();
         if (optionalAudioDriver.isEmpty()) {
             this.audioBuffer = null;
             return;

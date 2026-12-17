@@ -8,6 +8,7 @@ import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.studioii.RCAStudioIIEmulator;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.util.Optional;
 
 public class RCAStudioIIAdapter extends SystemAdapter {
@@ -29,7 +30,7 @@ public class RCAStudioIIAdapter extends SystemAdapter {
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }

@@ -1,8 +1,9 @@
-package io.github.arkosammy12.jemu.app.drivers;
+package io.github.arkosammy12.jemu.app.renderers;
 
 import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.util.FrameRequesterVideoEvent;
 import io.github.arkosammy12.jemu.app.util.MavenProperties;
+import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
 import io.github.arkosammy12.jemu.frontend.config.settings.VideoSettings;
 import io.github.arkosammy12.jemu.frontend.events.core.AspectRatioSettingChangedEvent;
@@ -21,7 +22,7 @@ import java.util.function.DoubleSupplier;
 
 import static io.github.arkosammy12.jemu.app.Jemu.tryJoinSafely;
 
-public class DefaultSystemVideoDriver extends Canvas implements GlueVideoDriver {
+public class DefaultVideoRenderer extends Canvas implements VideoRenderer {
 
     private final VideoGenerator videoGenerator;
     private final int[] frameBuffer;
@@ -51,8 +52,8 @@ public class DefaultSystemVideoDriver extends Canvas implements GlueVideoDriver 
 
     private volatile boolean forceTransformUpdate = false;
 
-    public DefaultSystemVideoDriver(Jemu jemu, VideoGenerator videoGenerator) {
-        this.videoGenerator = videoGenerator;
+    public DefaultVideoRenderer(Jemu jemu, Emulator emulator) {
+        this.videoGenerator = emulator.getVideoGenerator();
         this.displayWidth = videoGenerator.getImageWidth();
         this.displayHeight = videoGenerator.getImageHeight();
         this.scaleSupplier = (windowWidth, windowHeight, logicalWidth, logicalHeight) -> Math.min(windowWidth / logicalWidth, windowHeight / logicalHeight);

@@ -1,9 +1,9 @@
 package io.github.arkosammy12.jemu.app.system.commodore64;
 
 import io.github.arkosammy12.jemu.app.Jemu;
-import io.github.arkosammy12.jemu.app.drivers.DefaultSystemVideoDriver;
-import io.github.arkosammy12.jemu.app.drivers.GlueVideoDriver;
-import io.github.arkosammy12.jemu.core.common.VideoGenerator;
+import io.github.arkosammy12.jemu.app.renderers.DefaultVideoRenderer;
+import io.github.arkosammy12.jemu.app.renderers.VideoRenderer;
+import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.frontend.events.VideoSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.StatusBar;
 import net.miginfocom.layout.CC;
@@ -14,19 +14,19 @@ import org.jetbrains.annotations.NotNull;
 import javax.swing.*;
 import java.awt.*;
 
-public class Commodore64VideoDriver extends JPanel implements GlueVideoDriver {
+public class Commodore64VideoRenderer extends JPanel implements VideoRenderer {
 
-    private final DefaultSystemVideoDriver systemVideoDriver;
+    private final DefaultVideoRenderer defaultVideoRenderer;
     private final JLabel tapeCounterLabel;
     private final JPanel tapeIndicatorPanel;
     private int lastTapeCounterValue;
     private boolean lastMotorActive;
 
-    public Commodore64VideoDriver(Jemu jemu, VideoGenerator videoGenerator) {
+    public Commodore64VideoRenderer(Jemu jemu, Emulator emulator) {
         super(new MigLayout(new LC().insets("0").fill().gridGap("0", "0")));
 
-        this.systemVideoDriver = new DefaultSystemVideoDriver(jemu, videoGenerator);
-        this.systemVideoDriver.setFocusable(false);
+        this.defaultVideoRenderer = new DefaultVideoRenderer(jemu, emulator);
+        this.defaultVideoRenderer.setFocusable(false);
         StatusBar statusBar = new StatusBar();
         this.tapeCounterLabel = statusBar.createLabel(new CC().gap("5"));
 
@@ -41,32 +41,31 @@ public class Commodore64VideoDriver extends JPanel implements GlueVideoDriver {
 
         statusBar.add(new JLabel(), new CC().growX().pushX());
 
-        this.add(this.systemVideoDriver, new CC().grow().push().wrap());
+        this.add(this.defaultVideoRenderer, new CC().grow().push().wrap());
         this.add(statusBar, new CC().grow().pushX().dockSouth().height("28!"));
         this.tapeCounterLabel.setVisible(true);
-
 
         this.tapeCounterLabel.setText("Tape: %03d".formatted(0));
     }
 
     @Override
     public void outputFrame(int[] frameBuffer) {
-        this.systemVideoDriver.outputFrame(frameBuffer);
+        this.defaultVideoRenderer.outputFrame(frameBuffer);
     }
 
     @Override
     public int getSystemDisplayWidth() {
-        return this.systemVideoDriver.getSystemDisplayWidth();
+        return this.defaultVideoRenderer.getSystemDisplayWidth();
     }
 
     @Override
     public int getSystemDisplayHeight() {
-        return this.systemVideoDriver.getSystemDisplayHeight();
+        return this.defaultVideoRenderer.getSystemDisplayHeight();
     }
 
     @Override
     public double getSystemAspectRatio() {
-        return this.systemVideoDriver.getSystemAspectRatio();
+        return this.defaultVideoRenderer.getSystemAspectRatio();
     }
 
     @Override
@@ -77,12 +76,12 @@ public class Commodore64VideoDriver extends JPanel implements GlueVideoDriver {
 
     @Override
     public void requestFrame() {
-        this.systemVideoDriver.requestFrame();
+        this.defaultVideoRenderer.requestFrame();
     }
 
     @Override
     public void onVideoSettingChangedEvent(VideoSettingChangedEvent videoSettingChangedEvent) {
-        this.systemVideoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent);
+        this.defaultVideoRenderer.onVideoSettingChangedEvent(videoSettingChangedEvent);
     }
 
     public void setTapeCounter(int counter) {
@@ -106,7 +105,7 @@ public class Commodore64VideoDriver extends JPanel implements GlueVideoDriver {
 
     @Override
     public void close() {
-        this.systemVideoDriver.close();
+        this.defaultVideoRenderer.close();
     }
 
 }

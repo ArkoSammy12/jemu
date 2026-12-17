@@ -16,10 +16,10 @@ module jemu.app {
 
     exports io.github.arkosammy12.jemu.app;
     exports io.github.arkosammy12.jemu.app.io;
-    exports io.github.arkosammy12.jemu.app.util.exceptions;
+    exports io.github.arkosammy12.jemu.app.exceptions;
 
     exports io.github.arkosammy12.jemu.app.util to info.picocli;
-    exports io.github.arkosammy12.jemu.app.drivers to info.picocli;
+    exports io.github.arkosammy12.jemu.app.renderers to info.picocli;
     exports io.github.arkosammy12.jemu. app.system.atari2600 to info.picocli;
     exports io.github.arkosammy12.jemu.app.system.nes to info.picocli;
     exports io.github.arkosammy12.jemu.app.system.gameboy to info.picocli;

@@ -4,7 +4,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.chip8.database.Chip8Database;
-import io.github.arkosammy12.jemu.app.util.exceptions.SystemRedirectException;
+import io.github.arkosammy12.jemu.app.exceptions.SystemRedirectException;
 import io.github.arkosammy12.jemu.core.chip8.*;
 import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.text.NumberFormat;
 import java.util.Optional;
 
@@ -67,9 +68,7 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
 
     @Override
     protected Emulator createEmulator() {
-        if (this.rom != null) {
-            this.databaseEntry = this.chip8Manager.getEmulationSettings().getEntryForRom(this.rom).orElse(null);
-        }
+        this.getROM().ifPresent(rom -> this.databaseEntry = this.chip8Manager.getEmulationSettings().getEntryForRom(rom).orElse(null));
 
         if (this.databaseEntry != null) {
             this.databaseEntry.getRomName().ifPresent(programTitle -> this.romTitle = programTitle);
@@ -113,14 +112,13 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
     @Override
     public void onFrame() {
         super.onFrame();
-        Emulator emulator = this.emulator;
-        if (emulator != null) {
+        this.getEmulator().ifPresent(emulator -> {
             this.framesUntilTitleUpdate++;
             if (this.framesUntilTitleUpdate >= emulator.getFramerate()) {
                 this.framesUntilTitleUpdate = 0;
                 this.updateTitle();
             }
-        }
+        });
     }
 
     @Override
@@ -133,7 +131,7 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
                 this.updateTitle();
             }
             case Chip8Manager.TriggerIpfUpdate _ -> {
-                if (this.emulator instanceof Chip8Emulator chip8Emulator) {
+                if (this.getEmulator().orElse(null) instanceof Chip8Emulator chip8Emulator) {
                     chip8Emulator.setTargetInstructionsPerFrame(this.getIpf());
                     this.updateTitle();
                     this.framesUntilTitleUpdate = 0;
@@ -285,13 +283,13 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         initializer.getROMPath().map(path -> path.getFileName().toString()).ifPresent(fileName -> this.romTitle = fileName);
         super.initialize(initializer, tryReset);
     }
 
     private void updateTitle() {
-        Emulator emulator = this.emulator;
+        Emulator emulator = this.getEmulator().orElse(null);
         Chip8Settings settings = this.chip8Manager.getEmulationSettings();
         String title = this.romTitle;
 

@@ -7,6 +7,6 @@ public interface EmulatorInitializer {
 
     Optional<Path> getROMPath();
 
-    Optional<byte[]> getRomImage();
+    Optional<byte[]> getROMImage();
 
 }

@@ -1,6 +1,8 @@
 package io.github.arkosammy12.jemu.core.common;
 
-public interface Emulator extends AutoCloseable {
+import java.io.Closeable;
+
+public interface Emulator extends Closeable {
 
     SystemHost getHost();
 

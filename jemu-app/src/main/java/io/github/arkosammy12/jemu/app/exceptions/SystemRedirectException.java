@@ -1,4 +1,4 @@
-package io.github.arkosammy12.jemu.app.util.exceptions;
+package io.github.arkosammy12.jemu.app.exceptions;
 
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
 

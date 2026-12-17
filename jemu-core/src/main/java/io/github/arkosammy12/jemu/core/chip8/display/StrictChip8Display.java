@@ -34,7 +34,7 @@ public final class StrictChip8Display extends Chip8Display<StrictChip8Emulator> 
                 this.frameBuffer[(y * this.imageWidth) + x] = bus.getDisplayPixel(x, y) ? 1 : 0;
             }
         }
-        this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
+        this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
     }
 
 }

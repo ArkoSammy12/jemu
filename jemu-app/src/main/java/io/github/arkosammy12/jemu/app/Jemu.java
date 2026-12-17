@@ -8,8 +8,7 @@ import io.github.arkosammy12.jemu.app.system.SystemManager;
 import io.github.arkosammy12.jemu.app.util.HelpDialog;
 import io.github.arkosammy12.jemu.app.util.MavenProperties;
 import io.github.arkosammy12.jemu.app.util.ThrowableConsumer;
-import io.github.arkosammy12.jemu.app.util.exceptions.SystemRedirectException;
-import io.github.arkosammy12.jemu.core.common.Emulator;
+import io.github.arkosammy12.jemu.app.exceptions.SystemRedirectException;
 import io.github.arkosammy12.jemu.frontend.events.VideoSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
 import io.github.arkosammy12.jemu.frontend.audio.AudioEngine;
@@ -122,10 +121,18 @@ public final class Jemu {
         }
     }
 
-    private void runForCurrentSystemThrowing(ThrowableConsumer<SystemAdapter> function) throws Exception {
+    private <E extends Throwable> void runForCurrentSystemThrowing(ThrowableConsumer<SystemAdapter, E> function) throws E {
         SystemAdapter systemAdapter = this.currentSystem;
         if (systemAdapter != null) {
             function.acceptThrowing(systemAdapter);
+        }
+    }
+
+    private void closeCurrentSystem() throws IOException {
+        SystemAdapter systemAdapter = this.currentSystem;
+        this.currentSystem = null;
+        if (systemAdapter != null) {
+            systemAdapter.close();
         }
     }
 
@@ -146,15 +153,19 @@ public final class Jemu {
                 if (!this.running) {
                     break;
                 }
+                if (event == null) {
+                    continue;
+                }
                 if (event instanceof CoreSettingChangedEvent coreSettingChangedEvent) {
                     this.systemRegistry.onCoreSettingChangedEvent(coreSettingChangedEvent);
                     this.runForCurrentSystemThrowing(system -> system.onCoreSettingChangedEvent(coreSettingChangedEvent));
                 }
                 if (event instanceof AudioSettingChangedEvent audioSettingChangedEvent) {
                     this.audioEngine.onAudioSettingChanged(audioSettingChangedEvent);
+                    this.runForCurrentSystemThrowing(system -> ThrowableConsumer.ifPresentThrowing(system.getAudioRenderer(), audioRenderer -> audioRenderer.onAudioSettingChangedEvent(audioSettingChangedEvent)));
                 }
                 if (event instanceof VideoSettingChangedEvent videoSettingChangedEvent) {
-                    this.runForCurrentSystem(system -> system.getVideoDriver().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
+                    this.runForCurrentSystem(system -> system.getVideoRenderer().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
                 }
             } catch (InterruptedException _) {
 
@@ -178,9 +189,7 @@ public final class Jemu {
                         case STEPPING_FRAME -> this.onEmulatorSteppingFrame();
                         case STEPPING_CYCLE -> this.onEmulatorSteppingCycle();
                     }
-                    if (this.currentSystem != null) {
-                        this.currentSystem.onFrame();
-                    }
+                    this.runForCurrentSystem(SystemAdapter::onFrame);
                 }
             } catch (EmulatorException e) {
                 Logger.error("Error initializing or running emulator: {}", e);
@@ -228,27 +237,24 @@ public final class Jemu {
     }
 
     private void onEmulatorRunning() {
-        if (this.currentSystem == null) {
-            return;
-        }
-        this.currentSystem.getEmulator().ifPresent(Emulator::executeFrame);
-        this.mainWindow.getTitleManager().onFrame(this.currentSystem.getProgramTitle().orElse(null));
+        this.runForCurrentSystem(system -> system.getEmulator().ifPresent(emulator -> {
+            emulator.executeFrame();
+            this.mainWindow.getTitleManager().onFrame(system.getProgramTitle().orElse(null));
+        }));
     }
 
     private void onEmulatorSteppingFrame() {
-        if (this.currentSystem == null) {
-            return;
-        }
-        this.currentSystem.getEmulator().ifPresent(Emulator::executeFrame);
-        this.currentState = State.PAUSED;
+        this.runForCurrentSystem(system -> system.getEmulator().ifPresent(emulator -> {
+            emulator.executeFrame();
+            this.currentState = State.PAUSED;
+        }));
     }
 
     private void onEmulatorSteppingCycle() {
-        if (this.currentSystem == null) {
-            return;
-        }
-        this.currentSystem.getEmulator().ifPresent(Emulator::executeCycle);
-        this.currentState = State.PAUSED;
+        this.runForCurrentSystem(system -> system.getEmulator().ifPresent(emulator -> {
+            emulator.executeCycle();
+            this.currentState = State.PAUSED;
+        }));
     }
 
     private State onEmulatorPowerCycleCommand(PowerCycleCommand powerCycleCommand) throws Exception {
@@ -259,14 +265,15 @@ public final class Jemu {
     }
 
     private State onEmulatorResetCommand(ResetEmulatorCommand resetEmulatorCommand) throws Exception {
-        if (this.currentSystem == null) {
+        SystemAdapter currentSystem = this.currentSystem;
+        if (currentSystem == null) {
             return null;
         }
         this.resolveSystemInitialization(resetEmulatorCommand.getSystemDescriptor().orElse(null), systemDescriptor -> {
-            if (systemDescriptor instanceof SystemManager systemManager && !systemManager.manages(this.currentSystem)) {
+            if (systemDescriptor instanceof SystemManager systemManager && !systemManager.manages(currentSystem)) {
                 this.initializeEmulator(systemManager, resetEmulatorCommand.systemDescriptorAutomaticallyDetected());
             } else {
-                this.currentSystem.reset(this.createEmulatorInitializer());
+                currentSystem.reset(this.createEmulatorInitializer());
             }
         });
         boolean resetIntoPaused = resetEmulatorCommand.resetIntoPaused();
@@ -274,11 +281,8 @@ public final class Jemu {
         return resetIntoPaused ? State.PAUSED : State.RUNNING;
     }
 
-    private State onEmulatorStopCommand() {
-        if (this.currentSystem != null) {
-            this.currentSystem.close();
-            this.currentSystem = null;
-        }
+    private State onEmulatorStopCommand() throws IOException {
+        this.closeCurrentSystem();
         this.audioEngine.stop();
         this.audioEngine.setPaused(true);
         return State.STOPPED;
@@ -308,18 +312,18 @@ public final class Jemu {
     }
 
     private void initializeEmulator(@Nullable SystemManager systemManager, boolean detectedAutomatically) throws Exception {
-        if (this.currentSystem != null) {
-            this.currentSystem.close();
-        }
+        this.closeCurrentSystem();
         if (systemManager == null) {
             throw new EmulatorException("Must select a system!");
         }
         this.currentSystem = systemManager.createSystem(detectedAutomatically);
-        this.currentSystem.powerCycle(this.createEmulatorInitializer());
-        this.audioEngine.start();
+        this.runForCurrentSystemThrowing(system -> {
+            system.powerCycle(this.createEmulatorInitializer());
+            this.audioEngine.start();
+        });
     }
 
-    private void resolveSystemInitialization(@Nullable SystemDescriptor initialSystemDescriptor, ThrowableConsumer<SystemDescriptor> initializer) throws Exception {
+    private <E extends Throwable> void resolveSystemInitialization(@Nullable SystemDescriptor initialSystemDescriptor, ThrowableConsumer<SystemDescriptor, E> initializer) throws E {
         SystemDescriptor target = initialSystemDescriptor;
         final int maxAttempts = 10;
         int attempts = 0;
@@ -346,7 +350,7 @@ public final class Jemu {
             }
 
             @Override
-            public Optional<byte[]> getRomImage() {
+            public Optional<byte[]> getROMImage() {
                 return this.getROMPath().map(SystemAdapter::readRawROM);
             }
 
@@ -415,12 +419,9 @@ public final class Jemu {
         this.mainWindow.getSystemViewport().setInputListener(null);
         this.mainWindow.submitEmulatorCommand(new StopEmulatorCommand());
         synchronized (this.systemLock) {
-            if (this.currentSystem != null) {
-                try {
-                    this.currentSystem.close();
-                } catch (Exception _) {}
-                this.currentSystem = null;
-            }
+            try {
+                this.closeCurrentSystem();
+            } catch (IOException _) {}
         }
     }
 
@@ -455,10 +456,7 @@ public final class Jemu {
             }
 
             synchronized (this.systemLock) {
-                if (this.currentSystem != null) {
-                    this.currentSystem.close();
-                    this.currentSystem = null;
-                }
+                this.closeCurrentSystem();
             }
         } catch (Throwable t) {
             this.forceShutdown(t);

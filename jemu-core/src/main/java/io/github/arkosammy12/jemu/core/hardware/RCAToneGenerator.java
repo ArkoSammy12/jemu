@@ -63,7 +63,7 @@ public class RCAToneGenerator<E extends CDP1802.System> implements AudioGenerato
 
     @Override
     public Optional<AudioGenerator.SampleFrame> getSampleFrame() {
-        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioDriver();
+        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioRenderer();
         if (optionalAudioDriver.isEmpty()) {
             return Optional.empty();
         }

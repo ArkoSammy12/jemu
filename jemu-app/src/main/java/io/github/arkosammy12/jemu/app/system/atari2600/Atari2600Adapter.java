@@ -9,6 +9,7 @@ import io.github.arkosammy12.jemu.core.atari2600.Atari2600SystemHost;
 import io.github.arkosammy12.jemu.core.common.Emulator;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.util.Optional;
 
 public class Atari2600Adapter extends SystemAdapter implements Atari2600SystemHost {
@@ -34,7 +35,7 @@ public class Atari2600Adapter extends SystemAdapter implements Atari2600SystemHo
 
     @Override
     public Optional<CartridgeInfo> getCartridgeInfo() {
-        return Optional.ofNullable(this.rom).flatMap(this.atari2600Manager::getDatabaseEntryForRom);
+        return this.getROM().flatMap(this.atari2600Manager::getDatabaseEntryForRom);
     }
 
     @Override
@@ -72,7 +73,7 @@ public class Atari2600Adapter extends SystemAdapter implements Atari2600SystemHo
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }

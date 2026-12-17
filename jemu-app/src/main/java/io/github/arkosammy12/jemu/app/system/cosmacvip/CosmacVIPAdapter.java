@@ -9,6 +9,7 @@ import io.github.arkosammy12.jemu.core.cosmacvip.CosmacVIPEmulator;
 import io.github.arkosammy12.jemu.core.cosmacvip.CosmacVIPHost;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.util.Optional;
 
 public class CosmacVIPAdapter extends SystemAdapter implements CosmacVIPHost {
@@ -37,7 +38,7 @@ public class CosmacVIPAdapter extends SystemAdapter implements CosmacVIPHost {
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }

@@ -1,22 +1,21 @@
-package io.github.arkosammy12.jemu.app.drivers;
+package io.github.arkosammy12.jemu.app.renderers;
 
 import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.core.common.Emulator;
 
 import javax.sound.sampled.LineUnavailableException;
 
-public class StereoAudioRendererDriver extends DefaultAudioRendererDriver {
+public class StereoAudioRenderer extends AudioRenderer {
 
-    public StereoAudioRendererDriver(Jemu jemu, Emulator emulator) throws LineUnavailableException {
+    public StereoAudioRenderer(Jemu jemu, Emulator emulator) throws LineUnavailableException {
         super(jemu, emulator);
     }
 
     @Override
     protected byte[] ensureBitDepth(byte[] buf) {
-        return switch (this.audioGenerator.getBytesPerSample()) {
+        return switch (this.emulator.getAudioGenerator().getBytesPerSample()) {
             case BYTES_1 -> {
                 byte[] buf16 = new byte[this.jemu.getAudioEngine().getBytesPerFrame()];
-
                 int frames = buf.length / 2;
                 for (int i = 0; i < frames; i++) {
                     int sample16Left = ((int) buf[i * 2] & 0xFF) << 8;

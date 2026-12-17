@@ -13,6 +13,7 @@ import io.github.arkosammy12.jemu.core.nes.ines.NES20File;
 import io.github.arkosammy12.jemu.core.nes.ines.NESFileHeaderData;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -42,7 +43,7 @@ public class NESAdapter extends SystemAdapter implements NESHost {
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }

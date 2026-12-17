@@ -1,7 +1,7 @@
 package io.github.arkosammy12.jemu.app.system.commodore64;
 
 import io.github.arkosammy12.jemu.app.Jemu;
-import io.github.arkosammy12.jemu.app.drivers.GlueVideoDriver;
+import io.github.arkosammy12.jemu.app.renderers.VideoRenderer;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.core.commodore64.Commodore64Controller;
@@ -17,6 +17,7 @@ import io.github.arkosammy12.jemu.frontend.util.InputListener;
 import org.apache.commons.io.FilenameUtils;
 
 import javax.sound.sampled.LineUnavailableException;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
@@ -82,8 +83,8 @@ public class Commodore64Adapter extends SystemAdapter implements Commodore64Host
     }
 
     @Override
-    protected GlueVideoDriver createVideoDriver(Emulator emulator) {
-        return new Commodore64VideoDriver(this.jemu, emulator.getVideoGenerator());
+    protected VideoRenderer createVideoRenderer(Emulator emulator) {
+        return new Commodore64VideoRenderer(this.jemu, emulator);
     }
 
     @Override
@@ -200,16 +201,16 @@ public class Commodore64Adapter extends SystemAdapter implements Commodore64Host
     @Override
     public void onFrame() {
         super.onFrame();
-        if (this.emulator instanceof Commodore64Emulator commodore64Emulator && this.videoDriver instanceof Commodore64VideoDriver commodore64VideoDriver) {
-            commodore64VideoDriver.setTapeCounter(commodore64Emulator.getDatasette().getTapeCounter());
-            commodore64VideoDriver.setMotorActive(commodore64Emulator.getMOTOR());
+        if (this.getEmulator().orElse(null) instanceof Commodore64Emulator commodore64Emulator && this.getVideoRenderer().orElse(null) instanceof Commodore64VideoRenderer commodore64VideoRenderer) {
+            commodore64VideoRenderer.setTapeCounter(commodore64Emulator.getDatasette().getTapeCounter());
+            commodore64VideoRenderer.setMotorActive(commodore64Emulator.getMOTOR());
         }
     }
 
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) throws LineUnavailableException {
         super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        if (this.emulator instanceof Commodore64Emulator commodore64Emulator) {
+        if (this.getEmulator().orElse(null) instanceof Commodore64Emulator commodore64Emulator) {
             switch (coreSettingChangedEvent) {
                 case Commodore64Manager.TapeImagePathChangedEvent(Path path) -> commodore64Emulator.updateTapeImage(path);
                 case Commodore64Manager.DatasetteButtonPressedEvent(Commodore64Controller.Datasette datasetteButton) -> commodore64Emulator.getSystemController().releaseAction(datasetteButton);
@@ -219,7 +220,7 @@ public class Commodore64Adapter extends SystemAdapter implements Commodore64Host
     }
 
     @Override
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
         this.romTitle = initializer.getROMPath().map(path -> path.getFileName().toString()).orElse(null);
         super.initialize(initializer, tryReset);
     }

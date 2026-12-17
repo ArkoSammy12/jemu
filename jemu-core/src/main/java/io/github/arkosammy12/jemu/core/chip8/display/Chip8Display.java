@@ -99,7 +99,7 @@ public class Chip8Display<E extends Chip8Emulator> implements VideoGenerator {
     }
 
     public void onFrame() {
-        this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.bitplaneBuffer));
+        this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.bitplaneBuffer));
     }
 
 }

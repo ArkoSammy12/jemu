@@ -1,22 +1,22 @@
 package io.github.arkosammy12.jemu.app.system;
 
 import io.github.arkosammy12.jemu.app.Jemu;
-import io.github.arkosammy12.jemu.app.drivers.*;
+import io.github.arkosammy12.jemu.app.renderers.*;
 import io.github.arkosammy12.jemu.app.io.EmulatorInitializer;
-import io.github.arkosammy12.jemu.app.util.exceptions.SystemRedirectException;
+import io.github.arkosammy12.jemu.app.util.ThrowableConsumer;
+import io.github.arkosammy12.jemu.app.exceptions.SystemRedirectException;
 import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.common.SystemHost;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.events.core.SpeedModeSettingChangedEvent;
-import io.github.arkosammy12.jemu.frontend.events.VideoSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
 import io.github.arkosammy12.jemu.frontend.util.InputListener;
 import org.jetbrains.annotations.Nullable;
-import org.tinylog.Logger;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.Closeable;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -27,19 +27,19 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
     protected final Jemu jemu;
     protected final SystemManager systemManager;
 
-    protected byte @Nullable [] rom;
+    private byte @Nullable [] rom;
 
     @Nullable
     private Path path;
 
     @Nullable
-    protected volatile Emulator emulator;
+    private volatile Emulator emulator;
 
     @Nullable
-    private volatile DefaultAudioRendererDriver audioDriver;
+    private volatile AudioRenderer audioRenderer;
 
     @Nullable
-    protected volatile GlueVideoDriver videoDriver;
+    private volatile VideoRenderer videoRenderer;
 
     public SystemAdapter(Jemu jemu, SystemManager systemManager) throws LineUnavailableException {
         this.jemu = jemu;
@@ -66,58 +66,43 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
     }
 
     @Override
-    public Optional<? extends GlueVideoDriver> getVideoDriver() {
-        return Optional.ofNullable(this.videoDriver);
+    public Optional<? extends VideoRenderer> getVideoRenderer() {
+        return Optional.ofNullable(this.videoRenderer);
     }
 
     @Override
-    public Optional<? extends DefaultAudioRendererDriver> getAudioDriver() {
-        return Optional.ofNullable(this.audioDriver);
+    public Optional<? extends AudioRenderer> getAudioRenderer() {
+        return Optional.ofNullable(this.audioRenderer);
     }
 
-    public void powerCycle(EmulatorInitializer emulatorInitializer) throws LineUnavailableException, SystemRedirectException {
+    public void powerCycle(EmulatorInitializer emulatorInitializer) throws LineUnavailableException, SystemRedirectException, IOException {
         this.initialize(emulatorInitializer, false);
     }
 
-    public void reset(EmulatorInitializer emulatorInitializer) throws LineUnavailableException, SystemRedirectException {
+    public void reset(EmulatorInitializer emulatorInitializer) throws LineUnavailableException, SystemRedirectException, IOException {
         this.initialize(emulatorInitializer, true);
     }
 
     public void onFrame() {
-        GlueVideoDriver videoDriver = this.videoDriver;
-        if (videoDriver != null) {
-            videoDriver.requestFrame();
-        }
-        DefaultAudioRendererDriver audioDriver = this.audioDriver;
-        if (audioDriver != null) {
-            audioDriver.onFrame();
-        }
+        this.getVideoRenderer().ifPresent(VideoRenderer::requestFrame);
+        this.getAudioRenderer().ifPresent(AudioRenderer::onFrame);
     }
 
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) throws LineUnavailableException {
         switch (coreSettingChangedEvent) {
-            case SpeedModeSettingChangedEvent speedModeSettingChangedEvent -> {
-                this.getAudioDriver().ifPresent(audioDriver -> audioDriver.onSpeedModeSettingChanged(speedModeSettingChangedEvent.getSpeedMode()));
-                Emulator emulator = this.emulator;
-                if (emulator != null) {
-                    this.jemu.getAudioEngine().setFramerate(speedModeSettingChangedEvent.getSpeedMode().scaleFramerate(emulator.getFramerate()));
-                }
-
-            }
-            case VideoSettingChangedEvent videoSettingChangedEvent -> {
-                GlueVideoDriver videoDriver = this.videoDriver;
-                if (videoDriver != null) {
-                    videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent);
-                }
-            }
-            case null, default -> {}
+            case SpeedModeSettingChangedEvent speedModeSettingChangedEvent -> ThrowableConsumer.ifPresentThrowing(this.getAudioRenderer(), audioRenderer -> audioRenderer.setSpeedMode(speedModeSettingChangedEvent.getSpeedMode()));
+            default -> {}
         }
     }
 
     protected abstract Emulator createEmulator();
 
-    protected GlueVideoDriver createVideoDriver(Emulator emulator) {
-        return new DefaultSystemVideoDriver(this.jemu, emulator.getVideoGenerator());
+    protected VideoRenderer createVideoRenderer(Emulator emulator) {
+        return new DefaultVideoRenderer(this.jemu, emulator);
+    }
+
+    protected AudioRenderer createAudioRenderer(Emulator emulator) throws LineUnavailableException {
+        return emulator.getAudioGenerator().isStereo() ? new StereoAudioRenderer(jemu, emulator) : new MonoAudioRenderer(jemu, emulator);
     }
 
     protected InputListener createInputListener() {
@@ -136,14 +121,8 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
         };
     }
 
-    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException {
-        Optional<byte[]> rawRomOptional = initializer.getRomImage();
-        if (rawRomOptional.isPresent()) {
-            byte[] rom = rawRomOptional.get();
-            this.rom = Arrays.copyOf(rom, rom.length);
-        } else {
-            this.rom = null;
-        }
+    protected void initialize(EmulatorInitializer initializer, boolean tryReset) throws LineUnavailableException, IOException {
+        this.rom = initializer.getROMImage().map(romImage -> Arrays.copyOf(romImage, romImage.length)).orElse(null);
         this.path = initializer.getROMPath().orElse(null);
 
         if (tryReset && this.emulator instanceof Emulator.Resetable resetableEmulator) {
@@ -152,45 +131,22 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
             this.emulator = this.createEmulator();
         }
 
-        Emulator emulator = this.emulator;
-        if (emulator != null) {
-            this.getAudioDriver().ifPresent(DefaultAudioRendererDriver::close);
-            this.audioDriver = emulator.getAudioGenerator().isStereo() ? new StereoAudioRendererDriver(jemu, emulator) : new MonoAudioRendererDriver(jemu, emulator);
-        }
+        ThrowableConsumer.ifPresentThrowing(this.getVideoRenderer(), VideoRenderer::close);
+        this.getAudioRenderer().ifPresent(AudioRenderer::close);
 
+        ThrowableConsumer.ifPresentThrowing(this.getEmulator(), emulator -> this.audioRenderer = this.createAudioRenderer(emulator));
         this.jemu.getMainWindow().getSystemViewport().setSystemDisplay(() -> {
-            this.getVideoDriver().ifPresent(GlueVideoDriver::close);
-            this.videoDriver = null;
-
-            Emulator emu = this.emulator;
-            if (emu != null) {
-                this.videoDriver = this.createVideoDriver(emu);
-            }
-            return Optional.ofNullable(this.videoDriver);
+            this.getEmulator().ifPresent(emulator -> this.videoRenderer = this.createVideoRenderer(emulator));
+            return this.getVideoRenderer();
         });
-
         this.jemu.getMainWindow().getSystemViewport().setInputListener(this.createInputListener());
     }
 
     @Override
-    public void close() {
-        GlueVideoDriver videoDriver = this.videoDriver;
-        if (videoDriver != null) {
-            videoDriver.close();
-        }
-
-        DefaultAudioRendererDriver audioDriver = this.audioDriver;
-        if (audioDriver != null) {
-            audioDriver.close();
-        }
-        try {
-            Emulator emulator = this.emulator;
-            if (emulator != null) {
-                emulator.close();
-            }
-        } catch (Exception e) {
-            Logger.error("Error attempting to release %s emulator resources: {}".formatted(this.getSystemName()), e);
-        }
+    public void close() throws IOException {
+        ThrowableConsumer.ifPresentThrowing(this.getVideoRenderer(), VideoRenderer::close);
+        this.getAudioRenderer().ifPresent(AudioRenderer::close);
+        ThrowableConsumer.ifPresentThrowing(this.getEmulator(), Emulator::close);
     }
 
     public static byte[] readRawROM(Path path) {
