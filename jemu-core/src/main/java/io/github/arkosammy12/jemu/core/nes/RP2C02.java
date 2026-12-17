@@ -832,7 +832,7 @@ public class RP2C02<E extends NESEmulator> implements VideoGenerator, Bus {
                     if (this.dotNumber == 0) {
                         this.vBlankFlagForNMI = true;
                     } else if (this.dotNumber == 1) {
-                        this.emulator.getHost().getVideoRenderer().ifPresent(driver -> driver.outputFrame(this.video));
+                        this.emulator.getHost().getVideoDriver().ifPresent(driver -> driver.outputFrame(this.video));
                         this.setVBlankFlag(true);
                     }
                 }

@@ -105,7 +105,7 @@ public class Chip8XDisplay<E extends Chip8XEmulator> extends Chip8Display<E> {
                 }
             }
         }
-        this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
+        this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
     }
 
 }

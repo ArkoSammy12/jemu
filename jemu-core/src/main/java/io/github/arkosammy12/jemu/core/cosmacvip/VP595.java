@@ -61,7 +61,7 @@ public class VP595<E extends CosmacVIPEmulator> implements AudioGenerator {
 
     @Override
     public Optional<AudioGenerator.SampleFrame> getSampleFrame() {
-        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioRenderer();
+        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioDriver();
         if (optionalAudioDriver.isEmpty()) {
             return Optional.empty();
         }

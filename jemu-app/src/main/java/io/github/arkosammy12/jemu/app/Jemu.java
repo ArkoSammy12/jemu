@@ -162,10 +162,10 @@ public final class Jemu {
                 }
                 if (event instanceof AudioSettingChangedEvent audioSettingChangedEvent) {
                     this.audioEngine.onAudioSettingChanged(audioSettingChangedEvent);
-                    this.runForCurrentSystemThrowing(system -> ThrowableConsumer.ifPresentThrowing(system.getAudioRenderer(), audioRenderer -> audioRenderer.onAudioSettingChangedEvent(audioSettingChangedEvent)));
+                    this.runForCurrentSystemThrowing(system -> ThrowableConsumer.ifPresentThrowing(system.getAudioDriver(), audioRenderer -> audioRenderer.onAudioSettingChangedEvent(audioSettingChangedEvent)));
                 }
                 if (event instanceof VideoSettingChangedEvent videoSettingChangedEvent) {
-                    this.runForCurrentSystem(system -> system.getVideoRenderer().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
+                    this.runForCurrentSystem(system -> system.getVideoDriver().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
                 }
             } catch (InterruptedException _) {
 

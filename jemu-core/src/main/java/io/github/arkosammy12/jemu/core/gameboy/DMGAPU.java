@@ -313,7 +313,7 @@ public class DMGAPU<E extends GameBoyEmulator> implements AudioGenerator, Bus {
     @Override
     public Optional<AudioGenerator.SampleFrame> getSampleFrame() {
         this.currentSampleIndex = 0;
-        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioRenderer();
+        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioDriver();
         if (optionalAudioDriver.isEmpty()) {
             return Optional.empty();
         }

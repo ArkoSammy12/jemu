@@ -396,7 +396,7 @@ public class MegaChipDisplay<E extends MegaChipEmulator> extends SuperChip11Disp
                 }
             }
         }
-        this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
+        this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
     }
 
     private static int blendAlpha(int src, int dst, int alpha) {

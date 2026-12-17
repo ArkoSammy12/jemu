@@ -159,7 +159,7 @@ public class MOS6581<E extends Commodore64Emulator> implements AudioGenerator, B
     @Override
     public Optional<AudioGenerator.SampleFrame> getSampleFrame() {
         this.currentSampleIndex = 0;
-        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioRenderer();
+        Optional<? extends AudioDriver> optionalAudioDriver = this.emulator.getHost().getAudioDriver();
         if (optionalAudioDriver.isEmpty()) {
             return Optional.empty();
         }

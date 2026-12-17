@@ -810,7 +810,7 @@ public class MOS6569<E extends Commodore64Emulator> implements VideoGenerator, B
             if (this.scanlineNumber >= SCANLINES_PER_FRAME) {
                 this.scanlineNumber = 0;
                 this.emulator.onVBlank();
-                this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.video));
+                this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.video));
             }
         }
     }

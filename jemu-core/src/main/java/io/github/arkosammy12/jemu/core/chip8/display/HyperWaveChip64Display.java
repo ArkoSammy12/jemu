@@ -51,7 +51,7 @@ public class HyperWaveChip64Display<E extends HyperWaveChip64Emulator> extends X
         for (int i = 0; i < this.frameBuffer.length; i++) {
             this.frameBuffer[i] = this.colorPalette[this.bitplaneBuffer[i] & 0xF];
         }
-        this.emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
+        this.emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.frameBuffer));
     }
 
     public enum DrawingMode {

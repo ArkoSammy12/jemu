@@ -66,12 +66,12 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
     }
 
     @Override
-    public Optional<? extends VideoRenderer> getVideoRenderer() {
+    public Optional<? extends VideoRenderer> getVideoDriver() {
         return Optional.ofNullable(this.videoRenderer);
     }
 
     @Override
-    public Optional<? extends AudioRenderer> getAudioRenderer() {
+    public Optional<? extends AudioRenderer> getAudioDriver() {
         return Optional.ofNullable(this.audioRenderer);
     }
 
@@ -84,13 +84,13 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
     }
 
     public void onFrame() {
-        this.getVideoRenderer().ifPresent(VideoRenderer::requestFrame);
-        this.getAudioRenderer().ifPresent(AudioRenderer::onFrame);
+        this.getVideoDriver().ifPresent(VideoRenderer::requestFrame);
+        this.getAudioDriver().ifPresent(AudioRenderer::onFrame);
     }
 
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) throws LineUnavailableException {
         switch (coreSettingChangedEvent) {
-            case SpeedModeSettingChangedEvent speedModeSettingChangedEvent -> ThrowableConsumer.ifPresentThrowing(this.getAudioRenderer(), audioRenderer -> audioRenderer.setSpeedMode(speedModeSettingChangedEvent.getSpeedMode()));
+            case SpeedModeSettingChangedEvent speedModeSettingChangedEvent -> ThrowableConsumer.ifPresentThrowing(this.getAudioDriver(), audioRenderer -> audioRenderer.setSpeedMode(speedModeSettingChangedEvent.getSpeedMode()));
             default -> {}
         }
     }
@@ -131,21 +131,21 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
             this.emulator = this.createEmulator();
         }
 
-        ThrowableConsumer.ifPresentThrowing(this.getVideoRenderer(), VideoRenderer::close);
-        this.getAudioRenderer().ifPresent(AudioRenderer::close);
+        ThrowableConsumer.ifPresentThrowing(this.getVideoDriver(), VideoRenderer::close);
+        this.getAudioDriver().ifPresent(AudioRenderer::close);
 
         ThrowableConsumer.ifPresentThrowing(this.getEmulator(), emulator -> this.audioRenderer = this.createAudioRenderer(emulator));
         this.jemu.getMainWindow().getSystemViewport().setSystemDisplay(() -> {
             this.getEmulator().ifPresent(emulator -> this.videoRenderer = this.createVideoRenderer(emulator));
-            return this.getVideoRenderer();
+            return this.getVideoDriver();
         });
         this.jemu.getMainWindow().getSystemViewport().setInputListener(this.createInputListener());
     }
 
     @Override
     public void close() throws IOException {
-        ThrowableConsumer.ifPresentThrowing(this.getVideoRenderer(), VideoRenderer::close);
-        this.getAudioRenderer().ifPresent(AudioRenderer::close);
+        ThrowableConsumer.ifPresentThrowing(this.getVideoDriver(), VideoRenderer::close);
+        this.getAudioDriver().ifPresent(AudioRenderer::close);
         ThrowableConsumer.ifPresentThrowing(this.getEmulator(), Emulator::close);
     }
 

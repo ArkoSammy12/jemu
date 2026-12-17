@@ -201,7 +201,7 @@ public class Commodore64Adapter extends SystemAdapter implements Commodore64Host
     @Override
     public void onFrame() {
         super.onFrame();
-        if (this.getEmulator().orElse(null) instanceof Commodore64Emulator commodore64Emulator && this.getVideoRenderer().orElse(null) instanceof Commodore64VideoRenderer commodore64VideoRenderer) {
+        if (this.getEmulator().orElse(null) instanceof Commodore64Emulator commodore64Emulator && this.getVideoDriver().orElse(null) instanceof Commodore64VideoRenderer commodore64VideoRenderer) {
             commodore64VideoRenderer.setTapeCounter(commodore64Emulator.getDatasette().getTapeCounter());
             commodore64VideoRenderer.setMotorActive(commodore64Emulator.getMOTOR());
         }

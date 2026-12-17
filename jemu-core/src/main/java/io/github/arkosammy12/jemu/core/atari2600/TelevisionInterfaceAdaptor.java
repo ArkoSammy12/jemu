@@ -269,7 +269,7 @@ public class TelevisionInterfaceAdaptor<E extends Atari2600Emulator & Television
         @Override
         public Optional<AudioGenerator.SampleFrame> getSampleFrame() {
             this.currentSampleIndex = 0;
-            Optional<? extends AudioDriver> optionalAudioDriver = emulator.getHost().getAudioRenderer();
+            Optional<? extends AudioDriver> optionalAudioDriver = emulator.getHost().getAudioDriver();
             if (optionalAudioDriver.isEmpty()) {
                 return Optional.empty();
             }
@@ -691,7 +691,7 @@ public class TelevisionInterfaceAdaptor<E extends Atari2600Emulator & Television
                     boolean vSync = (value & (1 << 1)) != 0;
                     if (!this.vSync && vSync) {
                         this.scanlineNumber = 0;
-                        emulator.getHost().getVideoRenderer().ifPresent(videoDriver -> videoDriver.outputFrame(this.video));
+                        emulator.getHost().getVideoDriver().ifPresent(videoDriver -> videoDriver.outputFrame(this.video));
                     }
                     this.vSync = vSync;
                 }

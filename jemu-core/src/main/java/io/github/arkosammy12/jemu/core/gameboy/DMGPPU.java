@@ -269,7 +269,7 @@ public class DMGPPU<E extends GameBoyEmulator> implements VideoGenerator, Bus {
         this.armOAMBugRead = false;
         this.armOAMBugWrite = false;
         Arrays.fill(this.lcd, this.getLCDOffValue());
-        this.emulator.getHost().getVideoRenderer().ifPresent(driver -> driver.outputFrame(this.lcd));
+        this.emulator.getHost().getVideoDriver().ifPresent(driver -> driver.outputFrame(this.lcd));
     }
 
     public void cycleDot(int tCycle) {
@@ -408,7 +408,7 @@ public class DMGPPU<E extends GameBoyEmulator> implements VideoGenerator, Bus {
                         }
                     }
 
-                    this.emulator.getHost().getVideoRenderer().ifPresent(driver -> driver.outputFrame(this.lcd));
+                    this.emulator.getHost().getVideoDriver().ifPresent(driver -> driver.outputFrame(this.lcd));
                 }
                 this.dotCycleIndex = 2;
             }

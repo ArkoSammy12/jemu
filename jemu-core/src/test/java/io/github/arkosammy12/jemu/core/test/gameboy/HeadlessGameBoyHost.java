@@ -40,12 +40,12 @@ final class HeadlessGameBoyHost implements GameBoyHost {
     }
 
     @Override
-    public Optional<? extends VideoDriver> getVideoRenderer() {
+    public Optional<? extends VideoDriver> getVideoDriver() {
         return Optional.empty();
     }
 
     @Override
-    public Optional<? extends AudioDriver> getAudioRenderer() {
+    public Optional<? extends AudioDriver> getAudioDriver() {
         return Optional.empty();
     }
 

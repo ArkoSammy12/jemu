@@ -16,9 +16,9 @@ public interface SystemHost {
 
     Optional<String> getProgramTitle();
 
-    Optional<? extends VideoDriver> getVideoRenderer();
+    Optional<? extends VideoDriver> getVideoDriver();
 
-    Optional<? extends AudioDriver> getAudioRenderer();
+    Optional<? extends AudioDriver> getAudioDriver();
 
     static int[] byteToIntArray(byte[] byteArray) {
         int[] arr = new int[byteArray.length];
