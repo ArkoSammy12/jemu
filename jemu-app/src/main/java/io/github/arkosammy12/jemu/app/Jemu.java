@@ -342,12 +342,12 @@ public final class Jemu {
 
             @Override
             public Optional<Path> getROMPath() {
-                return mainWindow.getFileManager().getSelectedRomPath();
+                return mainWindow.getFileManager().getSelectedROMPath();
             }
 
             @Override
             public Optional<byte[]> getRomImage() {
-                return this.getROMPath().map(SystemAdapter::readRawRom);
+                return this.getROMPath().map(SystemAdapter::readRawROM);
             }
 
         };

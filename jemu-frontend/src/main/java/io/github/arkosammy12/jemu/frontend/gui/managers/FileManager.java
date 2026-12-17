@@ -9,6 +9,6 @@ public interface FileManager {
 
     void loadFile(@NotNull Path filePath);
 
-    Optional<Path> getSelectedRomPath();
+    Optional<Path> getSelectedROMPath();
 
 }

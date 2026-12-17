@@ -230,7 +230,7 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
         if (systemDescriptor != null) {
             return new SystemDescriptorResult(systemDescriptor, false, null);
         }
-        Optional<Path> optionalRomPath = this.mainWindow.getMainMenuBar().getFileMenu().getSelectedRomPath();
+        Optional<Path> optionalRomPath = this.mainWindow.getMainMenuBar().getFileMenu().getSelectedROMPath();
         if (optionalRomPath.isEmpty()) {
             return new SystemDescriptorResult(null, false, "No selected ROM path to determine system from!");
         }

@@ -110,7 +110,7 @@ public class FileMenu extends MenuBarMenu implements FileManager {
     }
 
     @Override
-    public Optional<Path> getSelectedRomPath() {
+    public Optional<Path> getSelectedROMPath() {
         return Optional.ofNullable(this.currentRomPath);
     }
 

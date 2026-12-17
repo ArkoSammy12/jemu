@@ -193,7 +193,7 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
         }
     }
 
-    public static byte[] readRawRom(Path path) {
+    public static byte[] readRawROM(Path path) {
         try {
             return Files.readAllBytes(path);
         } catch (Exception e) {
