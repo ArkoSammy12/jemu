@@ -6,3 +6,8 @@
 
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
+
+* text=auto eol=lf
+*.{bat,[bB][aA][tT]} text eol=crlf
+*.{cmd,[cC][mM][dD]} text eol=crlf
+*.{reg,[rR][eE][gG]} text eol=crlf
