@@ -98,6 +98,17 @@ public final class SystemRegistry implements SystemCatalog {
                 this.atari2600Manager,
                 this.commodore64Manager
         );
+
+        for (SystemManager base : this.getSystemDescriptors()) {
+            for (SystemManager compared : this.getSystemDescriptors()) {
+                if (base == compared) {
+                    continue;
+                }
+                if (base.getId().equals(compared.getId())) {
+                    throw new IllegalStateException("Tried to register system with an already used ID of '%s'".formatted(base.getId()));
+                }
+            }
+        }
     }
 
     @Override
