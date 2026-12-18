@@ -128,6 +128,7 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
         if (tryReset && this.emulator instanceof Emulator.Resetable resetableEmulator) {
             resetableEmulator.reset();
         } else {
+            ThrowableConsumer.ifPresentThrowing(this.getEmulator(), Emulator::close);
             this.emulator = this.createEmulator();
         }
 
