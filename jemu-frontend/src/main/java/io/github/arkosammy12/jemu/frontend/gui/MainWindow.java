@@ -309,13 +309,15 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
     @Override
     @SuppressWarnings("ResultOfMethodCallIgnored")
     public void publishEvent(BaseEvent event) {
-        if (event instanceof Event externalEvent) {
-            this.eventQueue.offer(externalEvent);
-        }
-        if (event instanceof ListenableEvent listenableEvent) {
-            for (EventListener<?> eventListener : this.eventListeners) {
-                if (eventListener.eventType().isInstance(listenableEvent)) {
-                    this.dispatchToConsumer(eventListener, listenableEvent);
+        switch (event) {
+            case Event externalEvent -> this.eventQueue.offer(externalEvent);
+            case InternalEvent internalEvent -> {
+                if (internalEvent instanceof ListenableEvent listenableEvent) {
+                    for (EventListener<?> eventListener : this.eventListeners) {
+                        if (eventListener.eventType().isInstance(listenableEvent)) {
+                            this.dispatchToConsumer(eventListener, listenableEvent);
+                        }
+                    }
                 }
             }
         }
