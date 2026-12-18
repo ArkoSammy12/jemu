@@ -1,4 +1,4 @@
-package io.github.arkosammy12.jemu.core.commodore64;
+package io.github.arkosammy12.jemu.core.hardware;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 import io.github.arkosammy12.jemu.core.util.ActionSignalDispatcher;

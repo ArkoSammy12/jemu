@@ -5,6 +5,7 @@ import io.github.arkosammy12.jemu.core.commodore64.crt.Commodore64Cartridge;
 import io.github.arkosammy12.jemu.core.commodore64.tape.Commodore1531;
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
+import io.github.arkosammy12.jemu.core.hardware.MOS6526;
 import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
 import io.github.arkosammy12.jemu.core.hardware.NMOS6510;
 import io.github.arkosammy12.jemu.core.util.BidirectionalPin;
