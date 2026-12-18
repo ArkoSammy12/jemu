@@ -4,6 +4,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.app.util.FrameRequesterVideoEvent;
 import io.github.arkosammy12.jemu.core.chip8.Chip8Keypad;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
@@ -75,6 +76,11 @@ public class Chip8Manager extends SystemManager {
         return systemAdapter instanceof Chip8Adapter chip8Adapter && this.variant == chip8Adapter.getVariant();
     }
 
+    @Override
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.of(this.getEmulationSettings());
+    }
+
     Chip8Settings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getChip8Settings();
     }
@@ -87,32 +93,6 @@ public class Chip8Manager extends SystemManager {
     @Override
     protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
         return this.variant == Chip8Variant.CHIP_8 ? Optional.of(new Chip8PanelSettings(this, eventPublisher)) : Optional.empty();
-    }
-
-    @Override
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        switch (coreSettingChangedEvent) {
-            case ShowUsedVariantSettingChangedEvent(boolean value) -> this.getEmulationSettings().setShowUsedVariant(value);
-            case ShowIpfMetricsSettingChangedEvent(boolean value) -> this.getEmulationSettings().setShowIpfMetrics(value);
-            case SettingSourcePreferenceSettingsChangedEvent(Chip8Settings.SettingSourcePreference settingSourcePreference) -> this.getEmulationSettings().setSettingSourcePreference(settingSourcePreference);
-            case VariantSourceSettingChangedEvent(Chip8Settings.VariantSource variantSource) -> this.getEmulationSettings().setVariantSource(variantSource);
-            case ColorPaletteSettingChangedEVent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) -> this.getEmulationSettings().setColorPaletteSetting(colorPaletteSetting);
-            case DisplayOrientationSettingChangedEVent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) -> this.getEmulationSettings().setDisplayOrientationSetting(displayOrientationSetting);
-            case OverrideIpfSettingChangedEvent(boolean value) -> this.getEmulationSettings().setOverrideIpf(value);
-            case IpfSettingChangedEvent(int value) -> this.getEmulationSettings().setIpf(value);
-            case MemoryIncrementQuirkSettingChangedEvent(Chip8Settings.MemoryIncrementQuirkSetting memoryIncrementQuirkSetting) -> this.getEmulationSettings().setMemoryIncrementQuirkSetting(memoryIncrementQuirkSetting);
-            case BooleanQuirkSettingChangedEvent(Chip8Settings.BooleanQuirks booleanQuirk, Chip8Settings.BooleanQuirkSetting booleanQuirkSetting) -> {
-                switch (booleanQuirk) {
-                    case VF_RESET -> this.getEmulationSettings().setDoVFReset(booleanQuirkSetting);
-                    case DISPLAY_WAIT -> this.getEmulationSettings().setDoDisplayWait(booleanQuirkSetting);
-                    case CLIPPING -> this.getEmulationSettings().setDoClipping(booleanQuirkSetting);
-                    case SHIFT_VX_IN_PLACE -> this.getEmulationSettings().setDoShiftVXInPlace(booleanQuirkSetting);
-                    case JUMP_WITH_VX -> this.getEmulationSettings().setDoJumpWithVX(booleanQuirkSetting);
-                }
-            }
-            default -> {}
-        }
     }
 
     interface TriggerIpfUpdate extends Event {}

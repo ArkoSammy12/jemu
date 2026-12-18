@@ -48,6 +48,14 @@ public abstract class SystemManager implements SystemDescriptor {
         return Optional.ofNullable(this.panelSettingsMenu);
     }
 
+    public Optional<List<SystemController.Action>> getActionsForKey(KeyAction keyAction) {
+        return this.keyActionMap.get(keyAction);
+    }
+
+    public Optional<Map.Entry<KeyAction, List<SystemController.Action>>> getMappingsForKey(KeyAction keyAction) {
+        return this.keyActionMap.getMapping(keyAction);
+    }
+
     @Override
     public final Optional<? extends JMenu> createMenuSettings(EventPublisher eventPublisher) {
         return this.createMenuBarSettingsMenu(eventPublisher).map(menuBarSettings -> this.menuBarSettings = menuBarSettings);
@@ -68,19 +76,16 @@ public abstract class SystemManager implements SystemDescriptor {
         return Optional.empty();
     }
 
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.empty();
+    }
+
     public abstract boolean manages(SystemAdapter systemAdapter);
 
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         this.getMenuBarSettings().ifPresent(menuBarSettings -> menuBarSettings.onEvent(coreSettingChangedEvent));
         this.getPanelSettings().ifPresent(panelSettings -> panelSettings.onEvent(coreSettingChangedEvent));
-    }
-
-    public Optional<List<SystemController.Action>> getActionsForKey(KeyAction keyAction) {
-        return this.keyActionMap.get(keyAction);
-    }
-
-    public Optional<Map.Entry<KeyAction, List<SystemController.Action>>> getMappingsForKey(KeyAction keyAction) {
-        return this.keyActionMap.getMapping(keyAction);
+        this.getSystemSettings().ifPresent(systemSettings -> systemSettings.onCoreSettingChangedEvent(coreSettingChangedEvent));
     }
 
     public static byte @Nullable [] loadFromResources(Class<?> clazz, String path) throws Exception {

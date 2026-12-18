@@ -4,6 +4,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.app.util.FrameRequesterVideoEvent;
 import io.github.arkosammy12.jemu.app.exceptions.SystemRedirectException;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyHost;
@@ -78,6 +79,11 @@ public class GameBoyManager extends SystemManager {
         return systemAdapter instanceof GameBoyAdapter gameBoyAdapter && this.gameboyModel == gameBoyAdapter.getModel();
     }
 
+    @Override
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.of(this.getEmulationSettings());
+    }
+
     GameBoySettings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getGameBoySettings();
     }
@@ -90,19 +96,6 @@ public class GameBoyManager extends SystemManager {
     @Override
     protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
         return this.gameboyModel == GameBoyHost.Model.DMG ? Optional.of(new GameBoyPanelSettings(this, eventPublisher)) : Optional.empty();
-    }
-
-    @Override
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        switch (coreSettingChangedEvent) {
-            case PreferGameBoyColorSettingChangedEvent(boolean preferGameBoyColor) -> this.getEmulationSettings().setPreferGameBoyColor(preferGameBoyColor);
-            case DMGPaletteSettingChangedEvent(GameBoySettings.DMGPalette dmgPalette) -> this.getEmulationSettings().setDMGPalette(dmgPalette);
-            case UseBuiltInBootRomSettingChangedEvent(boolean useBuiltInBootRom) -> this.getEmulationSettings().setUseBuiltInBootROM(useBuiltInBootRom);
-            case GameBoyBootRomPathChangedEvent(Path path) -> this.getEmulationSettings().setGameBoyBootRomPath(path);
-            case GameBoyColorBootRomPathChangedEvent(Path path) -> this.getEmulationSettings().setGameBoyColorBootROMPath(path);
-            default -> {}
-        }
     }
 
     record PreferGameBoyColorSettingChangedEvent(boolean preferGameBoyColor) implements CoreSettingChangedEvent, Supplier<Boolean> {

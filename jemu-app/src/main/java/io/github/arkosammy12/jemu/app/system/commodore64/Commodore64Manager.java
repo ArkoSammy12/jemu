@@ -4,6 +4,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.core.commodore64.Commodore64Controller;
 import io.github.arkosammy12.jemu.core.commodore64.Commodore64Emulator;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
@@ -14,7 +15,6 @@ import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.swing.*;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Supplier;
@@ -159,6 +159,11 @@ public class Commodore64Manager extends SystemManager {
         return systemAdapter instanceof Commodore64Adapter;
     }
 
+    @Override
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.of(this.getEmulationSettings());
+    }
+
     Commodore64Settings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getCommodore64Settings();
     }
@@ -171,22 +176,6 @@ public class Commodore64Manager extends SystemManager {
     @Override
     protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
         return Optional.of(new Commodore64PanelSettings(this, eventPublisher));
-    }
-
-    @Override
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        switch (coreSettingChangedEvent) {
-            case VICIIPaletteSettingChangedEvent(Commodore64Settings.VICIIPalette viciiPalette) -> this.getEmulationSettings().setVICIIPalette(viciiPalette);
-            case SwapJoysticksSettingChangedEvent(boolean swapJoysticks) -> this.getEmulationSettings().setSwapJoysticks(swapJoysticks);
-            case KernalRomPathSettingChangedEvent(Path path) -> this.getEmulationSettings().setKernalRomPath(path);
-            case BasicRomPathSettingChangedEvent(Path path) -> this.getEmulationSettings().setBasicRomPath(path);
-            case CharacterRomPathSettingChangedEvent(Path path) -> this.getEmulationSettings().setCharacterRomPath(path);
-            case TapeImagePathChangedEvent(Path path) -> this.getEmulationSettings().setTapeImagePath(path);
-            case ConnectDatasetteSettingChangedEvent(boolean connectDatasette) -> this.getEmulationSettings().setConnectDatasette(connectDatasette);
-            case LoadT64ToBASICStartSettingChanged(boolean loadT64ToBASICStart) -> this.getEmulationSettings().setLoadT64ToBASICStart(loadT64ToBASICStart);
-            default -> {}
-        }
     }
 
     record KernalRomPathSettingChangedEvent(@Nullable Path path) implements CoreSettingChangedEvent, Supplier<@Nullable Path> {

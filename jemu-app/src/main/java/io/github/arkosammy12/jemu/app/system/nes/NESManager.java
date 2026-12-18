@@ -4,6 +4,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.core.nes.NESController;
 import io.github.arkosammy12.jemu.core.nes.ines.NESFileHeaderData;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
@@ -78,6 +79,11 @@ public class NESManager extends SystemManager {
         return systemAdapter instanceof NESAdapter;
     }
 
+    @Override
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.of(this.getEmulationSettings());
+    }
+
     NESSettings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getNESSettings();
     }
@@ -119,15 +125,6 @@ public class NESManager extends SystemManager {
     @Override
     protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
         return Optional.of(new NESPanelSettings(this, eventPublisher));
-    }
-
-    @Override
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        switch (coreSettingChangedEvent) {
-            case UseDatabaseSettingChangedEvent(NESSettings.UseDatabaseSetting useDatabaseSetting) -> this.getEmulationSettings().setUseDatabaseSetting(useDatabaseSetting);
-            default -> {}
-        }
     }
 
     record UseDatabaseSettingChangedEvent(NESSettings.UseDatabaseSetting useDatabaseSetting) implements CoreSettingChangedEvent, Supplier<NESSettings.UseDatabaseSetting> {

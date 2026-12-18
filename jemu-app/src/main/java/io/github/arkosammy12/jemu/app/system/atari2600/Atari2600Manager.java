@@ -5,6 +5,7 @@ import io.github.arkosammy12.jemu.app.Jemu;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
 import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Controller;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
@@ -80,6 +81,11 @@ public class Atari2600Manager extends SystemManager {
         return systemAdapter instanceof Atari2600Adapter;
     }
 
+    @Override
+    public Optional<? extends SystemSettings> getSystemSettings() {
+        return Optional.of(this.getEmulationSettings());
+    }
+
     Atari2600Settings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getAtari2600Settings();
     }
@@ -100,19 +106,6 @@ public class Atari2600Manager extends SystemManager {
     @Override
     protected Optional<? extends PanelSettingsMenu> createPanelSettingsMenu(EventPublisher eventPublisher) {
         return Optional.of(new Atari2600PanelSettings(this, eventPublisher));
-    }
-
-    @Override
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        super.onCoreSettingChangedEvent(coreSettingChangedEvent);
-        switch (coreSettingChangedEvent) {
-            case TVTypeSettingChangedEvent(Atari2600Settings.TVType tvType) -> this.getEmulationSettings().setTVType(tvType);
-            case LeftPlayerDifficultyChangedEvent(Atari2600Settings.PlayerDifficulty playerDifficulty) -> this.getEmulationSettings().setLeftDifficulty(playerDifficulty);
-            case RightPlayerDifficultyChangedEvent(Atari2600Settings.PlayerDifficulty playerDifficulty) -> this.getEmulationSettings().setRightDifficulty(playerDifficulty);
-            case TVFormatOverrideSettingChangedEvent(Atari2600Settings.TVFormatOverride tvFormatOverride) -> this.getEmulationSettings().setTVFormatOverride(tvFormatOverride);
-            case CartridgeTypeOverrideSettingChangedEvent(Atari2600Settings.CartridgeTypeOverride cartridgeTypeOverride) -> this.getEmulationSettings().setCartridgeTypeOverride(cartridgeTypeOverride);
-            default -> {}
-        }
     }
 
     record TVTypeSettingChangedEvent(Atari2600Settings.TVType tvType) implements CoreSettingChangedEvent, Supplier<Atari2600Settings.TVType> {

@@ -1,14 +1,16 @@
 package io.github.arkosammy12.jemu.app.system.atari2600;
 
 import com.google.gson.annotations.SerializedName;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
+import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class Atari2600Settings {
+public class Atari2600Settings implements SystemSettings {
 
     @SerializedName("tv_type")
     private volatile TVType tvType = TVType.COLOR;
@@ -25,44 +27,36 @@ public class Atari2600Settings {
     @SerializedName("cartridge_type")
     private volatile CartridgeTypeOverride cartridgeTypeOverride = CartridgeTypeOverride.NONE;
 
-    void setTVType(TVType tvType) {
-        this.tvType = tvType;
-    }
-
     public TVType getTVType() {
         return this.tvType;
-    }
-
-    void setLeftDifficulty(PlayerDifficulty playerDifficulty) {
-        this.leftDifficulty = playerDifficulty;
     }
 
     public PlayerDifficulty getLeftDifficulty() {
         return this.leftDifficulty;
     }
 
-    void setRightDifficulty(PlayerDifficulty playerDifficulty) {
-        this.rightDifficulty = playerDifficulty;
-    }
-
     public PlayerDifficulty getRightDifficulty() {
         return this.rightDifficulty;
-    }
-
-    void setTVFormatOverride(TVFormatOverride tvFormatOverride) {
-        this.tvFormatOverride = tvFormatOverride;
     }
 
     public TVFormatOverride getTVFormatOverride() {
         return this.tvFormatOverride;
     }
 
-    void setCartridgeTypeOverride(CartridgeTypeOverride cartridgeTypeOverride) {
-        this.cartridgeTypeOverride = cartridgeTypeOverride;
-    }
-
     public CartridgeTypeOverride getCartridgeTypeOverride() {
         return this.cartridgeTypeOverride;
+    }
+
+    @Override
+    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
+        switch (coreSettingChangedEvent) {
+            case Atari2600Manager.TVTypeSettingChangedEvent(Atari2600Settings.TVType tvType) -> this.tvType = tvType;
+            case Atari2600Manager.LeftPlayerDifficultyChangedEvent(Atari2600Settings.PlayerDifficulty playerDifficulty) -> this.leftDifficulty = playerDifficulty;
+            case Atari2600Manager.RightPlayerDifficultyChangedEvent(Atari2600Settings.PlayerDifficulty playerDifficulty) -> this.rightDifficulty = playerDifficulty;
+            case Atari2600Manager.TVFormatOverrideSettingChangedEvent(Atari2600Settings.TVFormatOverride tvFormatOverride) -> this.tvFormatOverride = tvFormatOverride;
+            case Atari2600Manager.CartridgeTypeOverrideSettingChangedEvent(Atari2600Settings.CartridgeTypeOverride cartridgeTypeOverride) -> this.cartridgeTypeOverride = cartridgeTypeOverride;
+            default -> {}
+        }
     }
 
     public enum PlayerDifficulty implements DisplayNamerProvider {

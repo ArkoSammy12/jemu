@@ -1,6 +1,8 @@
 package io.github.arkosammy12.jemu.app.system.commodore64;
 
 import com.google.gson.annotations.SerializedName;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
+import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -9,7 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 
-public class Commodore64Settings {
+public class Commodore64Settings implements SystemSettings {
 
     @SerializedName("vicii-palette")
     private volatile VICIIPalette viciiPalette = VICIIPalette.PC64;
@@ -39,68 +41,51 @@ public class Commodore64Settings {
     @SerializedName("load_t64_to_basic_start")
     private volatile boolean loadT64ToBASICStart;
 
-    void setVICIIPalette(@NotNull VICIIPalette viciiPalette) {
-        this.viciiPalette = viciiPalette;
-    }
-
     public VICIIPalette getVICIIPalette() {
         return this.viciiPalette;
-    }
-
-    void setSwapJoysticks(boolean swapJoysticks) {
-        this.swapJoysticks = swapJoysticks;
     }
 
     public boolean getSwapJoysticks() {
         return this.swapJoysticks;
     }
 
-    void setKernalRomPath(@Nullable Path path) {
-        this.kernalRomPath = path == null ? null : path.toString();
-    }
-
     public Optional<Path> getKernalRomPath() {
         return Optional.ofNullable(this.kernalRomPath).map(Paths::get);
-    }
-
-    void setBasicRomPath(@Nullable Path path) {
-        this.basicRomPath = path == null ? null : path.toString();
     }
 
     public Optional<Path> getBasicRomPath() {
         return Optional.ofNullable(this.basicRomPath).map(Paths::get);
     }
 
-    void setCharacterRomPath(@Nullable Path path) {
-        this.characterRomPath = path == null ? null : path.toString();
-    }
-
     public Optional<Path> getCharacterRomPath() {
         return Optional.ofNullable(this.characterRomPath).map(Paths::get);
-    }
-
-    void setTapeImagePath(@Nullable Path path) {
-        this.tapeImagePath = path == null ? null : path.toString();
     }
 
     public Optional<Path> getTapeImagePath() {
         return Optional.ofNullable(this.tapeImagePath).map(Paths::get);
     }
 
-    void setConnectDatasette(boolean connectDatasette) {
-        this.connectDatasette = connectDatasette;
-    }
-
     public boolean getConnectDatasette() {
         return this.connectDatasette;
     }
 
-    void setLoadT64ToBASICStart(boolean loadT64ToBASICStart) {
-        this.loadT64ToBASICStart = loadT64ToBASICStart;
-    }
-
     public boolean getLoadT64toBASICStart() {
         return this.loadT64ToBASICStart;
+    }
+
+    @Override
+    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
+        switch (coreSettingChangedEvent) {
+            case Commodore64Manager.VICIIPaletteSettingChangedEvent(Commodore64Settings.VICIIPalette viciiPalette) -> this.viciiPalette = viciiPalette;
+            case Commodore64Manager.SwapJoysticksSettingChangedEvent(boolean swapJoysticks) -> this.swapJoysticks = swapJoysticks;
+            case Commodore64Manager.KernalRomPathSettingChangedEvent(Path path) -> this.kernalRomPath = SystemSettings.stringifyPath(path);
+            case Commodore64Manager.BasicRomPathSettingChangedEvent(Path path) -> this.basicRomPath = SystemSettings.stringifyPath(path);
+            case Commodore64Manager.CharacterRomPathSettingChangedEvent(Path path) -> this.characterRomPath = SystemSettings.stringifyPath(path);
+            case Commodore64Manager.TapeImagePathChangedEvent(Path path) -> this.tapeImagePath = SystemSettings.stringifyPath(path);
+            case Commodore64Manager.ConnectDatasetteSettingChangedEvent(boolean connectDatasette) -> this.connectDatasette = connectDatasette;
+            case Commodore64Manager.LoadT64ToBASICStartSettingChanged(boolean loadT64ToBASICStart) -> this.loadT64ToBASICStart = loadT64ToBASICStart;
+            default -> {}
+        }
     }
 
     public enum VICIIPalette implements DisplayNamerProvider {

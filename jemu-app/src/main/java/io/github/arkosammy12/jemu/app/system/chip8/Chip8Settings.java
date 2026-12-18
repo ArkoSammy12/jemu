@@ -1,15 +1,17 @@
 package io.github.arkosammy12.jemu.app.system.chip8;
 
 import com.google.gson.annotations.SerializedName;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.app.system.chip8.database.Chip8Database;
 import io.github.arkosammy12.jemu.core.chip8.Chip8Host;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
+import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class Chip8Settings {
+public class Chip8Settings implements SystemSettings {
 
     private volatile transient Chip8Database chip8Database;
 
@@ -76,40 +78,20 @@ public class Chip8Settings {
         return (int) this.persistentFlags[index] & 0xFF;
     }
 
-    void setShowUsedVariant(boolean showUsedVariant) {
-        this.showUsedVariant = showUsedVariant;
-    }
-
     boolean showUsedVariant() {
         return this.showUsedVariant;
-    }
-
-    void setShowIpfMetrics(boolean showIpfMetrics) {
-        this.showIpfMetrics = showIpfMetrics;
     }
 
     boolean showIpfMetrics() {
         return this.showIpfMetrics;
     }
 
-    void setSettingSourcePreference(SettingSourcePreference settingSourcePreference) {
-        this.settingSourcePreference = settingSourcePreference;
-    }
-
     public SettingSourcePreference getSettingSourcePreference() {
         return this.settingSourcePreference;
     }
 
-    void setVariantSource(VariantSource variantSource) {
-        this.variantSource = variantSource;
-    }
-
     public VariantSource getVariantSource() {
         return this.variantSource;
-    }
-
-    void setColorPaletteSetting(ColorPaletteSetting colorPaletteSetting) {
-        this.colorPaletteSetting = colorPaletteSetting;
     }
 
     public Optional<Chip8Host.ColorPalette> getColorPalette() {
@@ -120,10 +102,6 @@ public class Chip8Settings {
         return this.colorPaletteSetting;
     }
 
-    void setDisplayOrientationSetting(DisplayOrientationSetting displayOrientationSetting) {
-        this.displayOrientationSetting = displayOrientationSetting;
-    }
-
     public Optional<VideoGenerator.DisplayOrientation> getDisplayOrientation() {
         return this.displayOrientationSetting.mapToValue();
     }
@@ -132,16 +110,8 @@ public class Chip8Settings {
         return this.displayOrientationSetting;
     }
 
-    void setOverrideIpf(boolean overrideIpf) {
-        this.overrideIpf = overrideIpf;
-    }
-
     public boolean getOverrideIpfSetting() {
         return this.overrideIpf;
-    }
-
-    void setIpf(int ipf) {
-        this.ipf = ipf;
     }
 
     public Optional<Integer> getIpf() {
@@ -152,20 +122,12 @@ public class Chip8Settings {
         return this.ipf;
     }
 
-    void setDoVFReset(BooleanQuirkSetting doVFReset) {
-        this.doVFReset = doVFReset;
-    }
-
     public Optional<Boolean> getDoVFReset() {
         return this.doVFReset.mapToValue();
     }
 
     public BooleanQuirkSetting getDoVFResetSetting() {
         return this.doVFReset;
-    }
-
-    void setMemoryIncrementQuirkSetting(MemoryIncrementQuirkSetting memoryIncrementQuirkSetting) {
-        this.memoryIncrementQuirkSetting = memoryIncrementQuirkSetting;
     }
 
     public Optional<Chip8Host.MemoryIncrementQuirk> getMemoryIncrementQuirk() {
@@ -176,20 +138,12 @@ public class Chip8Settings {
         return this.memoryIncrementQuirkSetting;
     }
 
-    void setDoDisplayWait(BooleanQuirkSetting doDisplayWait) {
-        this.doDisplayWait = doDisplayWait;
-    }
-
     public Optional<Boolean> getDoDisplayWait() {
         return this.doDisplayWait.mapToValue();
     }
 
     public BooleanQuirkSetting getDoDisplayWaitSetting() {
         return this.doDisplayWait;
-    }
-
-    void setDoClipping(BooleanQuirkSetting doClipping) {
-        this.doClipping = doClipping;
     }
 
     public Optional<Boolean> getDoClipping() {
@@ -200,10 +154,6 @@ public class Chip8Settings {
         return this.doClipping;
     }
 
-    void setDoShiftVXInPlace(BooleanQuirkSetting doShiftVXInPlace) {
-        this.doShiftVXInPlace = doShiftVXInPlace;
-    }
-
     public Optional<Boolean> getDoShiftVXInPlace() {
         return this.doShiftVXInPlace.mapToValue();
     }
@@ -212,16 +162,37 @@ public class Chip8Settings {
         return this.doShiftVXInPlace;
     }
 
-    void setDoJumpWithVX(BooleanQuirkSetting doJumpWithVX) {
-        this.doJumpWithVX = doJumpWithVX;
-    }
-
     public Optional<Boolean> getDoJumpWithVX() {
         return this.doJumpWithVX.mapToValue();
     }
 
     public BooleanQuirkSetting getDoJumpWithVXSetting() {
         return this.doJumpWithVX;
+    }
+
+    @Override
+    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
+        switch (coreSettingChangedEvent) {
+            case Chip8Manager.ShowUsedVariantSettingChangedEvent(boolean value) -> this.showUsedVariant = value;
+            case Chip8Manager.ShowIpfMetricsSettingChangedEvent(boolean value) -> this.showIpfMetrics = value;
+            case Chip8Manager.SettingSourcePreferenceSettingsChangedEvent(Chip8Settings.SettingSourcePreference settingSourcePreference) -> this.settingSourcePreference = settingSourcePreference;
+            case Chip8Manager.VariantSourceSettingChangedEvent(Chip8Settings.VariantSource variantSource) -> this.variantSource = variantSource;
+            case Chip8Manager.ColorPaletteSettingChangedEVent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) -> this.colorPaletteSetting = colorPaletteSetting;
+            case Chip8Manager.DisplayOrientationSettingChangedEVent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) -> this.displayOrientationSetting = displayOrientationSetting;
+            case Chip8Manager.OverrideIpfSettingChangedEvent(boolean value) -> this.overrideIpf = value;
+            case Chip8Manager.IpfSettingChangedEvent(int value) -> this.ipf = value;
+            case Chip8Manager.MemoryIncrementQuirkSettingChangedEvent(Chip8Settings.MemoryIncrementQuirkSetting memoryIncrementQuirkSetting) -> this.memoryIncrementQuirkSetting = memoryIncrementQuirkSetting;
+            case Chip8Manager.BooleanQuirkSettingChangedEvent(Chip8Settings.BooleanQuirks booleanQuirk, Chip8Settings.BooleanQuirkSetting booleanQuirkSetting) -> {
+                switch (booleanQuirk) {
+                    case VF_RESET -> this.doVFReset = booleanQuirkSetting;
+                    case DISPLAY_WAIT -> this.doDisplayWait = booleanQuirkSetting;
+                    case CLIPPING -> this.doClipping = booleanQuirkSetting;
+                    case SHIFT_VX_IN_PLACE -> this.doShiftVXInPlace = booleanQuirkSetting;
+                    case JUMP_WITH_VX -> this.doJumpWithVX = booleanQuirkSetting;
+                }
+            }
+            default -> {}
+        }
     }
 
     public enum SettingSourcePreference implements DisplayNamerProvider {

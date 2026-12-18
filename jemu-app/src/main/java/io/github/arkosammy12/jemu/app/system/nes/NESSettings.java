@@ -1,19 +1,25 @@
 package io.github.arkosammy12.jemu.app.system.nes;
 
 import com.google.gson.annotations.SerializedName;
+import io.github.arkosammy12.jemu.app.system.SystemSettings;
+import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 
-public class NESSettings {
+public class NESSettings implements SystemSettings {
 
     @SerializedName("use_database")
     private volatile UseDatabaseSetting useDatabaseSetting = UseDatabaseSetting.OVER_INES_HEADER;
 
-    void setUseDatabaseSetting(UseDatabaseSetting useDatabaseSetting) {
-        this.useDatabaseSetting = useDatabaseSetting;
-    }
-
     public UseDatabaseSetting getUseDatabaseSetting() {
         return this.useDatabaseSetting;
+    }
+
+    @Override
+    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
+        switch (coreSettingChangedEvent) {
+            case NESManager.UseDatabaseSettingChangedEvent(NESSettings.UseDatabaseSetting useDatabaseSetting) -> this.useDatabaseSetting = useDatabaseSetting;
+            default -> {}
+        }
     }
 
     public enum UseDatabaseSetting implements DisplayNamerProvider {
