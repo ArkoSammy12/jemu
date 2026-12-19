@@ -54,6 +54,7 @@ public class SM83<S extends SM83.SystemBus> implements Processor {
 
     private int WZ; // 16 bits
 
+    private MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
     protected Mode mode = Mode.EXECUTING;
     private boolean opcodeIsPrefixed = false;
     private boolean haltBug = false;
@@ -266,44 +267,48 @@ public class SM83<S extends SM83.SystemBus> implements Processor {
     }
 
     public int cycle() {
-        if (getEI()) {
-            setEI(false);
-            setIME(true);
+        switch (this.machineCycleHalf) {
+            case EXECUTE -> {
+                if (getEI()) {
+                    setEI(false);
+                    setIME(true);
+                }
+
+                if (this.machineCycleIndex >= 0) {
+                    if (this.servicingInterrupt) {
+                        this.serviceInterrupt();
+                    } else if (this.opcodeIsPrefixed) {
+                        this.executePrefixed();
+                    } else {
+                        this.execute();
+                    }
+                    if (this.machineCycleIndex < 0) {
+                        this.opcodeIsPrefixed = false;
+                    }
+                }
+            }
+            case NEXT_STATE -> {
+                if (this.machineCycleIndex < 0) {
+                    setIR(this.systemBus.getBus().readByte(getPC()));
+                    if (!this.haltBug) {
+                        setPC(getPC() + 1);
+                    }
+                    this.haltBug = false;
+
+                    if (!this.opcodeIsPrefixed && getIME() && interruptsPending()) {
+                        this.servicingInterrupt = true;
+                        machineCycleIndex = 0;
+                    } else if (getIR() == PREFIX && !this.opcodeIsPrefixed) {
+                        this.opcodeIsPrefixed = true;
+                    } else {
+                        machineCycleIndex = 0;
+                    }
+                }
+            }
         }
 
-        if (this.machineCycleIndex >= 0) {
-            if (this.servicingInterrupt) {
-                this.serviceInterrupt();
-            } else if (this.opcodeIsPrefixed) {
-                this.executePrefixed();
-            } else {
-                this.execute();
-            }
-            if (this.machineCycleIndex < 0) {
-                this.opcodeIsPrefixed = false;
-            }
-        }
-
+        this.machineCycleHalf = this.machineCycleHalf.getOpposite();
         return 0;
-    }
-
-    public void nextState() {
-        if (this.machineCycleIndex < 0) {
-            setIR(this.systemBus.getBus().readByte(getPC()));
-            if (!this.haltBug) {
-                setPC(getPC() + 1);
-            }
-            this.haltBug = false;
-
-            if (!this.opcodeIsPrefixed && getIME() && interruptsPending()) {
-                this.servicingInterrupt = true;
-                machineCycleIndex = 0;
-            } else if (getIR() == PREFIX && !this.opcodeIsPrefixed) {
-                this.opcodeIsPrefixed = true;
-            } else {
-                machineCycleIndex = 0;
-            }
-        }
     }
 
     private void serviceInterrupt() {
@@ -2069,6 +2074,19 @@ public class SM83<S extends SM83.SystemBus> implements Processor {
 
     private static int getQ(int opcode) {
         return (opcode & 0b00001000) >>> 3;
+    }
+
+    private enum MachineCycleHalf {
+        EXECUTE,
+        NEXT_STATE;
+
+        private MachineCycleHalf getOpposite() {
+            return switch (this) {
+                case EXECUTE -> NEXT_STATE;
+                case NEXT_STATE -> EXECUTE;
+            };
+        }
+
     }
 
     public interface SystemBus extends io.github.arkosammy12.jemu.core.common.SystemBus {

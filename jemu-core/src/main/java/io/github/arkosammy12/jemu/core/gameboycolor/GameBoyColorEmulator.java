@@ -43,7 +43,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
                 if (cpu.getMode() != SM83.Mode.STOPPED) {
                     this.getTimerController().cycle();
                 }
-                cpu.nextState();
+                cpu.cycle();
             }
 
             this.syncPPUToDot(4);
@@ -80,7 +80,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
                 if (cpu.getMode() != SM83.Mode.STOPPED) {
                     timerController.cycle();
                 }
-                cpu.nextState();
+                cpu.cycle();
 
                 this.cpuMCycleDotBase = 2;
                 this.cpuOnBus = true;
@@ -89,7 +89,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
                 if (cpu.getMode() != SM83.Mode.STOPPED) {
                     timerController.cycle();
                 }
-                cpu.nextState();
+                cpu.cycle();
             }
 
             this.syncPPUToDot(4);

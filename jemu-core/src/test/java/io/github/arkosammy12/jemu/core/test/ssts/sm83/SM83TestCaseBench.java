@@ -42,15 +42,15 @@ public class SM83TestCaseBench implements SM83.SystemBus {
         }
         boolean prefixed = false;
         this.cpu.cycle();
-        this.cpu.nextState();
+        this.cpu.cycle();
         if (this.cpu.getIR() == PREFIX) {
             this.cpu.cycle();
-            this.cpu.nextState();
+            this.cpu.cycle();
             prefixed = true;
         }
         for (List<Object> cycle : cycles) {
             this.cpu.cycle();
-            this.cpu.nextState();
+            this.cpu.cycle();
             // TODO: Test bus values
         }
         SM83TestState finalState = this.testCase.getFinalState();

@@ -131,7 +131,7 @@ public class GameBoyEmulator implements Emulator, SM83.SystemBus {
         if (this.cpu.getMode() != SM83.Mode.STOPPED) {
             this.timerController.cycle();
         }
-        this.cpu.nextState();
+        this.cpu.cycle();
 
         this.syncPPUToDot(4);
 
