@@ -21,6 +21,7 @@ public class CDP1802 implements Processor {
     private boolean interruptEnable; // IE
     private boolean outputFlipFlop; // Q
 
+    private MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
     private Mode currentMode;
     private State currentState = State.S0_FETCH;
     private boolean s1ExecuteSecondCycle = false;
@@ -156,90 +157,94 @@ public class CDP1802 implements Processor {
 
     @Override
     public int cycle() {
-        switch (this.currentMode) {
-            case RESET -> onReset();
-            case INIT -> onInit();
-            case LOAD -> {
-                if (this.dmaInOnLoadCycle) {
-                    onDmaIn();
-                }
-                onReset();
-            }
-            case RUN -> {
-                switch (currentState) {
-                    case S0_FETCH -> onFetch();
-                    case S1_EXECUTE -> onExecute();
-                    case S2_DMA_IN -> onDmaIn();
-                    case S2_DMA_OUT -> onDmaOut();
-                    case S3_INTERRUPT -> onInterrupt();
-                }
-            }
-        }
-        return 0;
-    }
-
-    public void nextState() {
-        switch (this.currentMode) {
-            case RESET -> onResetNextState();
-            case LOAD -> {
-                onResetNextState();
-                if (systemBus.getDMAIN()) {
-                    this.dmaInOnLoadCycle = true;
-                }
-            }
-            case RUN -> this.currentState = switch (currentState) {
-                case S3_INTERRUPT -> {
-                    if (systemBus.getDMAOUT()) {
-                        yield S2_DMA_OUT;
-                    } else if (systemBus.getDMAIN()) {
-                        yield S2_DMA_IN;
-                    } else {
-                        yield S0_FETCH;
+        switch (this.machineCycleHalf) {
+            case EXECUTE -> {
+                switch (this.currentMode) {
+                    case RESET -> onReset();
+                    case INIT -> onInit();
+                    case LOAD -> {
+                        if (this.dmaInOnLoadCycle) {
+                            onDmaIn();
+                        }
+                        onReset();
+                    }
+                    case RUN -> {
+                        switch (currentState) {
+                            case S0_FETCH -> onFetch();
+                            case S1_EXECUTE -> onExecute();
+                            case S2_DMA_IN -> onDmaIn();
+                            case S2_DMA_OUT -> onDmaOut();
+                            case S3_INTERRUPT -> onInterrupt();
+                        }
                     }
                 }
-                case S0_FETCH -> S1_EXECUTE;
-                case S1_EXECUTE -> {
-                    if (this.s1ExecuteSecondCycle) {
-                        yield S1_EXECUTE;
-                    } else {
-                        if (systemBus.getDMAOUT()) {
-                            this.idling = false;
-                            yield S2_DMA_OUT;
-                        } else if (systemBus.getDMAIN()) {
-                            this.idling = false;
-                            yield S2_DMA_IN;
-                        } else {
-                            if (this.systemBus.getINT() && getIE()) {
-                                this.idling = false;
-                                yield S3_INTERRUPT;
-                            } else if (this.idling) {
-                                yield S1_EXECUTE;
+            }
+            case NEXT_STATE -> {
+                switch (this.currentMode) {
+                    case RESET -> onResetNextState();
+                    case LOAD -> {
+                        onResetNextState();
+                        if (systemBus.getDMAIN()) {
+                            this.dmaInOnLoadCycle = true;
+                        }
+                    }
+                    case RUN -> this.currentState = switch (currentState) {
+                        case S3_INTERRUPT -> {
+                            if (systemBus.getDMAOUT()) {
+                                yield S2_DMA_OUT;
+                            } else if (systemBus.getDMAIN()) {
+                                yield S2_DMA_IN;
                             } else {
                                 yield S0_FETCH;
                             }
                         }
-                    }
+                        case S0_FETCH -> S1_EXECUTE;
+                        case S1_EXECUTE -> {
+                            if (this.s1ExecuteSecondCycle) {
+                                yield S1_EXECUTE;
+                            } else {
+                                if (systemBus.getDMAOUT()) {
+                                    this.idling = false;
+                                    yield S2_DMA_OUT;
+                                } else if (systemBus.getDMAIN()) {
+                                    this.idling = false;
+                                    yield S2_DMA_IN;
+                                } else {
+                                    if (this.systemBus.getINT() && getIE()) {
+                                        this.idling = false;
+                                        yield S3_INTERRUPT;
+                                    } else if (this.idling) {
+                                        yield S1_EXECUTE;
+                                    } else {
+                                        yield S0_FETCH;
+                                    }
+                                }
+                            }
+                        }
+                        case S2_DMA_IN, S2_DMA_OUT -> {
+                            if (systemBus.getDMAOUT()) {
+                                yield S2_DMA_OUT;
+                            } else if (systemBus.getDMAIN()) {
+                                yield S2_DMA_IN;
+                            } else if (this.systemBus.getINT() && getIE()) {
+                                yield S3_INTERRUPT;
+                            } else {
+                                yield S0_FETCH;
+                            }
+                        }
+                    };
                 }
-                case S2_DMA_IN, S2_DMA_OUT -> {
-                    if (systemBus.getDMAOUT()) {
-                        yield S2_DMA_OUT;
-                    } else if (systemBus.getDMAIN()) {
-                        yield S2_DMA_IN;
-                    } else if (this.systemBus.getINT() && getIE()) {
-                        yield S3_INTERRUPT;
-                    } else {
-                        yield S0_FETCH;
-                    }
-                }
-            };
-        }
 
-        Mode polledMode = Mode.getModeForControlLines(systemBus.getCLEAR(), systemBus.getWAIT());
-        if (this.currentMode == Mode.RESET && polledMode != Mode.RESET) {
-            this.currentMode = Mode.INIT;
-        } else {
-            this.currentMode = polledMode;
+                Mode polledMode = Mode.getModeForControlLines(systemBus.getCLEAR(), systemBus.getWAIT());
+                if (this.currentMode == Mode.RESET && polledMode != Mode.RESET) {
+                    this.currentMode = Mode.INIT;
+                } else {
+                    this.currentMode = polledMode;
+                }
+            }
         }
+        this.machineCycleHalf = this.machineCycleHalf.getOpposite();
+        return 0;
     }
 
     private void onReset() {
@@ -810,6 +815,19 @@ public class CDP1802 implements Processor {
                 }
             }
         }
+    }
+
+    private enum MachineCycleHalf {
+        EXECUTE,
+        NEXT_STATE;
+
+        private MachineCycleHalf getOpposite() {
+            return switch (this) {
+                case EXECUTE -> NEXT_STATE;
+                case NEXT_STATE -> EXECUTE;
+            };
+        }
+
     }
 
     private enum Mode {

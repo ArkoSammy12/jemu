@@ -34,16 +34,16 @@ public class CDP1802TestCaseBench implements CDP1802.SystemBus {
         List<List<Object>> cycles = this.testCase.getCycles();
 
         this.cpu.cycle();
-        this.cpu.nextState();
+        this.cpu.cycle();
 
         this.cpu.cycle();
-        this.cpu.nextState();
+        this.cpu.cycle();
 
         this.cpu.acceptTestCase(this.testCase);
 
         for (List<Object> cycle : cycles) {
             this.cpu.cycle();
-            this.cpu.nextState();
+            this.cpu.cycle();
             // TODO: Test bus values
         }
 

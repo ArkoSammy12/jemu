@@ -45,7 +45,7 @@ public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, E
         this.runCycleFunction = () -> {
             this.cpu.cycle();
             this.vdp.cycle();
-            this.cpu.nextState();
+            this.cpu.cycle();
         };
 
         this.resetRunCycleFunction = () -> {

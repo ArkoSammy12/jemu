@@ -66,7 +66,7 @@ public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Emu
         this.runCycleFunction = () -> {
             this.cpu.cycle();
             this.vdp.cycle();
-            this.cpu.nextState();
+            this.cpu.cycle();
         };
 
         this.resetRunCycleFunction = () -> {
