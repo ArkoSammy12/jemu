@@ -33,7 +33,14 @@ public class Intel8080 implements Processor {
     private int temporaryAccumulator; // ACT, 8 bits
     private int temporaryRegister; // TMP, 8 bits
 
-    private int flagRegister; // PSW, 8 bits (5 used)
+    private int flagRegister; // 8 bits (5 used)
+
+    private boolean interruptFlipFlop; // Internal INT F/F
+    private boolean interruptEnableFlipFlop; // Internal INTE F/F
+    private boolean holdFlipFlop; // Internal HOLD F/F
+
+    private TState tState = TState.T1;
+    private MCycle mCycle = MCycle.M0;
 
     public Intel8080(SystemBus systemBus) {
         this.systemBus = systemBus;
@@ -47,8 +54,12 @@ public class Intel8080 implements Processor {
         return false;
     }
 
+    private void setINTE(boolean value) {
+        this.interruptEnableFlipFlop = value;
+    }
+
     public boolean getINTE() {
-        return false;
+        return this.interruptEnableFlipFlop;
     }
 
     public boolean getHLDE() {
@@ -258,6 +269,22 @@ public class Intel8080 implements Processor {
 
     public boolean getFS() {
         return (getF() & S_MASK) != 0;
+    }
+
+    private void setINTFF(boolean value) {
+        this.interruptFlipFlop = value;
+    }
+
+    private boolean getINTFF() {
+        return this.interruptFlipFlop;
+    }
+
+    private void setHOLDFF(boolean value) {
+        this.holdFlipFlop = value;
+    }
+
+    private boolean getHOLDFF() {
+        return this.holdFlipFlop;
     }
 
     @Override
@@ -532,6 +559,25 @@ public class Intel8080 implements Processor {
 
     private static int getQ(int opcode) {
         return (opcode & 0b00001000) >>> 3;
+    }
+
+    private enum TState {
+        T1,
+        T2,
+        TW,
+        T3,
+        T4,
+        T5
+    }
+
+    private enum MCycle {
+        M0,
+        M1,
+        M2,
+        M3,
+        M4,
+        M5,
+
     }
 
     public interface SystemBus extends io.github.arkosammy12.jemu.core.common.SystemBus {
