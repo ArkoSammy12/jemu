@@ -1,10 +1,10 @@
-package io.github.arkosammy12.jemu.core.test.ssts.nmos6502;
+package io.github.arkosammy12.jemu.core.test.ssts.mos6502;
 
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-public class NMOS6502TestState {
+public class MOS6502TestState {
 
     @SerializedName("pc")
     private int programCounter;

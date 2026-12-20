@@ -1,19 +1,19 @@
-package io.github.arkosammy12.jemu.core.test.ssts.nmos6502;
+package io.github.arkosammy12.jemu.core.test.ssts.mos6502;
 
 import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-public class NMOS6502TestCase {
+public class MOS6502TestCase {
 
     @SerializedName("name")
     private String name;
 
     @SerializedName("initial")
-    private NMOS6502TestState initialState;
+    private MOS6502TestState initialState;
 
     @SerializedName("final")
-    private NMOS6502TestState finalState;
+    private MOS6502TestState finalState;
 
     @SerializedName("cycles")
     private List<List<Object>> cycles;
@@ -22,11 +22,11 @@ public class NMOS6502TestCase {
         return this.name;
     }
 
-    public NMOS6502TestState getInitialState() {
+    public MOS6502TestState getInitialState() {
         return this.initialState;
     }
 
-    public NMOS6502TestState getFinalState() {
+    public MOS6502TestState getFinalState() {
         return this.finalState;
     }
 

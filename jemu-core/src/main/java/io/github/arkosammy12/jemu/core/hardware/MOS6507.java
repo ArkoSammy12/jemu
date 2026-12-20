@@ -2,9 +2,9 @@ package io.github.arkosammy12.jemu.core.hardware;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 
-public class NMOS6507 extends NMOS6502<NMOS6502.SystemBus> {
+public class MOS6507 extends MOS6502<MOS6502.SystemBus> {
 
-    public NMOS6507(SystemBus systemBus) {
+    public MOS6507(SystemBus systemBus) {
         super(new SystemBus() {
 
             @Override

@@ -1,7 +1,7 @@
-package io.github.arkosammy12.jemu.core.test.ssts.nmos6502;
+package io.github.arkosammy12.jemu.core.test.ssts.mos6502;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
 import io.github.arkosammy12.jemu.core.test.cpu.TestNMOS6502;
 import io.github.arkosammy12.jemu.core.test.util.FlatTestBus;
 
@@ -9,13 +9,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class NMOS6502TestCaseBench implements NMOS6502.SystemBus {
+public class MOS6502TestCaseBench implements MOS6502.SystemBus {
 
-    private final NMOS6502TestCase testCase;
+    private final MOS6502TestCase testCase;
     private final TestNMOS6502 cpu;
     private final FlatTestBus bus;
 
-    public NMOS6502TestCaseBench(NMOS6502TestCase testCase) {
+    public MOS6502TestCaseBench(MOS6502TestCase testCase) {
         this.testCase = testCase;
         this.cpu = new TestNMOS6502(this);
         this.cpu.acceptTestCase(testCase);
@@ -34,7 +34,7 @@ public class NMOS6502TestCaseBench implements NMOS6502.SystemBus {
             this.cpu.cycle();
             this.cpu.cycle();
 
-            NMOS6502.ReadWriteCycle readWriteCycle = cycle.get(2).equals("read") ? NMOS6502.ReadWriteCycle.READ : NMOS6502.ReadWriteCycle.WRITE;
+            MOS6502.ReadWriteCycle readWriteCycle = cycle.get(2).equals("read") ? MOS6502.ReadWriteCycle.READ : MOS6502.ReadWriteCycle.WRITE;
             assertEquals(((Number) cycle.get(0)).intValue(), this.bus.getLastAddress(), "Test name: %s. Field: Bus access address. Cycle: %s".formatted(testCase.getName(), i));
             assertEquals(((Number) cycle.get(1)).intValue(), this.bus.getLastValue(), "Test name: %s. Field: Bus access value. Cycle: %s".formatted(testCase.getName(), i));
             assertEquals(readWriteCycle, this.cpu.getReadWriteCycle(), "Test name: %s. Field: Bus access type. Cycle %s".formatted(testCase.getName(), i));
@@ -44,7 +44,7 @@ public class NMOS6502TestCaseBench implements NMOS6502.SystemBus {
         this.cpu.cycle();
         this.cpu.cycle();
 
-        NMOS6502TestState finalState = this.testCase.getFinalState();
+        MOS6502TestState finalState = this.testCase.getFinalState();
 
         assertEquals(finalState.getPC(), this.cpu.getPC(), () -> "Test name: %s. Field: PC".formatted(testCase.getName()));
         assertEquals(finalState.getSP(), this.cpu.getS(), () -> "Test name: %s. Field: SP".formatted(testCase.getName()));
@@ -86,4 +86,5 @@ public class NMOS6502TestCaseBench implements NMOS6502.SystemBus {
     public Bus getBus() {
         return this.bus;
     }
+
 }

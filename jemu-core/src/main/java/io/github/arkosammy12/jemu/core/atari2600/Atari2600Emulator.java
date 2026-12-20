@@ -4,14 +4,14 @@ import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.hardware.MOS6532;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6507;
+import io.github.arkosammy12.jemu.core.hardware.MOS6507;
 import io.github.arkosammy12.jemu.core.util.MOSIOPort;
 
 import java.io.IOException;
 
 import static io.github.arkosammy12.jemu.core.atari2600.Atari2600Controller.Actions.*;
 
-public class Atari2600Emulator implements Emulator, NMOS6507.SystemBus, MOS6532.SystemBus, TelevisionInterfaceAdaptor.SystemBus {
+public class Atari2600Emulator implements Emulator, MOS6507.SystemBus, MOS6532.SystemBus, TelevisionInterfaceAdaptor.SystemBus {
 
     private static final int NTSC_CPU_CLOCK_SPEED = 1193182;
     private static final int NTSC_FRAMERATE = 60;
@@ -22,7 +22,7 @@ public class Atari2600Emulator implements Emulator, NMOS6507.SystemBus, MOS6532.
     private final Atari2600SystemHost systemHost;
     private final TVFormat tvFormat;
 
-    private final NMOS6507 cpu;
+    private final MOS6507 cpu;
     private final TelevisionInterfaceAdaptor<?> tia;
     private final MOS6532<?> pia;
     private final Atari2600Bus<?> bus;
@@ -63,7 +63,7 @@ public class Atari2600Emulator implements Emulator, NMOS6507.SystemBus, MOS6532.
         this.iterationsPerFrame = clockSpeed / this.framerate;
 
         this.controller = new Atari2600Controller<>(this);
-        this.cpu = new NMOS6507(this);
+        this.cpu = new MOS6507(this);
         this.tia = new TelevisionInterfaceAdaptor<>(this, this.iterationsPerFrame);
         this.pia = new MOS6532<>(this);
         this.bus = new Atari2600Bus<>(this);

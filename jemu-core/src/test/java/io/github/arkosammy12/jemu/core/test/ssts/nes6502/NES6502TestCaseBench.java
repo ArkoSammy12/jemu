@@ -1,7 +1,7 @@
 package io.github.arkosammy12.jemu.core.test.ssts.nes6502;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
 import io.github.arkosammy12.jemu.core.test.cpu.TestNES6502;
 import io.github.arkosammy12.jemu.core.test.util.FlatTestBus;
 
@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class NES6502TestCaseBench implements NMOS6502.SystemBus {
+public class NES6502TestCaseBench implements MOS6502.SystemBus {
 
     private final NES6502TestCase testCase;
     private final TestNES6502 cpu;
@@ -34,7 +34,7 @@ public class NES6502TestCaseBench implements NMOS6502.SystemBus {
             this.cpu.cycle();
             this.cpu.cycle();
 
-            NMOS6502.ReadWriteCycle readWriteCycle = cycle.get(2).equals("read") ? NMOS6502.ReadWriteCycle.READ : NMOS6502.ReadWriteCycle.WRITE;
+            MOS6502.ReadWriteCycle readWriteCycle = cycle.get(2).equals("read") ? MOS6502.ReadWriteCycle.READ : MOS6502.ReadWriteCycle.WRITE;
             assertEquals(((Number) cycle.get(0)).intValue(), this.bus.getLastAddress(), "Test name: %s. Field: Bus access address. Cycle: %s".formatted(testCase.getName(), i));
             assertEquals(((Number) cycle.get(1)).intValue(), this.bus.getLastValue(), "Test name: %s. Field: Bus access value. Cycle: %s".formatted(testCase.getName(), i));
             assertEquals(readWriteCycle, this.cpu.getReadWriteCycle(), "Test name: %s. Field: Bus access type. Cycle %s".formatted(testCase.getName(), i));

@@ -6,8 +6,8 @@ import io.github.arkosammy12.jemu.core.commodore64.tape.Commodore1531;
 import io.github.arkosammy12.jemu.core.common.*;
 import io.github.arkosammy12.jemu.core.exceptions.ROMInitializationException;
 import io.github.arkosammy12.jemu.core.hardware.MOS6526;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6510;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
+import io.github.arkosammy12.jemu.core.hardware.MOS6510;
 import io.github.arkosammy12.jemu.core.util.BidirectionalPin;
 import io.github.arkosammy12.jemu.core.util.MOSIOPort;
 import org.apache.commons.io.FilenameUtils;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
+public class Commodore64Emulator implements Emulator, MOS6510.SystemBus {
 
     private static final int FRAMES_UNTIL_READY_PROMPT = 111;
 
@@ -31,7 +31,7 @@ public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
 
     private final Commodore64Host systemHost;
 
-    private final NMOS6510<?> cpu;
+    private final MOS6510<?> cpu;
     private final Commodore64Bus<?> bus;
     private final MOS6569<?> vic2;
     private final MOS6581<?> sid;
@@ -67,7 +67,7 @@ public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
         }
 
         this.bus = new Commodore64Bus<>(this);
-        this.cpu = new NMOS6510<>(this);
+        this.cpu = new MOS6510<>(this);
         this.vic2 = new MOS6569<>(this);
         this.sid = new MOS6581<>(this);
         this.cia1 = new MOS6526(new MOS6526.SystemBus() {
@@ -264,10 +264,10 @@ public class Commodore64Emulator implements Emulator, NMOS6510.SystemBus {
 
     private void runCycle() {
         this.cpu.cycle();
-        this.vic2.cycleHalf(NMOS6502.Phase.PHI_1);
+        this.vic2.cycleHalf(MOS6502.Phase.PHI_1);
 
         this.cpu.cycle();
-        this.vic2.cycleHalf(NMOS6502.Phase.PHI_2);
+        this.vic2.cycleHalf(MOS6502.Phase.PHI_2);
 
         this.commodore1531.cycle();
 

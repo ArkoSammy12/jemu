@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.commodore64;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
 import io.github.arkosammy12.jemu.core.util.ActionSignalDispatcher;
 import io.github.arkosammy12.jemu.core.util.ShiftRegister;
 
@@ -414,7 +414,7 @@ public class MOS6569<E extends Commodore64Emulator> implements VideoGenerator, B
         return (this.dotNumber + 404) % PIXELS_PER_SCANLINE;
     }
 
-    public void cycleHalf(NMOS6502.Phase cpuPhase) {
+    public void cycleHalf(MOS6502.Phase cpuPhase) {
         this.actionSignalDispatcher.tick();
 
         switch (cpuPhase) {

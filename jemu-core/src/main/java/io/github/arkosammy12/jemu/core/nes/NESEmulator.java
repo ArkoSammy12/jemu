@@ -1,7 +1,7 @@
 package io.github.arkosammy12.jemu.core.nes;
 
 import io.github.arkosammy12.jemu.core.common.*;
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
 import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 import io.github.arkosammy12.jemu.core.exceptions.MissingROMException;
 import io.github.arkosammy12.jemu.core.nes.cartridge.NESCartridge;
@@ -9,7 +9,7 @@ import io.github.arkosammy12.jemu.core.nes.cartridge.NESCartridge;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-public class NESEmulator implements Emulator, NMOS6502.SystemBus, Emulator.Resetable {
+public class NESEmulator implements Emulator, MOS6502.SystemBus, Emulator.Resetable {
 
     private static final int NTSC_MASTER_CLOCK_FREQUENCY_HZ = 236_250_000 / 11;
     private static final int NTSC_CPU_CLOCK_DIVISOR = 12;
@@ -135,7 +135,7 @@ public class NESEmulator implements Emulator, NMOS6502.SystemBus, Emulator.Reset
 
         this.deassertRESSupplier = () -> false;
         this.assertRESSupplier = () -> {
-            if (this.getRicohCore().getCpu().getHalfCyclePhase() == NMOS6502.Phase.PHI_2) {
+            if (this.getRicohCore().getCpu().getHalfCyclePhase() == MOS6502.Phase.PHI_2) {
                 this.resLineLevelSupplier = this.deassertRESSupplier;
             }
             return true;

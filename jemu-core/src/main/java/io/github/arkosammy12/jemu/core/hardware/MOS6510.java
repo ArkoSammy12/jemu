@@ -2,13 +2,13 @@ package io.github.arkosammy12.jemu.core.hardware;
 
 import io.github.arkosammy12.jemu.core.util.MOSIOPort;
 
-public class NMOS6510<S extends NMOS6510.SystemBus> extends NMOS6502<S> implements MOSIOPort.PortOwner {
+public class MOS6510<S extends MOS6510.SystemBus> extends MOS6502<S> implements MOSIOPort.PortOwner {
 
     private int dataDirectionRegister;
     private int outputLatch;
     private int unusedBitsLastOutput;
 
-    public NMOS6510(S systemBus) {
+    public MOS6510(S systemBus) {
         super(systemBus);
     }
 
@@ -102,7 +102,7 @@ public class NMOS6510<S extends NMOS6510.SystemBus> extends NMOS6502<S> implemen
         }
     }
 
-    public interface SystemBus extends NMOS6502.SystemBus {
+    public interface SystemBus extends MOS6502.SystemBus {
 
         boolean getAEC();
 

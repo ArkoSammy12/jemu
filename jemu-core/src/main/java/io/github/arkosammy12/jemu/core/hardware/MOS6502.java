@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.hardware;
 
 import io.github.arkosammy12.jemu.core.common.Processor;
 
-public class NMOS6502<S extends NMOS6502.SystemBus> implements Processor {
+public class MOS6502<S extends MOS6502.SystemBus> implements Processor {
 
     private static final int RESET_VECTOR = 0xFFFC;
     private static final int NMI_VECTOR = 0xFFFA;
@@ -55,7 +55,7 @@ public class NMOS6502<S extends NMOS6502.SystemBus> implements Processor {
     private boolean pushB;
     private boolean syncOnThisPHI1;
 
-    public NMOS6502(S systemBus) {
+    public MOS6502(S systemBus) {
         this.systemBus = systemBus;
         // Trigger the initial resetting of the CPU
         this.brkSource = BRKSource.RESET;

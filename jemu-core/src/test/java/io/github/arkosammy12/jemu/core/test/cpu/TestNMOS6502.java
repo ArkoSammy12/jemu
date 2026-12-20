@@ -1,18 +1,18 @@
 package io.github.arkosammy12.jemu.core.test.cpu;
 
-import io.github.arkosammy12.jemu.core.hardware.NMOS6502;
-import io.github.arkosammy12.jemu.core.test.ssts.nmos6502.NMOS6502TestCase;
-import io.github.arkosammy12.jemu.core.test.ssts.nmos6502.NMOS6502TestState;
+import io.github.arkosammy12.jemu.core.hardware.MOS6502;
+import io.github.arkosammy12.jemu.core.test.ssts.mos6502.MOS6502TestCase;
+import io.github.arkosammy12.jemu.core.test.ssts.mos6502.MOS6502TestState;
 
-public class TestNMOS6502 extends NMOS6502 {
+public class TestNMOS6502 extends MOS6502 {
 
     public TestNMOS6502(SystemBus systemBus) {
         super(systemBus);
     }
 
-    public void acceptTestCase(NMOS6502TestCase testCase) {
+    public void acceptTestCase(MOS6502TestCase testCase) {
 
-        NMOS6502TestState initialState = testCase.getInitialState();
+        MOS6502TestState initialState = testCase.getInitialState();
 
         this.setPC(initialState.getPC());
         this.setA(initialState.getA());
