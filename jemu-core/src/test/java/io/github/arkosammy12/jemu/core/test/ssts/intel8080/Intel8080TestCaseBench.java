@@ -51,13 +51,11 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
             // TODO: Test bus values
         }
 
-        this.bus.jamNOP = true;
-
-        for (int i = 0; i < 3; i++) {
+        List<List<Object>> nextCycles = this.testCase.getNextCycles();
+        for (List<Object> nextCycle : nextCycles) {
             this.cpu.cycle();
+            // TODO: Test bus values
         }
-
-        this.bus.jamNOP = false;
 
         Intel8080TestState finalState = this.testCase.getFinalState();
 
@@ -112,14 +110,13 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
     private class Intel8080Bus extends FlatTestBus {
 
         private final Int2ByteMap ports = new Int2ByteArrayMap();
-        private boolean jamNOP = false;
 
         @Override
         public int readByte(int address) {
             if (cpu.getMStatus() == Intel8080.MStatus.INPUT_READ) {
                 return (int) this.ports.computeIfAbsent(address & 0xFF, _ -> (byte) 0) & 0xFF;
             } else {
-                return this.jamNOP ? 0x00 : super.readByte(address);
+                return super.readByte(address);
             }
         }
 

@@ -24,6 +24,9 @@ public class Intel8080TestCase {
     @SerializedName("cycles")
     private List<List<Object>> cycles;
 
+    @SerializedName("next_cycles")
+    private List<List<Object>> nextCycles;
+
     @SerializedName("idx")
     private int index;
 
@@ -49,6 +52,10 @@ public class Intel8080TestCase {
 
     public List<List<Object>> getCycles() {
         return this.cycles;
+    }
+
+    public List<List<Object>> getNextCycles() {
+        return this.nextCycles;
     }
 
     public int getIndex() {

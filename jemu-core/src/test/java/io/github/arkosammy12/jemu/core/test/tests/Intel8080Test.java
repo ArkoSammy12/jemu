@@ -16,7 +16,7 @@ public class Intel8080Test {
 
     @Test
     public void intel8080_ssts() {
-        URL url = SM83Test.class.getClassLoader().getResource("ssts/i8080/v1");
+        URL url = SM83Test.class.getClassLoader().getResource("submodules/tests/8080/v1/full/core");
         if (url == null) {
             Logger.warn("SST files for Intel 8080 CPU not found!");
             return;
@@ -24,6 +24,9 @@ public class Intel8080Test {
         try (Stream<Path> testFilePaths = Files.list(Paths.get(url.toURI()))) {
             Logger.info("Running SSTs for Intel 8080 CPU");
             testFilePaths.forEach(path -> {
+                if (!path.endsWith(".gz")) {
+                    return;
+                }
                 try {
                     Intel8080TestBench testBench = new Intel8080TestBench(path);
                     testBench.runTest();
