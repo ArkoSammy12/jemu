@@ -5,7 +5,7 @@ import io.github.arkosammy12.jemu.core.exceptions.EmulatorException;
 
 public class Intel8080 implements Processor {
 
-    private static final int C_MASK = 1; // Carry flag
+    private static final int CY_MASK = 1; // Carry flag
     private static final int V_MASK = 1 << 1; // Undocumented signed overflow flag. Always 1
     private static final int P_MASK = 1 << 2; // Parity flag
     private static final int U_MASK = 1 << 3; // No flag. Always 0
@@ -46,6 +46,9 @@ public class Intel8080 implements Processor {
     private int addressLatch = 0x0000;
     private MStatus mStatus = MStatus.INSTRUCTION_FETCH;
     private boolean suppressPCIncrement = false;
+    private boolean conditionMet = false;
+    private boolean eiPending = false;
+    private boolean halted = false;
 
     public Intel8080(SystemBus systemBus) {
         this.systemBus = systemBus;
@@ -101,6 +104,14 @@ public class Intel8080 implements Processor {
 
     public int getPC() {
         return this.programCounter;
+    }
+
+    private int getPCH() {
+        return (getPC() >>> 8) & 0xFF;
+    }
+
+    private int getPCL() {
+        return getPC() & 0xFF;
     }
 
     protected void setSP(int value) {
@@ -260,12 +271,12 @@ public class Intel8080 implements Processor {
         return this.flagRegister | V_MASK;
     }
 
-    protected void setFC(boolean value) {
-        setFlags(value ? getFlags() | C_MASK : getFlags() & ~C_MASK);
+    protected void setFCY(boolean value) {
+        setFlags(value ? getFlags() | CY_MASK : getFlags() & ~CY_MASK);
     }
 
-    public boolean getFC() {
-        return (getFlags() & C_MASK) != 0;
+    public boolean getFCY() {
+        return (getFlags() & CY_MASK) != 0;
     }
 
     protected void setFP(boolean value) {
@@ -316,6 +327,30 @@ public class Intel8080 implements Processor {
         return this.holdFlipFlop;
     }
 
+    private boolean getConditionMet() {
+        return this.conditionMet;
+    }
+
+    private void setConditionMet(boolean value) {
+        this.conditionMet = value;
+    }
+
+    protected void setEIPending(boolean value) {
+        this.eiPending = value;
+    }
+
+    public boolean getEIPending() {
+        return this.eiPending;
+    }
+
+    protected void setHalted(boolean value) {
+        this.halted = value;
+    }
+
+    public boolean isHalted() {
+        return this.halted;
+    }
+
     @Override
     public int cycle() {
 
@@ -341,21 +376,29 @@ public class Intel8080 implements Processor {
         setCycle(MCycle.M1);
     }
 
-    private void executeFetch() {
+    private void executeFetchPC() {
+        executeFetch(false);
+    }
+
+    private void executeFetchWZ() {
+        executeFetch(true);
+    }
+
+    private void executeFetch(boolean useWZ) {
         switch (this.tState) {
             case T1 -> {
-                setAddressLatch(getPC());
+                setAddressLatch(useWZ ? getWZ() : getPC());
                 setMStatus(MStatus.INSTRUCTION_FETCH);
                 setCycle(TState.T2);
             }
             case T2 -> {
                 if (!this.suppressPCIncrement) {
-                    setPC(getPC() + 1);
+                    setPC((useWZ ? getWZ() : getPC()) + 1);
                 }
                 setCycle(TState.T3);
             }
             case T3 -> {
-                int opcode = readFromAddressLatch();
+                int opcode = readAddressLatch();
                 setIR(opcode);
                 setTMP(opcode);
                 setCycle(TState.T4);
@@ -372,7 +415,7 @@ public class Intel8080 implements Processor {
                             case 0 -> { // NOP
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> finishInstruction();
                                     }
                                 }
@@ -388,7 +431,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -406,7 +449,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setRPL(p, readFromAddressLatch());
+                                                setRPL(p, readAddressLatch());
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -423,7 +466,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setRPH(p, readFromAddressLatch());
+                                                setRPH(p, readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -434,7 +477,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -453,7 +496,7 @@ public class Intel8080 implements Processor {
                                             }
                                             case T3 -> {
                                                 setL(getALU());
-                                                setFC(getACT() + getTMP() > 0xFF);
+                                                setFCY(getACT() + getTMP() > 0xFF);
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -466,12 +509,12 @@ public class Intel8080 implements Processor {
                                             }
                                             case T2 -> {
                                                 setTMP(getH());
-                                                setALU(getACT() + getTMP() + (getFC() ? 1 : 0));
+                                                setALU(getACT() + getTMP() + (getFCY() ? 1 : 0));
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
                                                 setH(getALU());
-                                                setFC(getACT() + getTMP() + (getFC() ? 1 : 0) > 0xFF);
+                                                setFCY(getACT() + getTMP() + (getFCY() ? 1 : 0) > 0xFF);
                                                 finishInstruction();
                                             }
                                         }
@@ -488,7 +531,7 @@ public class Intel8080 implements Processor {
                                         switch (mCycle) {
                                             case M1 -> {
                                                 switch (tState) {
-                                                    case T1, T2, T3 -> executeFetch();
+                                                    case T1, T2, T3 -> executeFetchPC();
                                                     case T4 -> {
                                                         setCycle(MCycle.M2);
                                                     }
@@ -505,7 +548,7 @@ public class Intel8080 implements Processor {
                                                         setCycle(TState.T3);
                                                     }
                                                     case T3 -> {
-                                                        writeToAddressLatch(getA());
+                                                        writeAddressLatch(getA());
                                                         finishInstruction();
                                                     }
                                                 }
@@ -516,7 +559,7 @@ public class Intel8080 implements Processor {
                                         switch (mCycle) {
                                             case M1 -> {
                                                 switch (tState) {
-                                                   case T1, T2, T3 -> executeFetch();
+                                                   case T1, T2, T3 -> executeFetchPC();
                                                    case T4 -> {
                                                        setCycle(MCycle.M2);
                                                    }
@@ -533,7 +576,7 @@ public class Intel8080 implements Processor {
                                                         setCycle(TState.T3);
                                                     }
                                                     case T3 -> {
-                                                        setA(readFromAddressLatch());
+                                                        setA(readAddressLatch());
                                                         finishInstruction();
                                                     }
                                                 }
@@ -546,7 +589,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -564,7 +607,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setZ(readFromAddressLatch());
+                                                setZ(readAddressLatch());
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -581,7 +624,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setW(readFromAddressLatch());
+                                                setW(readAddressLatch());
                                                 setCycle(MCycle.M4);
                                             }
                                         }
@@ -598,7 +641,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                writeToAddressLatch(getL());
+                                                writeAddressLatch(getL());
                                                 setCycle(MCycle.M5);
                                             }
                                         }
@@ -614,7 +657,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                writeToAddressLatch(getH());
+                                                writeAddressLatch(getH());
                                                 finishInstruction();
                                             }
                                         }
@@ -625,7 +668,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -643,7 +686,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setZ(readFromAddressLatch());
+                                                setZ(readAddressLatch());
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -660,7 +703,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setW(readFromAddressLatch());
+                                                setW(readAddressLatch());
                                                 setCycle(MCycle.M4);
                                             }
                                         }
@@ -677,7 +720,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setL(readFromAddressLatch());
+                                                setL(readAddressLatch());
                                                 setCycle(MCycle.M5);
                                             }
                                         }
@@ -693,7 +736,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setH(readFromAddressLatch());
+                                                setH(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -704,7 +747,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -722,7 +765,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setZ(readFromAddressLatch());
+                                                setZ(readAddressLatch());
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -739,7 +782,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setW(readFromAddressLatch());
+                                                setW(readAddressLatch());
                                                 setCycle(MCycle.M4);
                                             }
                                         }
@@ -755,7 +798,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                writeToAddressLatch(getA());
+                                                writeAddressLatch(getA());
                                                 finishInstruction();
                                             }
                                         }
@@ -766,7 +809,7 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T2, T3 -> executeFetch();
+                                            case T1, T2, T3 -> executeFetchPC();
                                             case T4 -> {
                                                 setCycle(MCycle.M2);
                                             }
@@ -784,7 +827,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setZ(readFromAddressLatch());
+                                                setZ(readAddressLatch());
                                                 setCycle(MCycle.M3);
                                             }
                                         }
@@ -801,7 +844,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setW(readFromAddressLatch());
+                                                setW(readAddressLatch());
                                                 setCycle(MCycle.M4);
                                             }
                                         }
@@ -817,7 +860,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setA(readFromAddressLatch());
+                                                setA(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -831,7 +874,7 @@ public class Intel8080 implements Processor {
                             case 0 -> { // INX rp
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             setCycle(TState.T5);
                                         }
@@ -845,7 +888,7 @@ public class Intel8080 implements Processor {
                             case 1 -> { // DCX rp
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             setCycle(TState.T5);
                                         }
@@ -863,7 +906,7 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             setCycle(MCycle.M2);
                                         }
@@ -880,8 +923,9 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             setALU(getTMP() + 1);
+                                            setCycle(MCycle.M3);
                                         }
                                     }
                                 }
@@ -896,7 +940,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            writeToAddressLatch(getALU());
+                                            writeAddressLatch(getALU());
                                             setFZSP(getALU());
                                             setFAC((getTMP() & 0xF) + 1 > 0xF);
                                             finishInstruction();
@@ -907,7 +951,7 @@ public class Intel8080 implements Processor {
                         } else { // INR ddd
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T2, T3 -> executeFetch();
+                                    case T1, T2, T3 -> executeFetchPC();
                                     case T4 -> {
                                         setTMP(getR(y));
                                         setALU(getTMP() + 1);
@@ -928,7 +972,7 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             setCycle(MCycle.M2);
                                         }
@@ -945,8 +989,9 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             setALU(getTMP() - 1);
+                                            setCycle(MCycle.M3);
                                         }
                                     }
                                 }
@@ -961,7 +1006,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            writeToAddressLatch(getALU());
+                                            writeAddressLatch(getALU());
                                             setFZSP(getALU());
                                             setFAC(!((getALU() & 0xF) == 0xF));
                                             finishInstruction();
@@ -972,7 +1017,7 @@ public class Intel8080 implements Processor {
                         } else { // DCR ddd
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T2, T3 -> executeFetch();
+                                    case T1, T2, T3 -> executeFetchPC();
                                     case T4 -> {
                                         setTMP(getR(y));
                                         setALU(getTMP() - 1);
@@ -993,7 +1038,7 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             setCycle(MCycle.M2);
                                         }
@@ -1011,7 +1056,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             setCycle(MCycle.M3);
                                         }
                                     }
@@ -1027,7 +1072,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            writeToAddressLatch(getTMP());
+                                            writeAddressLatch(getTMP());
                                             finishInstruction();
                                         }
                                     }
@@ -1037,7 +1082,7 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                       case T1, T2, T3 -> executeFetch();
+                                       case T1, T2, T3 -> executeFetchPC();
                                        case T4 -> {
                                            setCycle(MCycle.M2);
                                        }
@@ -1055,7 +1100,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setR(y, readFromAddressLatch());
+                                            setR(y, readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1066,29 +1111,89 @@ public class Intel8080 implements Processor {
                     case 7 -> {
                         switch (y) {
                             case 0 -> { // RLC
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            boolean shiftedOut = (getA() & 0x80) != 0;
+                                            setA(getALU());
+                                            setFCY(shiftedOut);
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setALU(getA());
+                                            setALU((getALU() << 1) | ((getA() & 0x80) != 0 ? 1 : 0));
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 1 -> { // RRC
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            boolean shiftedOut = (getA() & 1) != 0;
+                                            setA(getALU());
+                                            setFCY(shiftedOut);
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setALU(getA());
+                                            setALU(((getA() & 1) != 0 ? 0x80 : 0x00) | (getALU() >>> 1));
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 2 -> { // RAL
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            boolean shiftedOut = (getA() & 0x80) != 0;
+                                            setA(getALU());
+                                            setFCY(shiftedOut);
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setALU(getA());
+                                            setALU((getALU() << 1) | (getFCY() ? 1 : 0));
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 3 -> { // RAR
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            boolean shiftedOut = (getA() & 1) != 0;
+                                            setA(getALU());
+                                            setFCY(shiftedOut);
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setALU(getA());
+                                            setALU((getFCY() ? 0x80 : 0x00) | (getALU() >>> 1));
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 4 -> { // DAA
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             int correction = 0;
                                             if (getFAC() || (getA() & 0x0F) > 0x09) {
                                                 correction |= 0x06;
                                             }
-                                            if (getFC() || (getA() & 0xFF) > 0x99) {
+                                            if (getFCY() || (getA() & 0xFF) > 0x99) {
                                                 correction |= 0x60;
-                                                setFC(true);
+                                                setFCY(true);
                                             }
                                             int result = getA() + correction;
                                             setFAC((getA() & 0xF) + (correction & 0xF) > 0xF);
@@ -1100,13 +1205,37 @@ public class Intel8080 implements Processor {
                                 }
                             }
                             case 5 -> { // CMA
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T2, T3 -> executeFetchPC();
+                                        case T4 -> {
+                                            setA(~getA());
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 6 -> { // STC
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T2, T3 -> executeFetchPC();
+                                        case T4 -> {
+                                            setFCY(true);
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 7 -> { // CMC
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T2, T3 -> executeFetchPC();
+                                        case T4 -> {
+                                            setFCY(!getFCY());
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1114,12 +1243,20 @@ public class Intel8080 implements Processor {
             }
             case 1 -> {
                 if (y == 6 && z == 6) { // HLT
-
+                    if (mCycle == MCycle.M1) {
+                        switch (tState) {
+                            case T1, T2, T3 -> executeFetchPC();
+                            case T4 -> {
+                                setHalted(true);
+                                finishInstruction();
+                            }
+                        }
+                    }
                 } else if (z == 6) { // MOV ddd, M
                     switch (mCycle) {
                         case M1 -> {
                             switch (tState) {
-                                case T1, T2, T3 -> executeFetch();
+                                case T1, T2, T3 -> executeFetchPC();
                                 case T4 -> {
                                     setCycle(MCycle.M2);
                                 }
@@ -1136,7 +1273,7 @@ public class Intel8080 implements Processor {
                                     setCycle(TState.T3);
                                 }
                                 case T3 -> {
-                                    setR(y, readFromAddressLatch());
+                                    setR(y, readAddressLatch());
                                     finishInstruction();
                                 }
                             }
@@ -1146,7 +1283,7 @@ public class Intel8080 implements Processor {
                     switch (mCycle) {
                         case M1 -> {
                             switch (tState) {
-                                case T1, T2, T3 -> executeFetch();
+                                case T1, T2, T3 -> executeFetchPC();
                                 case T4 -> {
                                     setTMP(getR(z));
                                     setCycle(MCycle.M2);
@@ -1164,7 +1301,7 @@ public class Intel8080 implements Processor {
                                     setCycle(TState.T3);
                                 }
                                 case T3 -> {
-                                    writeToAddressLatch(getTMP());
+                                    writeAddressLatch(getTMP());
                                     finishInstruction();
                                 }
                             }
@@ -1173,7 +1310,7 @@ public class Intel8080 implements Processor {
                 } else { // MOV ddd, sss
                     if (mCycle == MCycle.M1) {
                         switch (tState) {
-                            case T1, T2, T3 -> executeFetch();
+                            case T1, T2, T3 -> executeFetchPC();
                             case T4 -> {
                                 setTMP(getR(z));
                                 setCycle(TState.T5);
@@ -1193,10 +1330,10 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T3 -> executeFetch();
+                                        case T1, T3 -> executeFetchPC();
                                         case T2 -> {
                                             add();
-                                            executeFetch();
+                                            executeFetchPC();
                                         }
                                         case T4 -> {
                                             setACT(getA());
@@ -1215,7 +1352,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1224,10 +1361,10 @@ public class Intel8080 implements Processor {
                         } else { // ADD sss
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T3 -> executeFetch();
+                                    case T1, T3 -> executeFetchPC();
                                     case T2 -> {
                                         add();
-                                        executeFetch();
+                                        executeFetchPC();
                                     }
                                     case T4 -> {
                                         setTMP(getR(z));
@@ -1243,10 +1380,10 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T3 -> executeFetch();
+                                        case T1, T3 -> executeFetchPC();
                                         case T2 -> {
                                             adc();
-                                            executeFetch();
+                                            executeFetchPC();
                                         }
                                         case T4 -> {
                                             setACT(getA());
@@ -1265,7 +1402,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1274,10 +1411,10 @@ public class Intel8080 implements Processor {
                         } else { // ADC sss
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T3 -> executeFetch();
+                                    case T1, T3 -> executeFetchPC();
                                     case T2 -> {
                                         adc();
-                                        executeFetch();
+                                        executeFetchPC();
                                     }
                                     case T4 -> {
                                         setTMP(getR(z));
@@ -1293,10 +1430,10 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T3 -> executeFetch();
+                                        case T1, T3 -> executeFetchPC();
                                         case T2 -> {
                                             sub();
-                                            executeFetch();
+                                            executeFetchPC();
                                         }
                                         case T4 -> {
                                             setACT(getA());
@@ -1315,7 +1452,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1324,10 +1461,10 @@ public class Intel8080 implements Processor {
                         } else { // SUB sss
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T3 -> executeFetch();
+                                    case T1, T3 -> executeFetchPC();
                                     case T2 -> {
                                         sub();
-                                        executeFetch();
+                                        executeFetchPC();
                                     }
                                     case T4 -> {
                                         setTMP(getR(z));
@@ -1343,10 +1480,10 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T3 -> executeFetch();
+                                        case T1, T3 -> executeFetchPC();
                                         case T2 -> {
                                             sbc();
-                                            executeFetch();
+                                            executeFetchPC();
                                         }
                                         case T4 -> {
                                             setACT(getA());
@@ -1365,7 +1502,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1374,10 +1511,10 @@ public class Intel8080 implements Processor {
                         } else { // SBB sss
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T3 -> executeFetch();
+                                    case T1, T3 -> executeFetchPC();
                                     case T2 -> {
                                         sbc();
-                                        executeFetch();
+                                        executeFetchPC();
                                     }
                                     case T4 -> {
                                         setTMP(getR(z));
@@ -1393,10 +1530,10 @@ public class Intel8080 implements Processor {
                             switch (mCycle) {
                                 case M1 -> {
                                     switch (tState) {
-                                        case T1, T3 -> executeFetch();
+                                        case T1, T3 -> executeFetchPC();
                                         case T2 -> {
                                             and();
-                                            executeFetch();
+                                            executeFetchPC();
                                         }
                                         case T4 -> {
                                             setACT(getA());
@@ -1415,7 +1552,7 @@ public class Intel8080 implements Processor {
                                             setCycle(TState.T3);
                                         }
                                         case T3 -> {
-                                            setTMP(readFromAddressLatch());
+                                            setTMP(readAddressLatch());
                                             finishInstruction();
                                         }
                                     }
@@ -1424,10 +1561,10 @@ public class Intel8080 implements Processor {
                         } else { // ANA sss
                             if (mCycle == MCycle.M1) {
                                 switch (tState) {
-                                    case T1, T3 -> executeFetch();
+                                    case T1, T3 -> executeFetchPC();
                                     case T2 -> {
                                         and();
-                                        executeFetch();
+                                        executeFetchPC();
                                     }
                                     case T4 -> {
                                         setTMP(getR(z));
@@ -1440,23 +1577,152 @@ public class Intel8080 implements Processor {
                     }
                     case 5 -> {
                         if (z == 6) { // XRA M
-
+                            switch (mCycle) {
+                                case M1 -> {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            xor();
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setACT(getA());
+                                            setCycle(MCycle.M2);
+                                        }
+                                    }
+                                }
+                                case M2 -> {
+                                    switch (tState) {
+                                        case T1 -> {
+                                            setAddressLatch(getHL());
+                                            setMStatus(MStatus.MEMORY_READ);
+                                            setCycle(TState.T2);
+                                        }
+                                        case T2 -> {
+                                            setCycle(TState.T3);
+                                        }
+                                        case T3 -> {
+                                            setTMP(readAddressLatch());
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
+                            }
                         } else { // XRA sss
-
+                            if (mCycle == MCycle.M1) {
+                                switch (tState) {
+                                    case T1, T3 -> executeFetchPC();
+                                    case T2 -> {
+                                        xor();
+                                        executeFetchPC();
+                                    }
+                                    case T4 -> {
+                                        setTMP(getR(z));
+                                        setACT(getA());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
                         }
                     }
                     case 6 -> {
                         if (z == 6) { // ORA M
-
+                            switch (mCycle) {
+                                case M1 -> {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            or();
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setACT(getA());
+                                            setCycle(MCycle.M2);
+                                        }
+                                    }
+                                }
+                                case M2 -> {
+                                    switch (tState) {
+                                        case T1 -> {
+                                            setAddressLatch(getHL());
+                                            setMStatus(MStatus.MEMORY_READ);
+                                            setCycle(TState.T2);
+                                        }
+                                        case T2 -> {
+                                            setCycle(TState.T3);
+                                        }
+                                        case T3 -> {
+                                            setTMP(readAddressLatch());
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
+                            }
                         } else { // ORA sss
-
+                            if (mCycle == MCycle.M1) {
+                                switch (tState) {
+                                    case T1, T3 -> executeFetchPC();
+                                    case T2 -> {
+                                        or();
+                                        executeFetchPC();
+                                    }
+                                    case T4 -> {
+                                        setTMP(getR(z));
+                                        setACT(getA());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
                         }
                     }
                     case 7 -> {
                         if (z == 6) { // CMP M
-
+                            switch (mCycle) {
+                                case M1 -> {
+                                    switch (tState) {
+                                        case T1, T3 -> executeFetchPC();
+                                        case T2 -> {
+                                            cmp();
+                                            executeFetchPC();
+                                        }
+                                        case T4 -> {
+                                            setACT(getA());
+                                            setCycle(MCycle.M2);
+                                        }
+                                    }
+                                }
+                                case M2 -> {
+                                    switch (tState) {
+                                        case T1 -> {
+                                            setAddressLatch(getHL());
+                                            setMStatus(MStatus.MEMORY_READ);
+                                            setCycle(TState.T2);
+                                        }
+                                        case T2 -> {
+                                            setCycle(TState.T3);
+                                        }
+                                        case T3 -> {
+                                            setTMP(readAddressLatch());
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
+                            }
                         } else { // CMP sss
-
+                            if (mCycle == MCycle.M1) {
+                                switch (tState) {
+                                    case T1, T3 -> executeFetchPC();
+                                    case T2 -> {
+                                        cmp();
+                                        executeFetchPC();
+                                    }
+                                    case T4 -> {
+                                        setTMP(getR(z));
+                                        setACT(getA());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1464,28 +1730,187 @@ public class Intel8080 implements Processor {
             case 3 -> {
                 switch (z) {
                     case 0 -> { // R cc (RET conditional)
-
+                        switch (mCycle) {
+                            case M1 -> {
+                                switch (tState) {
+                                    case T1, T2, T3 -> executeFetch(getConditionMet());
+                                    case T4 -> {
+                                        setCycle(TState.T5);
+                                    }
+                                    case T5 -> {
+                                        if (getCC(y)) {
+                                            setConditionMet(true);
+                                            setCycle(MCycle.M2);
+                                        } else {
+                                            setConditionMet(false);
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
+                            }
+                            case M2 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getSP());
+                                        setMStatus(MStatus.STACK_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setSP(getSP() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setZ(readAddressLatch());
+                                        setCycle(MCycle.M3);
+                                    }
+                                }
+                            }
+                            case M3 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getSP());
+                                        setMStatus(MStatus.STACK_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setSP(getSP() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setW(readAddressLatch());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
+                        }
                     }
                     case 1 -> {
                         switch (q) {
                             case 0 -> { // POP rp
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchPC();
+                                            case T4 -> {
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setSP(getSP() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                int low = readAddressLatch();
+                                                if (p == 3) {
+                                                    setFlags(low);
+                                                } else {
+                                                    setRPL(p, low);
+                                                }
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setSP(getSP() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                int high = readAddressLatch();
+                                                if (p == 3) {
+                                                    setA(high);
+                                                } else {
+                                                    setRPH(p, high);
+                                                }
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 1 -> {
                                 switch (p) {
                                     case 0 -> { // RET
-
+                                        switch (mCycle) {
+                                            case M1 -> {
+                                                switch (tState) {
+                                                    case T1, T2, T3 -> executeFetchWZ();
+                                                    case T4 -> {
+                                                        setCycle(MCycle.M2);
+                                                    }
+                                                }
+                                            }
+                                            case M2 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getSP());
+                                                        setMStatus(MStatus.STACK_READ);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setSP(getSP() + 1);
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        setZ(readAddressLatch());
+                                                        setCycle(MCycle.M3);
+                                                    }
+                                                }
+                                            }
+                                            case M3 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getSP());
+                                                        setMStatus(MStatus.STACK_READ);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setSP(getSP() + 1);
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        setW(readAddressLatch());
+                                                        finishInstruction();
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                     case 1 -> { // RET (illegal)
 
                                     }
                                     case 2 -> { // PCHL
-
+                                        if (mCycle == MCycle.M1) {
+                                            switch (tState)  {
+                                                case T1, T2, T3 -> executeFetchPC();
+                                                case T4 -> {
+                                                    setCycle(TState.T5);
+                                                }
+                                                case T5 -> {
+                                                    setPC(getHL());
+                                                    finishInstruction();
+                                                }
+                                            }
+                                        }
                                     }
                                     case 3 -> { // SPHL
                                         if (mCycle == MCycle.M1) {
                                             switch (tState)  {
-                                                case T1, T2, T3 -> executeFetch();
+                                                case T1, T2, T3 -> executeFetchPC();
                                                 case T4 -> {
                                                     setCycle(TState.T5);
                                                 }
@@ -1501,29 +1926,282 @@ public class Intel8080 implements Processor {
                         }
                     }
                     case 2 -> { // J cc addr (JMP conditional)
-
+                        switch (mCycle) {
+                            case M1 -> {
+                                switch (tState) {
+                                    case T1, T2, T3 -> executeFetch(getConditionMet());
+                                    case T4 -> {
+                                        setConditionMet(getCC(y));
+                                        setCycle(MCycle.M2);
+                                    }
+                                }
+                            }
+                            case M2 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getPC());
+                                        setMStatus(MStatus.MEMORY_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setPC(getPC() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setZ(readAddressLatch());
+                                        setCycle(MCycle.M3);
+                                    }
+                                }
+                            }
+                            case M3 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getPC());
+                                        setMStatus(MStatus.MEMORY_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setPC(getPC() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setW(readAddressLatch());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
+                        }
                     }
                     case 3 -> {
                         switch (y) {
                             case 0 -> { // JMP addr
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchWZ();
+                                            case T4 -> {
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setZ(readAddressLatch());
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setW(readAddressLatch());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 1 -> { // JMP addr (illegal)
 
                             }
                             case 2 -> { // OUT port
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchPC();
+                                            case T4 -> {
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setWZ(readAddressLatch());
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch((getWZ() << 8) | getWZ());
+                                                setMStatus(MStatus.OUTPUT_WRITE);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                writeAddressLatch(getA());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 3 -> { // IN port
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchPC();
+                                            case T4 -> {
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setWZ(readAddressLatch());
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch((getWZ() << 8) | getWZ());
+                                                setMStatus(MStatus.INPUT_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setA(readAddressLatch());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                            case 4 -> { // XTHL TODO: POSSIBLY ILLEGAL?
-
+                            case 4 -> { // XTHL
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchPC();
+                                            case T4 -> {
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setSP(getSP() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setZ(readAddressLatch());
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setW(readAddressLatch());
+                                                setCycle(MCycle.M4);
+                                            }
+                                        }
+                                    }
+                                    case M4 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_WRITE);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setSP(getSP() - 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                writeAddressLatch(getH());
+                                                setCycle(MCycle.M5);
+                                            }
+                                        }
+                                    }
+                                    case M5 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_WRITE);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                writeAddressLatch(getL());
+                                                setCycle(TState.T4);
+                                            }
+                                            case T4 -> {
+                                                setCycle(TState.T5);
+                                            }
+                                            case T5 -> {
+                                                setHL(getWZ());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 5 -> { // XCHG
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
-                                        case T1, T2, T3 -> executeFetch();
+                                        case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> {
                                             int DE = getDE();
                                             setDE(getHL());
@@ -1534,25 +2212,259 @@ public class Intel8080 implements Processor {
                                 }
                             }
                             case 6 -> { // DI
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T2, T3 -> executeFetchPC();
+                                        case T4 -> {
+                                            setINTE(false);
+                                            setEIPending(false);
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                             case 7 -> { // EI
-
+                                if (mCycle == MCycle.M1) {
+                                    switch (tState) {
+                                        case T1, T2, T3 -> executeFetchPC();
+                                        case T4 -> {
+                                            setEIPending(true);
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                     case 4 -> { // C cc addr (CALL conditional)
-
+                        switch (mCycle) {
+                            case M1 -> {
+                                switch (tState) {
+                                    case T1, T2, T3 -> executeFetch(getConditionMet());
+                                    case T4 -> {
+                                        setCycle(TState.T5);
+                                    }
+                                    case T5 -> {
+                                        if (getCC(y)) {
+                                            setSP(getSP() - 1);
+                                            setConditionMet(true);
+                                        } else {
+                                            setConditionMet(false);
+                                        }
+                                        setCycle(MCycle.M2);
+                                    }
+                                }
+                            }
+                            case M2 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getPC());
+                                        setMStatus(MStatus.MEMORY_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setPC(getPC() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setZ(readAddressLatch());
+                                        setCycle(MCycle.M3);
+                                    }
+                                }
+                            }
+                            case M3 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getPC());
+                                        setMStatus(MStatus.MEMORY_READ);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setPC(getPC() + 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        setW(readAddressLatch());
+                                        if (getConditionMet()) {
+                                            setCycle(MCycle.M4);
+                                        } else {
+                                            finishInstruction();
+                                        }
+                                    }
+                                }
+                            }
+                            case M4 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getSP());
+                                        setMStatus(MStatus.STACK_WRITE);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setSP(getSP() - 1);
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        writeAddressLatch(getPCH());
+                                        setCycle(MCycle.M5);
+                                    }
+                                }
+                            }
+                            case M5 -> {
+                                switch (tState) {
+                                    case T1 -> {
+                                        setAddressLatch(getSP());
+                                        setMStatus(MStatus.STACK_WRITE);
+                                        setCycle(TState.T2);
+                                    }
+                                    case T2 -> {
+                                        setCycle(TState.T3);
+                                    }
+                                    case T3 -> {
+                                        writeAddressLatch(getPCL());
+                                        finishInstruction();
+                                    }
+                                }
+                            }
+                        }
                     }
                     case 5 -> {
                         switch (q) {
                             case 0 -> { // PUSH rp
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T2, T3 -> executeFetchPC();
+                                            case T4 -> {
+                                                setCycle(TState.T5);
+                                            }
+                                            case T5 -> {
+                                                setSP(getSP() - 1);
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_WRITE);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setSP(getSP() - 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                int high = p == 3 ? getA() : getRPH(p);
+                                                writeAddressLatch(high);
+                                                setCycle(MCycle.M3);
+                                            }
+                                        }
+                                    }
+                                    case M3 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getSP());
+                                                setMStatus(MStatus.STACK_WRITE);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                int low = p == 3 ? getFlags() : getRPL(p);
+                                                writeAddressLatch(low);
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 1 -> {
                                 switch (p) {
                                     case 0 -> { // CALL addr
-
+                                        switch (mCycle) {
+                                            case M1 -> {
+                                                switch (tState) {
+                                                    case T1, T2, T3 -> executeFetchWZ();
+                                                    case T4 -> {
+                                                        setCycle(TState.T5);
+                                                    }
+                                                    case T5 -> {
+                                                        setSP(getSP() - 1);
+                                                        setCycle(MCycle.M2);
+                                                    }
+                                                }
+                                            }
+                                            case M2 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getPC());
+                                                        setMStatus(MStatus.MEMORY_READ);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setPC(getPC() + 1);
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        setZ(readAddressLatch());
+                                                        setCycle(MCycle.M3);
+                                                    }
+                                                }
+                                            }
+                                            case M3 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getPC());
+                                                        setMStatus(MStatus.MEMORY_READ);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setPC(getPC() + 1);
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        setW(readAddressLatch());
+                                                        setCycle(MCycle.M4);
+                                                    }
+                                                }
+                                            }
+                                            case M4 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getSP());
+                                                        setMStatus(MStatus.STACK_WRITE);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setSP(getSP() - 1);
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        writeAddressLatch(getPCH());
+                                                        setCycle(MCycle.M5);
+                                                    }
+                                                }
+                                            }
+                                            case M5 -> {
+                                                switch (tState) {
+                                                    case T1 -> {
+                                                        setAddressLatch(getSP());
+                                                        setMStatus(MStatus.STACK_WRITE);
+                                                        setCycle(TState.T2);
+                                                    }
+                                                    case T2 -> {
+                                                        setCycle(TState.T3);
+                                                    }
+                                                    case T3 -> {
+                                                        writeAddressLatch(getPCL());
+                                                        finishInstruction();
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                     case 1, 2, 3 -> { // CALL addr (illegal)
 
@@ -1567,10 +2479,10 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T3 -> executeFetch();
+                                            case T1, T3 -> executeFetchPC();
                                             case T2 -> {
                                                 add();
-                                                executeFetch();
+                                                executeFetchPC();
                                             }
                                             case T4 -> {
                                                 setACT(getA());
@@ -1590,7 +2502,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setTMP(readFromAddressLatch());
+                                                setTMP(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -1601,10 +2513,10 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T3 -> executeFetch();
+                                            case T1, T3 -> executeFetchPC();
                                             case T2 -> {
                                                 adc();
-                                                executeFetch();
+                                                executeFetchPC();
                                             }
                                             case T4 -> {
                                                 setACT(getA());
@@ -1624,7 +2536,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setTMP(readFromAddressLatch());
+                                                setTMP(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -1635,10 +2547,10 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T3 -> executeFetch();
+                                            case T1, T3 -> executeFetchPC();
                                             case T2 -> {
                                                 sub();
-                                                executeFetch();
+                                                executeFetchPC();
                                             }
                                             case T4 -> {
                                                 setACT(getA());
@@ -1658,7 +2570,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setTMP(readFromAddressLatch());
+                                                setTMP(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -1669,10 +2581,10 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T3 -> executeFetch();
+                                            case T1, T3 -> executeFetchPC();
                                             case T2 -> {
                                                 sbc();
-                                                executeFetch();
+                                                executeFetchPC();
                                             }
                                             case T4 -> {
                                                 setACT(getA());
@@ -1692,7 +2604,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setTMP(readFromAddressLatch());
+                                                setTMP(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -1703,10 +2615,10 @@ public class Intel8080 implements Processor {
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
-                                            case T1, T3 -> executeFetch();
+                                            case T1, T3 -> executeFetchPC();
                                             case T2 -> {
                                                 and();
-                                                executeFetch();
+                                                executeFetchPC();
                                             }
                                             case T4 -> {
                                                 setACT(getA());
@@ -1726,7 +2638,7 @@ public class Intel8080 implements Processor {
                                                 setCycle(TState.T3);
                                             }
                                             case T3 -> {
-                                                setTMP(readFromAddressLatch());
+                                                setTMP(readAddressLatch());
                                                 finishInstruction();
                                             }
                                         }
@@ -1734,18 +2646,159 @@ public class Intel8080 implements Processor {
                                 }
                             }
                             case 5 -> { // XRI data
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T3 -> executeFetchPC();
+                                            case T2 -> {
+                                                xor();
+                                                executeFetchPC();
+                                            }
+                                            case T4 -> {
+                                                setACT(getA());
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setTMP(readAddressLatch());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 6 -> { // ORI data
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T3 -> executeFetchPC();
+                                            case T2 -> {
+                                                or();
+                                                executeFetchPC();
+                                            }
+                                            case T4 -> {
+                                                setACT(getA());
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setTMP(readAddressLatch());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             case 7 -> { // CPI data
-
+                                switch (mCycle) {
+                                    case M1 -> {
+                                        switch (tState) {
+                                            case T1, T3 -> executeFetchPC();
+                                            case T2 -> {
+                                                cmp();
+                                                executeFetchPC();
+                                            }
+                                            case T4 -> {
+                                                setACT(getA());
+                                                setCycle(MCycle.M2);
+                                            }
+                                        }
+                                    }
+                                    case M2 -> {
+                                        switch (tState) {
+                                            case T1 -> {
+                                                setAddressLatch(getPC());
+                                                setMStatus(MStatus.MEMORY_READ);
+                                                setCycle(TState.T2);
+                                            }
+                                            case T2 -> {
+                                                setPC(getPC() + 1);
+                                                setCycle(TState.T3);
+                                            }
+                                            case T3 -> {
+                                                setTMP(readAddressLatch());
+                                                finishInstruction();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                     case 7 -> { // RST n
+                         switch (mCycle) {
+                             case M1 -> {
+                                 switch (tState) {
+                                     case T1, T2, T3 -> executeFetchWZ();
+                                     case T4 -> {
+                                         setCycle(TState.T5);
+                                     }
+                                     case T5 -> {
+                                         setSP(getSP() - 1);
+                                         setCycle(MCycle.M2);
+                                     }
 
+                                 }
+                             }
+                             case M2 -> {
+                                 switch (tState) {
+                                     case T1 -> {
+                                         setAddressLatch(getSP());
+                                         setMStatus(MStatus.STACK_WRITE);
+                                         setCycle(TState.T2);
+                                     }
+                                     case T2 -> {
+                                         setSP(getSP() - 1);
+                                         setCycle(TState.T3);
+                                     }
+                                     case T3 -> {
+                                         writeAddressLatch(getPCH());
+                                         setCycle(MCycle.M3);
+                                     }
+                                 }
+                             }
+                             case M3 -> {
+                                 switch (tState) {
+                                     case T1 -> {
+                                         setAddressLatch(getSP());
+                                         setMStatus(MStatus.STACK_WRITE);
+                                         setCycle(TState.T2);
+                                     }
+                                     case T2 -> {
+                                         setCycle(TState.T3);
+                                     }
+                                     case T3 -> {
+                                         writeAddressLatch(getPCL());
+                                         setWZ(y * 8);
+                                         finishInstruction();
+                                     }
+                                 }
+                             }
+                         }
                     }
                 }
             }
@@ -1774,48 +2827,70 @@ public class Intel8080 implements Processor {
         int result = getACT() + getTMP();
         setA(result);
         setFZSP(result);
-        setFC(result > 0xFF);
+        setFCY(result > 0xFF);
         setFAC((getACT() & 0xF) + (getTMP() & 0xF) > 0xF);
     }
 
     private void adc() {
-        int result = getACT() + getTMP() + (getFC() ? 1 : 0);
+        int result = getACT() + getTMP() + (getFCY() ? 1 : 0);
         setA(result);
         setFZSP(result);
-        setFC(result > 0xFF);
-        setFAC((getACT() & 0xF) + (getTMP() & 0xF) + (getFC() ? 1 : 0) > 0xF);
+        setFAC((getACT() & 0xF) + (getTMP() & 0xF) + (getFCY() ? 1 : 0) > 0xF);
+        setFCY(result > 0xFF);
     }
 
     private void sub() {
-        int result = getACT() - getTMP();
-        setA(result);
-        setFZSP(result);
-        setFC(getACT() < getTMP());
-        setFAC((getACT() & 0xF) < (getTMP() & 0xF));
+        setTMP(~getTMP());
+        setFCY(true);
+        adc();
+        setFCY(!getFCY());
     }
 
     private void sbc() {
-        int result = getACT() - getTMP() - (getFC() ? 1 : 0);
-        setA(result);
-        setFZSP(result);
-        setFC(getACT() < (getTMP() + (getFC() ? 1 : 0)));
-        setFAC((getACT() & 0xF) < (((getTMP() & 0xF) + ((getFC() ? 1 : 0) & 0xF)) & 0xFF));
+        setTMP(~getTMP());
+        setFCY(!getFCY());
+        adc();
+        setFCY(!getFCY());
     }
 
     private void and() {
         int result = getACT() & getTMP();
         setA(result);
         setFZSP(result);
-        setFC(false);
+        setFCY(false);
         setFAC(((getACT() | getTMP()) & 0x8) != 0);
+    }
+
+    private void xor() {
+        int result = getACT() ^ getTMP();
+        setA(result);
+        setFZSP(result);
+        setFCY(false);
+        setFAC(false);
+    }
+
+    private void or() {
+        int result = getACT() | getTMP();
+        setA(result);
+        setFZSP(result);
+        setFCY(false);
+        setFAC(false);
+    }
+
+    private void cmp() {
+        setTMP(~getTMP());
+        int result = getACT() + getTMP() + 1;
+        setFZSP(result);
+        setFAC((getACT() & 0xF) + (getTMP() & 0xF) + 1 > 0xF);
+        setFCY(result <= 0xFF);
     }
 
     private boolean getCC(int index) {
         return switch (index) {
             case 0 -> !getFZ();
             case 1 -> getFZ();
-            case 2 -> !getFC();
-            case 3 -> getFC();
+            case 2 -> !getFCY();
+            case 3 -> getFCY();
             case 4 -> !getFP();
             case 5 -> getFP();
             case 6 -> !getFS();
@@ -1911,11 +2986,11 @@ public class Intel8080 implements Processor {
         };
     }
 
-    private int readFromAddressLatch() {
+    private int readAddressLatch() {
         return systemBus.getBus().readByte(getAddressLatch());
     }
 
-    private void writeToAddressLatch(int value) {
+    private void writeAddressLatch(int value) {
         systemBus.getBus().writeByte(getAddressLatch(), value);
     }
 
