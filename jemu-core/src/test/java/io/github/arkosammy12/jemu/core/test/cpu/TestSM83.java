@@ -4,9 +4,9 @@ import io.github.arkosammy12.jemu.core.hardware.SM83;
 import io.github.arkosammy12.jemu.core.test.ssts.sm83.SM83TestCase;
 import io.github.arkosammy12.jemu.core.test.ssts.sm83.SM83TestState;
 
-public class TestSM83 extends SM83 {
+public class TestSM83<S extends SM83.SystemBus> extends SM83<S> {
 
-    public TestSM83(SystemBus systemBus) {
+    public TestSM83(S systemBus) {
         super(systemBus);
     }
 

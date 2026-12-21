@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class SM83TestCaseBench implements SM83.SystemBus {
 
     private final SM83TestCase testCase;
-    private final TestSM83 cpu;
+    private final TestSM83<?> cpu;
     private final FlatTestBus bus;
 
     public SM83TestCaseBench(SM83TestCase testCase) {
         this.testCase = testCase;
-        this.cpu = new TestSM83(this);
+        this.cpu = new TestSM83<>(this);
         this.cpu.acceptTestCase(testCase);
         this.bus = new FlatTestBus();
         List<List<Integer>> ram = testCase.getInitialState().getRam();
