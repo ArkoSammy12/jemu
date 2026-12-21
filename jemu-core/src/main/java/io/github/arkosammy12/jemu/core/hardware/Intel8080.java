@@ -413,7 +413,7 @@ public class Intel8080 implements Processor {
                     case 0 -> {
                         switch (y) {
                             case 0,
-                                1, 2, 3, 4, 5, 6, 7, 8 /* (illegal) */ -> { // NOP
+                                1, 2, 3, 4, 5, 6, 7 /* (illegal) */ -> { // NOP
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
                                         case T1, T2, T3 -> executeFetchPC();
