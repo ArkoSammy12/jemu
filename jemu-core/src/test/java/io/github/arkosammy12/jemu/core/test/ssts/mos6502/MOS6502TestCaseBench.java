@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.core.test.ssts.mos6502;
 
 import io.github.arkosammy12.jemu.core.common.Bus;
 import io.github.arkosammy12.jemu.core.hardware.MOS6502;
-import io.github.arkosammy12.jemu.core.test.cpu.TestNMOS6502;
+import io.github.arkosammy12.jemu.core.test.cpu.TestMOS6502;
 import io.github.arkosammy12.jemu.core.test.util.FlatTestBus;
 
 import java.util.List;
@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MOS6502TestCaseBench implements MOS6502.SystemBus {
 
     private final MOS6502TestCase testCase;
-    private final TestNMOS6502<?> cpu;
+    private final TestMOS6502<?> cpu;
     private final FlatTestBus bus;
 
     public MOS6502TestCaseBench(MOS6502TestCase testCase) {
         this.testCase = testCase;
-        this.cpu = new TestNMOS6502<>(this);
+        this.cpu = new TestMOS6502<>(this);
         this.cpu.acceptTestCase(testCase);
         this.bus = new FlatTestBus();
         List<List<Integer>> ram = testCase.getInitialState().getRam();
