@@ -4,9 +4,9 @@ import io.github.arkosammy12.jemu.core.hardware.MOS6502;
 import io.github.arkosammy12.jemu.core.test.ssts.mos6502.MOS6502TestCase;
 import io.github.arkosammy12.jemu.core.test.ssts.mos6502.MOS6502TestState;
 
-public class TestNMOS6502 extends MOS6502 {
+public class TestNMOS6502<S extends MOS6502.SystemBus> extends MOS6502<S> {
 
-    public TestNMOS6502(SystemBus systemBus) {
+    public TestNMOS6502(S systemBus) {
         super(systemBus);
     }
 

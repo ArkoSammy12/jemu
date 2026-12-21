@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MOS6502TestCaseBench implements MOS6502.SystemBus {
 
     private final MOS6502TestCase testCase;
-    private final TestNMOS6502 cpu;
+    private final TestNMOS6502<?> cpu;
     private final FlatTestBus bus;
 
     public MOS6502TestCaseBench(MOS6502TestCase testCase) {
         this.testCase = testCase;
-        this.cpu = new TestNMOS6502(this);
+        this.cpu = new TestNMOS6502<>(this);
         this.cpu.acceptTestCase(testCase);
         this.bus = new FlatTestBus();
         List<List<Integer>> ram = testCase.getInitialState().getRam();
