@@ -75,7 +75,7 @@ public class Intel8080 implements Processor {
         return false;
     }
 
-    private void setINTE(boolean value) {
+    protected void setINTE(boolean value) {
         this.interruptEnableFlipFlop = value;
     }
 
@@ -252,52 +252,52 @@ public class Intel8080 implements Processor {
         return this.alu;
     }
 
-    protected void setF(int value) {
+    protected void setFlags(int value) {
         this.flagRegister = value & ~(V_MASK | U_MASK | K_MASK) & 0xFF;
     }
 
-    public int getF() {
+    public int getFlags() {
         return this.flagRegister | V_MASK;
     }
 
     protected void setFC(boolean value) {
-        setF(value ? getF() | C_MASK : getF() & ~C_MASK);
+        setFlags(value ? getFlags() | C_MASK : getFlags() & ~C_MASK);
     }
 
     public boolean getFC() {
-        return (getF() & C_MASK) != 0;
+        return (getFlags() & C_MASK) != 0;
     }
 
     protected void setFP(boolean value) {
-        setF(value ? getF() | P_MASK : getF() & ~P_MASK);
+        setFlags(value ? getFlags() | P_MASK : getFlags() & ~P_MASK);
     }
 
     public boolean getFP() {
-        return (getF() & P_MASK) != 0;
+        return (getFlags() & P_MASK) != 0;
     }
 
     protected void setFAC(boolean value) {
-        setF(value ? getF() | AC_MASK : getF() & ~AC_MASK);
+        setFlags(value ? getFlags() | AC_MASK : getFlags() & ~AC_MASK);
     }
 
     public boolean getFAC() {
-        return (getF() & AC_MASK) != 0;
+        return (getFlags() & AC_MASK) != 0;
     }
 
     protected void setFZ(boolean value) {
-        setF(value ? getF() | Z_MASK : getF() & ~Z_MASK);
+        setFlags(value ? getFlags() | Z_MASK : getFlags() & ~Z_MASK);
     }
 
     public boolean getFZ() {
-        return (getF() & Z_MASK) != 0;
+        return (getFlags() & Z_MASK) != 0;
     }
 
     protected void setFS(boolean value) {
-        setF(value ? getF() | S_MASK : getF() & ~S_MASK);
+        setFlags(value ? getFlags() | S_MASK : getFlags() & ~S_MASK);
     }
 
     public boolean getFS() {
-        return (getF() & S_MASK) != 0;
+        return (getFlags() & S_MASK) != 0;
     }
 
     private void setINTFF(boolean value) {
@@ -325,7 +325,8 @@ public class Intel8080 implements Processor {
     }
 
     private void setCycle(MCycle mCycle, TState tState) {
-
+        this.mCycle = mCycle;
+        this.tState = tState;
     }
 
     private void setCycle(TState tState) {
@@ -962,7 +963,7 @@ public class Intel8080 implements Processor {
                                         case T3 -> {
                                             writeToAddressLatch(getALU());
                                             setFZSP(getALU());
-                                            setFAC((getTMP() & 0xF) < 1);
+                                            setFAC(!((getALU() & 0xF) == 0xF));
                                             finishInstruction();
                                         }
                                     }
@@ -980,7 +981,7 @@ public class Intel8080 implements Processor {
                                     case T5 -> {
                                         setR(y, getALU());
                                         setFZSP(getALU());
-                                        setFAC((getTMP() & 0xF) < 1);
+                                        setFAC(!((getALU() & 0xF) == 0xF));
                                         finishInstruction();
                                     }
                                 }
