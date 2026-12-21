@@ -412,16 +412,14 @@ public class Intel8080 implements Processor {
                 switch (z) {
                     case 0 -> {
                         switch (y) {
-                            case 0 -> { // NOP
+                            case 0,
+                                1, 2, 3, 4, 5, 6, 7, 8 /* (illegal) */ -> { // NOP
                                 if (mCycle == MCycle.M1) {
                                     switch (tState) {
                                         case T1, T2, T3 -> executeFetchPC();
                                         case T4 -> finishInstruction();
                                     }
                                 }
-                            }
-                            case 1, 2, 3, 4, 5, 6, 7 -> { // NOP (illegal)
-
                             }
                         }
                     }
@@ -1844,7 +1842,8 @@ public class Intel8080 implements Processor {
                             }
                             case 1 -> {
                                 switch (p) {
-                                    case 0 -> { // RET
+                                    case 0,
+                                         1 /* (illegal) */ -> { // RET
                                         switch (mCycle) {
                                             case M1 -> {
                                                 switch (tState) {
@@ -1889,9 +1888,6 @@ public class Intel8080 implements Processor {
                                                 }
                                             }
                                         }
-                                    }
-                                    case 1 -> { // RET (illegal)
-
                                     }
                                     case 2 -> { // PCHL
                                         if (mCycle == MCycle.M1) {
@@ -1974,7 +1970,8 @@ public class Intel8080 implements Processor {
                     }
                     case 3 -> {
                         switch (y) {
-                            case 0 -> { // JMP addr
+                            case 0,
+                                 1 /* (illegal) */ -> { // JMP addr
                                 switch (mCycle) {
                                     case M1 -> {
                                         switch (tState) {
@@ -2019,9 +2016,6 @@ public class Intel8080 implements Processor {
                                         }
                                     }
                                 }
-                            }
-                            case 1 -> { // JMP addr (illegal)
-
                             }
                             case 2 -> { // OUT port
                                 switch (mCycle) {
@@ -2383,7 +2377,8 @@ public class Intel8080 implements Processor {
                             }
                             case 1 -> {
                                 switch (p) {
-                                    case 0 -> { // CALL addr
+                                    case 0,
+                                         1, 2, 3 /* (illegal) */ -> { // CALL addr
                                         switch (mCycle) {
                                             case M1 -> {
                                                 switch (tState) {
@@ -2465,9 +2460,6 @@ public class Intel8080 implements Processor {
                                                 }
                                             }
                                         }
-                                    }
-                                    case 1, 2, 3 -> { // CALL addr (illegal)
-
                                     }
                                 }
                             }
