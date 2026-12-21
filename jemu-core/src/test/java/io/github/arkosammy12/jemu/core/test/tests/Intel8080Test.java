@@ -22,7 +22,7 @@ public class Intel8080Test {
             return;
         }
         try (Stream<Path> testFilePaths = Files.list(Paths.get(url.toURI()))) {
-            Logger.info("Running SSTs for CDP1802 CPU");
+            Logger.info("Running SSTs for Intel 8080 CPU");
             testFilePaths.forEach(path -> {
                 try {
                     Intel8080TestBench testBench = new Intel8080TestBench(path);
