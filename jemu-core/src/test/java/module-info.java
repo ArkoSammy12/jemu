@@ -11,4 +11,5 @@ module jemu.core.test {
     opens io.github.arkosammy12.jemu.core.test.ssts.sm83 to com.google.gson;
     opens io.github.arkosammy12.jemu.core.test.ssts.nes6502 to com.google.gson;
     opens io.github.arkosammy12.jemu.core.test.ssts.mos6502 to com.google.gson;
+    opens io.github.arkosammy12.jemu.core.test.ssts.intel8080 to com.google.gson;
 }
