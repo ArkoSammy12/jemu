@@ -39,16 +39,22 @@ public class Intel8080 implements Processor {
 
     private boolean interruptFlipFlop; // Internal INT F/F
     private boolean interruptEnableFlipFlop; // Internal INTE F/F
-    private boolean holdFlipFlop; // Internal HOLD F/F
 
     private TState tState = TState.T1;
     private MCycle mCycle = MCycle.M1;
     private int addressLatch = 0x0000;
     private MStatus mStatus = MStatus.INSTRUCTION_FETCH;
-    private boolean suppressPCIncrement = false;
     private boolean conditionMet = false;
     private boolean eiPending = false;
     private boolean halted = false;
+    private boolean exitingHalt = false;
+
+    private boolean sync = false;
+    private boolean dbin = false;
+    private boolean wr = false;
+
+    private boolean holdFlipFlop; // Internal HOLD F/F
+    private boolean holdAcknowledge = false;
 
     public Intel8080(SystemBus systemBus) {
         this.systemBus = systemBus;
@@ -71,11 +77,11 @@ public class Intel8080 implements Processor {
     }
 
     public boolean getWR() {
-        return false;
+        return this.wr;
     }
 
     public boolean getDBIN() {
-        return false;
+        return this.dbin;
     }
 
     protected void setINTE(boolean value) {
@@ -86,16 +92,16 @@ public class Intel8080 implements Processor {
         return this.interruptEnableFlipFlop;
     }
 
-    public boolean getHLDE() {
-        return false;
+    public boolean getHLDA() {
+        return this.holdAcknowledge;
     }
 
     public boolean getWAIT() {
-        return false;
+        return this.tState == TState.TW;
     }
 
     public boolean getSYNC() {
-        return false;
+        return this.sync;
     }
 
     protected void setPC(int value) {
@@ -351,17 +357,158 @@ public class Intel8080 implements Processor {
         return this.halted;
     }
 
+    private boolean isDAD() {
+        return this.x == 0b00 && (this.instructionRegister & 0xF) == 0b1001;
+    }
+
+    private boolean isHLT() {
+        return this.instructionRegister == 0x76;
+    }
+
     @Override
     public int cycle() {
+        if (this.holdAcknowledge) {
+            switch (this.tState) {
+                case T4, T5 -> this.execute();
+            }
+            if (!this.systemBus.getHOLD()) {
+                this.setHOLDFF(false);
+                this.holdAcknowledge = false;
+            }
+        } else {
+            switch (this.tState) {
+                case T1 -> {
+                    if (!this.isDAD() || this.mCycle == MCycle.M1) {
+                        this.sync = true;
+                    }
+                    if (this.getEIPending()) {
+                        this.setEIPending(false);
+                        this.setINTE(true);
+                    }
+                    if (this.getINTFF()) {
+                        this.setINTE(false);
+                    }
+                }
+                case T2 -> {
+                    this.sync = false;
+                    if (this.isHLT() && !this.exitingHalt) {
+                        this.setHalted(true);
+                        this.tState = TState.TW;
+                    } else {
+                        switch (this.mStatus) {
+                            case INSTRUCTION_FETCH, MEMORY_READ, STACK_READ, INTERRUPT_ACKNOWLEDGE -> this.dbin = true;
+                            case MEMORY_WRITE, STACK_WRITE, OUTPUT_WRITE -> this.wr = true;
+                        }
+                    }
+                }
+            }
 
-        this.execute();
+            if (this.getHOLDFF()) {
+                if (this.tState == TState.T3) {
+                    switch (this.mStatus) {
+                        case INSTRUCTION_FETCH, MEMORY_READ, STACK_READ, INTERRUPT_ACKNOWLEDGE, INPUT_READ -> this.holdAcknowledge = true;
+                    }
+                } else {
+                    this.holdAcknowledge = true;
+                }
+            }
+
+            if (this.holdAcknowledge) {
+                switch (this.tState) {
+                    case T3, T4, T5 -> this.execute();
+                }
+            } else {
+                this.execute();
+            }
+
+            switch (this.tState) {
+                case TW -> {
+                    if (this.isHalted()) {
+                        if (!this.pollRESET()) {
+                            if (this.systemBus.getHOLD()) {
+                                this.setHOLDFF(true);
+                            } else {
+                                this.pollInterrupts();
+                                if (this.getINTFF()) {
+                                    this.setCycle(MCycle.M1);
+                                    this.setHalted(false);
+                                    this.exitingHalt = true;
+                                }
+                            }
+                        }
+                    } else {
+                        this.setCycle(TState.T3);
+                    }
+                }
+                case T3 -> {
+                    if (this.systemBus.getREADY()) {
+                        this.tState = TState.TW;
+                    }
+                }
+            }
+
+            if (this.tState != TState.TW) {
+                this.pollRESET();
+            }
+        }
 
         return 0;
     }
 
+    private void pollInterrupts() {
+        if (this.getINTE() && this.systemBus.getINT()) {
+            this.setINTFF(true);
+        }
+    }
+
+    private boolean pollRESET() {
+        if (this.systemBus.getRESET()) {
+            setPC(0x0000);
+            setIR(0x00);
+            this.sync = false;
+            this.dbin = false;
+            this.wr = false;
+            this.setHalted(false);
+            this.setHOLDFF(false);
+            this.setINTFF(false);
+            this.mStatus = MStatus.INSTRUCTION_FETCH;
+            this.setCycle(MCycle.M1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     private void setCycle(MCycle mCycle, TState tState) {
+        switch (this.tState) {
+            case T2 -> {
+                if (!this.getINTE()) {
+                    this.setINTFF(false);
+                }
+            }
+            case T3 -> {
+                this.dbin = false;
+                this.wr = false;
+            }
+        }
+
         this.mCycle = mCycle;
         this.tState = tState;
+
+        switch (this.tState) {
+            case T1 -> {
+                if (this.mCycle == MCycle.M1) {
+                    this.pollInterrupts();
+                }
+            }
+            case T3 -> {
+                if (this.systemBus.getREADY()) {
+                    this.tState = TState.TW;
+                } else if (this.systemBus.getHOLD()) {
+                    this.setHOLDFF(true);
+                }
+            }
+        }
     }
 
     private void setCycle(TState tState) {
@@ -388,11 +535,21 @@ public class Intel8080 implements Processor {
         switch (this.tState) {
             case T1 -> {
                 setAddressLatch(useWZ ? getWZ() : getPC());
-                setMStatus(MStatus.INSTRUCTION_FETCH);
+                if (this.isHLT() && !this.exitingHalt) {
+                    setMStatus(MStatus.HALT_ACKNOWLEDGE);
+                } else if (this.getINTFF()) {
+                    if (this.exitingHalt) {
+                        setMStatus(MStatus.INTERRUPT_ACKNOWLEDGE_WHILE_HALT);
+                    } else {
+                        setMStatus(MStatus.INTERRUPT_ACKNOWLEDGE);
+                    }
+                } else {
+                    setMStatus(MStatus.INSTRUCTION_FETCH);
+                }
                 setCycle(TState.T2);
             }
             case T2 -> {
-                if (!this.suppressPCIncrement) {
+                if (!this.getINTFF()) {
                     setPC((useWZ ? getWZ() : getPC()) + 1);
                 }
                 setCycle(TState.T3);
@@ -402,6 +559,7 @@ public class Intel8080 implements Processor {
                 setIR(opcode);
                 setTMP(opcode);
                 setCycle(TState.T4);
+                this.exitingHalt = false;
             }
         }
     }
@@ -1245,7 +1403,6 @@ public class Intel8080 implements Processor {
                         switch (tState) {
                             case T1, T2, T3 -> executeFetchPC();
                             case T4 -> {
-                                setHalted(true);
                                 finishInstruction();
                             }
                         }
