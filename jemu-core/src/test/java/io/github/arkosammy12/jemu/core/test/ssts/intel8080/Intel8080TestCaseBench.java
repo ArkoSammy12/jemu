@@ -41,9 +41,11 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
     }
 
     public void runTest() {
+        /*
         if (this.testCase.getName().startsWith("HLT")) {
             return;
         }
+         */
 
         List<List<Object>> cycles = this.testCase.getCycles();
         for (List<Object> cycle : cycles) {
@@ -51,15 +53,17 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
             // TODO: Test bus values
         }
 
+        int pcOffset = 0;
         List<List<Object>> nextCycles = this.testCase.getNextCycles();
         for (List<Object> nextCycle : nextCycles) {
+            pcOffset = 1;
             this.cpu.cycle();
             // TODO: Test bus values
         }
 
         Intel8080TestState finalState = this.testCase.getFinalState();
 
-        assertEquals(finalState.getRegisters().getPC(), (this.cpu.getPC() - 1) & 0xFFFF, () -> "%s. Field: PC".formatted(this.getTestIdentifier()));
+        assertEquals(finalState.getRegisters().getPC(), (this.cpu.getPC() - pcOffset ) & 0xFFFF, () -> "%s. Field: PC".formatted(this.getTestIdentifier()));
         assertEquals(finalState.getRegisters().getSP(), this.cpu.getSP(), () -> "%s. Field: SP".formatted(this.getTestIdentifier()));
 
         assertEquals(finalState.getRegisters().getA(), this.cpu.getA(), () -> "%s. Field: A".formatted(this.getTestIdentifier()));
@@ -73,7 +77,9 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
         assertEquals(finalState.getRegisters().getH(), this.cpu.getH(), () -> "%s. Field: H".formatted(this.getTestIdentifier()));
         assertEquals(finalState.getRegisters().getL(), this.cpu.getL(), () -> "%s. Field: L".formatted(this.getTestIdentifier()));
 
-        // TODO: Test control fields (halted, ei_pending, inte)
+        assertEquals(finalState.getControl().getHalted(), this.cpu.isHalted(), () -> "%s. Field: Halted".formatted(this.getTestIdentifier()));
+
+        // TODO: Test control fields (ei_pending, inte)
 
         List<List<Integer>> finalRam = finalState.getRAM();
         for (List<Integer> ramElement : finalRam) {
