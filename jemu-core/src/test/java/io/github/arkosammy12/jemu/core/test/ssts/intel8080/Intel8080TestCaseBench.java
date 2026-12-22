@@ -41,12 +41,6 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
     }
 
     public void runTest() {
-        /*
-        if (this.testCase.getName().startsWith("HLT")) {
-            return;
-        }
-         */
-
         List<List<Object>> cycles = this.testCase.getCycles();
         for (List<Object> cycle : cycles) {
             this.cpu.cycle();
@@ -78,7 +72,6 @@ public class Intel8080TestCaseBench implements Intel8080.SystemBus {
         assertEquals(finalState.getRegisters().getL(), this.cpu.getL(), () -> "%s. Field: L".formatted(this.getTestIdentifier()));
 
         assertEquals(finalState.getControl().getHalted(), this.cpu.isHalted(), () -> "%s. Field: Halted".formatted(this.getTestIdentifier()));
-
         // TODO: Test control fields (ei_pending, inte)
 
         List<List<Integer>> finalRam = finalState.getRAM();
