@@ -233,3 +233,4 @@ This project is licensed under the [MIT License](LICENSE).
 - [Andrew "ajoneil" O'Neil](https://github.com/ajoneil): Significant accuracy improvements to the DMG/CGB cores.
 - [The Stella Team](https://stella-emu.github.io/theteam.html): Implementation of the Atari 2600's audio LFSR mechanism.
 - [sidera](https://docs.rs/crate/sidera/1.1.0/source/SID_ANALOG_SPEC.md): Aided in the implementation of the Commodore 64 SID.
+- [dbalsom (gloriouscow)](https://github.com/dbalsom): For making me a huge favor and producing the Intel 8080 SSTs for me.
