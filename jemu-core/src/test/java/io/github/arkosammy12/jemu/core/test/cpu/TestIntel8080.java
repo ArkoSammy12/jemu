@@ -27,8 +27,8 @@ public class TestIntel8080 extends Intel8080 {
         setL(initialState.getRegisters().getL());
 
         setINTE(initialState.getControl().getINTE());
-        // TODO: set halted
-        // TODO: set ei_pending
+        setHalted(initialState.getControl().getHalted());
+        setEIPending(initialState.getControl().getEIPending());
     }
 
 }

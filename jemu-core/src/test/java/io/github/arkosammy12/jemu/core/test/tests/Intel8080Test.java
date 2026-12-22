@@ -24,7 +24,7 @@ public class Intel8080Test {
         try (Stream<Path> testFilePaths = Files.list(Paths.get(url.toURI()))) {
             Logger.info("Running SSTs for Intel 8080 CPU");
             testFilePaths.forEach(path -> {
-                if (!path.endsWith(".gz")) {
+                if (!path.toString().endsWith(".gz")) {
                     return;
                 }
                 try {
