@@ -50,7 +50,7 @@ public class Intel8080 implements Processor {
     private boolean exitingHalt = false;
 
     private boolean sync = false;
-    private boolean dbin = false;
+    private boolean dbIn = false;
     private boolean wr = false;
 
     private boolean holdFlipFlop; // Internal HOLD F/F
@@ -81,7 +81,7 @@ public class Intel8080 implements Processor {
     }
 
     public boolean getDBIN() {
-        return this.dbin;
+        return this.dbIn;
     }
 
     protected void setINTE(boolean value) {
@@ -396,7 +396,7 @@ public class Intel8080 implements Processor {
                         this.tState = TState.TW;
                     } else {
                         switch (this.mStatus) {
-                            case INSTRUCTION_FETCH, MEMORY_READ, STACK_READ, INTERRUPT_ACKNOWLEDGE -> this.dbin = true;
+                            case INSTRUCTION_FETCH, MEMORY_READ, STACK_READ, INTERRUPT_ACKNOWLEDGE -> this.dbIn = true;
                             case MEMORY_WRITE, STACK_WRITE, OUTPUT_WRITE -> this.wr = true;
                         }
                     }
@@ -466,7 +466,7 @@ public class Intel8080 implements Processor {
             setPC(0x0000);
             setIR(0x00);
             this.sync = false;
-            this.dbin = false;
+            this.dbIn = false;
             this.wr = false;
             this.setHalted(false);
             this.setHOLDFF(false);
@@ -487,7 +487,7 @@ public class Intel8080 implements Processor {
                 }
             }
             case T3 -> {
-                this.dbin = false;
+                this.dbIn = false;
                 this.wr = false;
             }
         }
