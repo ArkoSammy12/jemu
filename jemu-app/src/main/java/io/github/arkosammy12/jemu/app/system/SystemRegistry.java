@@ -17,6 +17,8 @@ import io.github.arkosammy12.jemu.app.system.gameboy.GameBoySettings;
 import io.github.arkosammy12.jemu.app.system.nes.NESManager;
 import io.github.arkosammy12.jemu.app.system.nes.NESSettings;
 import io.github.arkosammy12.jemu.app.system.rcastudioii.RCAStudioIIManager;
+import io.github.arkosammy12.jemu.app.system.spaceinvaders.SpaceInvadersManager;
+import io.github.arkosammy12.jemu.app.system.spaceinvaders.SpaceInvadersSettings;
 import io.github.arkosammy12.jemu.core.cosmacvip.CosmacVIPHost;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyHost;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
@@ -50,6 +52,7 @@ public final class SystemRegistry implements SystemCatalog {
     private final NESManager nesManager;
     private final Atari2600Manager atari2600Manager;
     private final Commodore64Manager commodore64Manager;
+    private final SpaceInvadersManager spaceInvadersManager;
 
     private final List<SystemManager> systemManagers;
 
@@ -76,6 +79,7 @@ public final class SystemRegistry implements SystemCatalog {
         this.nesManager = new NESManager(jemu, this);
         this.atari2600Manager = new Atari2600Manager(jemu, this);
         this.commodore64Manager = new Commodore64Manager(jemu, this);
+        this.spaceInvadersManager = new SpaceInvadersManager(jemu, this);
 
         this.systemManagers = List.of(
                 this.chip8Manager,
@@ -96,7 +100,8 @@ public final class SystemRegistry implements SystemCatalog {
                 this.gameBoyColorManager,
                 this.nesManager,
                 this.atari2600Manager,
-                this.commodore64Manager
+                this.commodore64Manager,
+                this.spaceInvadersManager
         );
 
         for (SystemManager base : this.getSystemDescriptors()) {
@@ -189,6 +194,9 @@ public final class SystemRegistry implements SystemCatalog {
         @SerializedName("nes")
         private volatile NESSettings nesSettings = new NESSettings();
 
+        @SerializedName("space_invaders")
+        private volatile SpaceInvadersSettings spaceInvadersSettings = new SpaceInvadersSettings();
+
         public Chip8Settings getChip8Settings() {
             return this.chip8Settings;
         }
@@ -207,6 +215,10 @@ public final class SystemRegistry implements SystemCatalog {
 
         public NESSettings getNESSettings() {
             return this.nesSettings;
+        }
+
+        public SpaceInvadersSettings getSpaceInvadersSettings() {
+            return this.spaceInvadersSettings;
         }
 
     }

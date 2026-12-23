@@ -29,4 +29,6 @@ module jemu.core {
     exports io.github.arkosammy12.jemu.core.util;
     exports io.github.arkosammy12.jemu.core.atari2600.cartridge;
 
+    exports io.github.arkosammy12.jemu.core.spaceinvaders;
+
 }
