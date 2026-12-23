@@ -549,9 +549,7 @@ public class Intel8080 implements Processor {
                 setCycle(TState.T2);
             }
             case T2 -> {
-                if (!this.getINTFF()) {
-                    setPC((useWZ ? getWZ() : getPC()) + 1);
-                }
+                setPC((useWZ ? getWZ() : getPC()) + (getINTFF() ? 0 : 1));
                 setCycle(TState.T3);
             }
             case T3 -> {
