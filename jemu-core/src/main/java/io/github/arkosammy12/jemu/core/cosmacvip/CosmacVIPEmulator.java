@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
-public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Emulator.Resetable {
+public class CosmacVIPEmulator implements Emulator, CDP1802.SystemBus, CDP1861.SystemBus, RCAToneGenerator.SystemBus, Emulator.Resetable {
 
     private final CosmacVIPHost host;
     private final CosmacVIPHost.Chip8Interpreter chip8Interpreter;
@@ -41,9 +41,7 @@ public class CosmacVIPEmulator implements CDP1802.System, CDP1802.SystemBus, Emu
             Optional<byte[]> rom = host.getROM();
             this.bus = new CosmacVIPBus(this);
             this.bus.initializeROM(rom.orElse(null));
-            host.getROMPath().ifPresent(path -> {
-                this.loadedRomFileName = path.getFileName().toString();
-            });
+            host.getROMPath().ifPresent(path -> this.loadedRomFileName = path.getFileName().toString());
 
             this.keypad = new CosmacVIPKeypad();
             if (rom.isEmpty()) {

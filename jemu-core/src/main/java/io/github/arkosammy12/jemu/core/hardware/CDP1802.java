@@ -1,6 +1,5 @@
 package io.github.arkosammy12.jemu.core.hardware;
 
-import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.common.Processor;
 
 import static io.github.arkosammy12.jemu.core.hardware.CDP1802.State.*;
@@ -875,12 +874,6 @@ public class CDP1802 implements Processor {
                 case S2_DMA_IN, S2_DMA_OUT, S3_INTERRUPT -> true;
             };
         }
-
-    }
-
-    public interface System extends Emulator {
-
-        CDP1802 getCPU();
 
     }
 

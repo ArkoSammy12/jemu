@@ -8,7 +8,7 @@ import io.github.arkosammy12.jemu.core.hardware.CDP1802;
 import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
-public class RCAStudioIIEmulator implements CDP1802.System, CDP1802.SystemBus, Emulator.Resetable {
+public class RCAStudioIIEmulator implements Emulator, CDP1802.SystemBus, CDP1861.SystemBus, RCAToneGenerator.SystemBus, Emulator.Resetable {
 
     private final SystemHost systemHost;
     private String loadedRomFileName = "";

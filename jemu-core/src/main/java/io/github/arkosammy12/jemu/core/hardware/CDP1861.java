@@ -1,10 +1,11 @@
 package io.github.arkosammy12.jemu.core.hardware;
 
+import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
 
 import java.util.Arrays;
 
-public class CDP1861<E extends CDP1802.System> implements VideoGenerator {
+public class CDP1861<E extends Emulator & CDP1861.SystemBus> implements VideoGenerator {
 
     public static final int CPU_CYCLES_PER_FRAME = 3668;
 
@@ -150,6 +151,12 @@ public class CDP1861<E extends CDP1802.System> implements VideoGenerator {
 
     protected int getPixelRGB(int dmaOutAddress, boolean bit) {
         return bit ? 0xFFFFFF : 0x000000;
+    }
+
+    public interface SystemBus {
+
+        CDP1802 getCPU();
+
     }
 
 }

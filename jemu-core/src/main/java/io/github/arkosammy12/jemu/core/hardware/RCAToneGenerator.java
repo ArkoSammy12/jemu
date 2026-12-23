@@ -1,12 +1,13 @@
 package io.github.arkosammy12.jemu.core.hardware;
 
 import io.github.arkosammy12.jemu.core.common.AudioGenerator;
+import io.github.arkosammy12.jemu.core.common.Emulator;
 import io.github.arkosammy12.jemu.core.drivers.AudioDriver;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-public class RCAToneGenerator<E extends CDP1802.System> implements AudioGenerator {
+public class RCAToneGenerator<E extends Emulator & RCAToneGenerator.SystemBus> implements AudioGenerator {
 
     public static final int SQUARE_WAVE_AMPLITUDE = 4;
 
@@ -77,5 +78,11 @@ public class RCAToneGenerator<E extends CDP1802.System> implements AudioGenerato
     }
 
     private record SampleFrame(boolean q) implements AudioGenerator.SampleFrame {}
+
+    public interface SystemBus {
+
+        CDP1802 getCPU();
+
+    }
 
 }
