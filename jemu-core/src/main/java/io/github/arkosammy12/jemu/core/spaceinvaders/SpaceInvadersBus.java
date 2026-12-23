@@ -67,9 +67,9 @@ public class SpaceInvadersBus implements Bus {
             return this.emulator.getVideoGenerator().getInterruptOpcode();
         } else if (mStatus.getINP()) {
             return switch (address & 0b111) {
-                case IN_INP0 -> 0x00 | 0b00001110;
-                case IN_INP1 -> 0x00 | 0b00001000;
-                case IN_INP2 -> 0x00;
+                case IN_INP0 -> 0b00001110;
+                case IN_INP1 -> this.emulator.getSystemController().readINP1() | 0b00001000;
+                case IN_INP2 -> this.emulator.getSystemController().readINP2();
                 case IN_SHFT_IN -> (this.shiftRegister >>> (8 - this.shiftAmount)) & 0xFF;
                 default -> 0x00; // TODO: Maybe a proper open bus value?
             };

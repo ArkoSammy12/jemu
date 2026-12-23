@@ -5,8 +5,10 @@ import io.github.arkosammy12.jemu.app.system.SystemAdapter;
 import io.github.arkosammy12.jemu.app.system.SystemManager;
 import io.github.arkosammy12.jemu.app.system.SystemRegistry;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
+import io.github.arkosammy12.jemu.core.spaceinvaders.SpaceInvadersController;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
+import io.github.arkosammy12.jemu.frontend.util.KeyAction;
 import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,6 +22,18 @@ public class SpaceInvadersManager extends SystemManager {
 
     public SpaceInvadersManager(Jemu jemu, SystemRegistry systemRegistry) {
         super(jemu, systemRegistry);
+
+        this.keyActionMap.put(KeyAction.NUM_1, SpaceInvadersController.Actions.ONE_PLAYER);
+        this.keyActionMap.put(KeyAction.NUM_2, SpaceInvadersController.Actions.TWO_PLAYERS);
+        this.keyActionMap.put(KeyAction.C, SpaceInvadersController.Actions.INSERT_COIN);
+
+        this.keyActionMap.put(KeyAction.A, SpaceInvadersController.Actions.PLAYER_ONE_LEFT);
+        this.keyActionMap.put(KeyAction.S, SpaceInvadersController.Actions.PLAYER_ONE_FIRE);
+        this.keyActionMap.put(KeyAction.D, SpaceInvadersController.Actions.PLAYER_ONE_RIGHT);
+
+        this.keyActionMap.put(KeyAction.J, SpaceInvadersController.Actions.PLAYER_TWO_LEFT);
+        this.keyActionMap.put(KeyAction.K, SpaceInvadersController.Actions.PLAYER_TWO_FIRE);
+        this.keyActionMap.put(KeyAction.L, SpaceInvadersController.Actions.PLAYER_TWO_RIGHT);
     }
 
     @Override
