@@ -3162,16 +3162,69 @@ public class Intel8080 implements Processor {
     }
 
     public enum MStatus {
-        INSTRUCTION_FETCH,
-        MEMORY_READ,
-        MEMORY_WRITE,
-        STACK_READ,
-        STACK_WRITE,
-        INPUT_READ,
-        OUTPUT_WRITE,
-        INTERRUPT_ACKNOWLEDGE,
-        HALT_ACKNOWLEDGE,
-        INTERRUPT_ACKNOWLEDGE_WHILE_HALT;
+        INSTRUCTION_FETCH(true, false, true, false, false, false, false, false),
+        MEMORY_READ(true, false, false, false, false, false, false, false),
+        MEMORY_WRITE(false, false, false, false, false, false, true, false),
+        STACK_READ(true, false, false, false, false, true, false, false),
+        STACK_WRITE(false, false, false, false, false, true, true, false),
+        INPUT_READ(false, true, false, false, false, false, false, false),
+        OUTPUT_WRITE(false, false, false, true, false, false, true, false),
+        INTERRUPT_ACKNOWLEDGE(false, false, true, false, false, false, false, true),
+        HALT_ACKNOWLEDGE(true, false, false, false, true, false, false, false),
+        INTERRUPT_ACKNOWLEDGE_WHILE_HALT(false, false, true, false, true, false, false, true);
+
+        private final boolean inta;
+        private final boolean wo;
+        private final boolean stack;
+        private final boolean hlta;
+        private final boolean out;
+        private final boolean m1;
+        private final boolean inp;
+        private final boolean memr;
+
+        MStatus(boolean memr, boolean inp, boolean m1, boolean out, boolean hlta, boolean stack, boolean wo, boolean inta) {
+            this.memr = memr;
+            this.inp = inp;
+            this.m1 = m1;
+            this.out = out;
+            this.hlta = hlta;
+            this.stack = stack;
+            this.wo = wo;
+            this.inta = inta;
+        }
+
+        public boolean getINTA() {
+            return this.inta;
+        }
+
+        public boolean getWO() {
+            return this.wo;
+        }
+
+        public boolean getSTACK() {
+            return this.stack;
+        }
+
+        public boolean getHLTA() {
+            return this.hlta;
+        }
+
+        public boolean getOUT() {
+            return this.out;
+        }
+
+        public boolean getM1() {
+            return this.m1;
+        }
+
+        public boolean getINP() {
+            return this.inp;
+        }
+
+        public boolean getMEMR() {
+            return this.memr;
+        }
+
     }
 
     private enum TState {
