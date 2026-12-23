@@ -27,6 +27,8 @@ public class SpaceInvadersManager extends SystemManager {
         this.keyActionMap.put(KeyAction.NUM_1, SpaceInvadersController.Actions.ONE_PLAYER);
         this.keyActionMap.put(KeyAction.NUM_2, SpaceInvadersController.Actions.TWO_PLAYERS);
         this.keyActionMap.put(KeyAction.C, SpaceInvadersController.Actions.INSERT_COIN);
+        this.keyActionMap.put(KeyAction.T, SpaceInvadersController.Actions.TILT);
+
 
         this.keyActionMap.put(KeyAction.A, SpaceInvadersController.Actions.PLAYER_ONE_LEFT);
         this.keyActionMap.put(KeyAction.S, SpaceInvadersController.Actions.PLAYER_ONE_FIRE);

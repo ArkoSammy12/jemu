@@ -26,6 +26,7 @@ public class SpaceInvadersController implements SystemController {
             case PLAYER_ONE_LEFT -> this.inp1 |= 1 << 5;
             case PLAYER_ONE_RIGHT -> this.inp1 |= 1 << 6;
 
+            case TILT -> this.inp2 |= 1 << 2;
             case PLAYER_TWO_FIRE -> this.inp2 |= 1 << 4;
             case PLAYER_TWO_LEFT -> this.inp2 |= 1 << 5;
             case PLAYER_TWO_RIGHT -> this.inp2 |= 1 << 6;
@@ -44,6 +45,7 @@ public class SpaceInvadersController implements SystemController {
             case PLAYER_ONE_LEFT -> this.inp1 &= ~(1 << 5);
             case PLAYER_ONE_RIGHT -> this.inp1 &= ~(1 << 6);
 
+            case TILT -> this.inp2 &= ~(1 << 2);
             case PLAYER_TWO_FIRE -> this.inp2 &= ~(1 << 4);
             case PLAYER_TWO_LEFT -> this.inp2 &= ~(1 << 5);
             case PLAYER_TWO_RIGHT -> this.inp2 &= ~(1 << 6);
@@ -58,7 +60,7 @@ public class SpaceInvadersController implements SystemController {
 
     public int readINP2() {
         SpaceInvadersHost host = this.emulator.getHost();
-        return this.inp2 | (host.getExtraShips() & 0b11) | (host.getDifficulty() ? 1 << 2 : 0) | (host.hideCoinInfo() ? 1 << 7 : 0);
+        return this.inp2 | (host.getExtraShips() & 0b11) | (host.getDifficulty() ? 1 << 3 : 0) | (host.hideCoinInfo() ? 1 << 7 : 0);
     }
 
     public enum Actions implements Action {
@@ -69,6 +71,7 @@ public class SpaceInvadersController implements SystemController {
         PLAYER_ONE_LEFT("Player 1 Left"),
         PLAYER_ONE_RIGHT("Player 1 Right"),
 
+        TILT("Tilt"),
         PLAYER_TWO_FIRE("Player 2 Fire"),
         PLAYER_TWO_LEFT("Player 2 Left"),
         PLAYER_TWO_RIGHT("Player 2 Right"),
