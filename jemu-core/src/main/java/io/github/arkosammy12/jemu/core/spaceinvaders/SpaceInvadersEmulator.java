@@ -31,7 +31,7 @@ public class SpaceInvadersEmulator implements Emulator, Intel8080.SystemBus {
         this.bus = new SpaceInvadersBus(this);
         this.videoGenerator = new SpaceInvadersVideoGenerator(this);
         this.audioGenerator = new SpaceInvadersAudioGenerator();
-        this.controller = new SpaceInvadersController();
+        this.controller = new SpaceInvadersController(this);
     }
 
     @Override

@@ -4,8 +4,14 @@ import io.github.arkosammy12.jemu.core.common.SystemController;
 
 public class SpaceInvadersController implements SystemController {
 
+    private final SpaceInvadersEmulator emulator;
+
     private int inp1;
     private int inp2;
+
+    public SpaceInvadersController(SpaceInvadersEmulator emulator) {
+        this.emulator = emulator;
+    }
 
     @Override
     public void pressAction(Action action) {
@@ -51,7 +57,8 @@ public class SpaceInvadersController implements SystemController {
     }
 
     public int readINP2() {
-        return this.inp2;
+        SpaceInvadersHost host = this.emulator.getHost();
+        return this.inp2 | (host.getExtraShips() & 0b11) | (host.getDifficulty() ? 1 << 2 : 0) | (host.hideCoinInfo() ? 1 << 7 : 0);
     }
 
     public enum Actions implements Action {

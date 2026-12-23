@@ -15,4 +15,10 @@ public interface SpaceInvadersHost extends SystemHost {
 
     Optional<Path> getROMEPath();
 
+    int getExtraShips();
+
+    boolean getDifficulty();
+
+    boolean hideCoinInfo();
+
 }

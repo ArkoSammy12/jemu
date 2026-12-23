@@ -9,6 +9,12 @@ public class SpaceInvadersPanelSettings extends PanelSettingsMenu {
     public SpaceInvadersPanelSettings(SpaceInvadersManager spaceInvadersManager, EventPublisher eventPublisher) {
         super(eventPublisher);
 
+        this.addHeader("DIP switches");
+        this.addEnumSetting("Extra ships", spaceInvadersManager.getEmulationSettings().getExtraShips(), SpaceInvadersManager.ExtraShipsSettingChangedEvent.class, null, SpaceInvadersManager.ExtraShipsSettingChangedEvent::new);
+        this.addEnumSetting("Difficulty", spaceInvadersManager.getEmulationSettings().getDifficulty(), SpaceInvadersManager.DifficultySettingChangedEvent.class, null, SpaceInvadersManager.DifficultySettingChangedEvent::new);
+        this.addBooleanSetting("Hide coin info", spaceInvadersManager.getEmulationSettings().hideCoinInfo(), SpaceInvadersManager.HideCoinInfoSettingChangedEvent.class, null, SpaceInvadersManager.HideCoinInfoSettingChangedEvent::new);
+        this.addEmptyLine();
+
         this.addHeader("Firmware");
         this.addPathSetting(PathUISetting.PathSelectionMode.FILES_ONLY, "ROM H ($0000 - $07FF) (2 KB): ", spaceInvadersManager.getEmulationSettings().getROMHPath().orElse(null), SpaceInvadersManager.ROMHPathSettingChangedEvent.class, null, SpaceInvadersManager.ROMHPathSettingChangedEvent::new);
         this.addPathSetting(PathUISetting.PathSelectionMode.FILES_ONLY, "ROM G ($0800 - $0FFF) (2 KB): ", spaceInvadersManager.getEmulationSettings().getROMGPath().orElse(null), SpaceInvadersManager.ROMGPathSettingChangedEvent.class, null, SpaceInvadersManager.ROMGPathSettingChangedEvent::new);

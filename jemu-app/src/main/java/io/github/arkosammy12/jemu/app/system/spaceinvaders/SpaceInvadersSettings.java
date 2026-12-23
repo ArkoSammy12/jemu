@@ -3,6 +3,7 @@ package io.github.arkosammy12.jemu.app.system.spaceinvaders;
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -26,6 +27,15 @@ public class SpaceInvadersSettings implements SystemSettings {
     @SerializedName("rome_path")
     private String romEPath;
 
+    @SerializedName("extra_ships")
+    private ExtraShips extraShips = ExtraShips.ZERO;
+
+    @SerializedName("difficulty")
+    private Difficulty difficulty = Difficulty.HARD;
+
+    @SerializedName("hide_coin_info")
+    private boolean hideCoinInfo;
+
     public Optional<Path> getROMHPath() {
         return SystemSettings.stringToPath(this.romHPath);
     }
@@ -42,6 +52,18 @@ public class SpaceInvadersSettings implements SystemSettings {
         return SystemSettings.stringToPath(this.romEPath);
     }
 
+    public ExtraShips getExtraShips() {
+        return this.extraShips;
+    }
+
+    public Difficulty getDifficulty() {
+        return this.difficulty;
+    }
+
+    public boolean hideCoinInfo() {
+        return this.hideCoinInfo;
+    }
+
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         switch (coreSettingChangedEvent) {
@@ -49,8 +71,63 @@ public class SpaceInvadersSettings implements SystemSettings {
             case SpaceInvadersManager.ROMGPathSettingChangedEvent(Path path) -> this.romGPath = SystemSettings.stringifyPath(path);
             case SpaceInvadersManager.ROMFPathSettingChangedEvent(Path path) -> this.romFPath = SystemSettings.stringifyPath(path);
             case SpaceInvadersManager.ROMEPathSettingChangedEvent(Path path) -> this.romEPath = SystemSettings.stringifyPath(path);
+            case SpaceInvadersManager.ExtraShipsSettingChangedEvent(ExtraShips ships) -> this.extraShips = ships;
+            case SpaceInvadersManager.DifficultySettingChangedEvent(Difficulty difficulty) -> this.difficulty = difficulty;
+            case SpaceInvadersManager.HideCoinInfoSettingChangedEvent(boolean hideCoinInfo) -> this.hideCoinInfo = hideCoinInfo;
             default -> {}
         }
+    }
+
+    public enum ExtraShips implements DisplayNamerProvider {
+        @SerializedName("zero")
+        ZERO("Zero", 0b00),
+
+        @SerializedName("one")
+        ONE("One", 0b01),
+
+        @SerializedName("two")
+        TWO("Two", 0b10),
+
+        @SerializedName("three")
+        THREE("Three", 0b11);
+
+        private final String displayName;
+        private final int intValue;
+
+        ExtraShips(String displayName, int intValue) {
+            this.displayName = displayName;
+            this.intValue = intValue;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return this.displayName;
+        }
+
+        public int getIntValue() {
+            return this.intValue;
+        }
+
+    }
+
+    public enum Difficulty implements DisplayNamerProvider {
+        @SerializedName("easy")
+        EASY("Easy"),
+
+        @SerializedName("hard")
+        HARD("Hard");
+
+        private final String displayName;
+
+        Difficulty(String displayName) {
+            this.displayName = displayName;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return this.displayName;
+        }
+
     }
 
 }
