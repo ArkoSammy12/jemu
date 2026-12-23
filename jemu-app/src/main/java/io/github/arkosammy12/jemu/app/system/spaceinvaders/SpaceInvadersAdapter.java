@@ -49,4 +49,22 @@ public class SpaceInvadersAdapter extends SystemAdapter implements SpaceInvaders
         return this.spaceInvadersManager.getEmulationSettings().getROMEPath();
     }
 
+    @Override
+    public int getExtraShips() {
+        return this.spaceInvadersManager.getEmulationSettings().getExtraShips().getIntValue();
+    }
+
+    @Override
+    public boolean getDifficulty() {
+        return switch (this.spaceInvadersManager.getEmulationSettings().getDifficulty()) {
+            case HARD -> false;
+            case EASY -> true;
+        };
+    }
+
+    @Override
+    public boolean hideCoinInfo() {
+        return this.spaceInvadersManager.getEmulationSettings().hideCoinInfo();
+    }
+
 }

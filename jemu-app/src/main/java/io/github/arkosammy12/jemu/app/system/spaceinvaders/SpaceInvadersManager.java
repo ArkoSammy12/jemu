@@ -9,6 +9,7 @@ import io.github.arkosammy12.jemu.core.spaceinvaders.SpaceInvadersController;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import io.github.arkosammy12.jemu.frontend.util.KeyAction;
+import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
 import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +54,11 @@ public class SpaceInvadersManager extends SystemManager {
 
     SpaceInvadersSettings getEmulationSettings() {
         return this.systemRegistry.getEmulationSettings().getSpaceInvadersSettings();
+    }
+
+    @Override
+    protected Optional<? extends MenuBarSettingsMenu> createMenuBarSettingsMenu(EventPublisher eventPublisher) {
+        return Optional.of(new SpaceInvadersMenuBarSettings(this, eventPublisher));
     }
 
     @Override
@@ -111,6 +117,33 @@ public class SpaceInvadersManager extends SystemManager {
         @Nullable
         public Path get() {
             return this.path();
+        }
+
+    }
+
+    record ExtraShipsSettingChangedEvent(SpaceInvadersSettings.ExtraShips extraShips) implements CoreSettingChangedEvent, Supplier<SpaceInvadersSettings.ExtraShips> {
+
+        @Override
+        public SpaceInvadersSettings.ExtraShips get() {
+            return this.extraShips();
+        }
+
+    }
+
+    record DifficultySettingChangedEvent(SpaceInvadersSettings.Difficulty difficulty) implements CoreSettingChangedEvent, Supplier<SpaceInvadersSettings.Difficulty> {
+
+        @Override
+        public SpaceInvadersSettings.Difficulty get() {
+            return this.difficulty();
+        }
+
+    }
+
+    record HideCoinInfoSettingChangedEvent(boolean hideCoinInfo) implements CoreSettingChangedEvent, Supplier<Boolean> {
+
+        @Override
+        public Boolean get() {
+            return this.hideCoinInfo();
         }
 
     }
