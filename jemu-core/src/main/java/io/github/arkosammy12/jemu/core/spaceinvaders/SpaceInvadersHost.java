@@ -1,4 +1,18 @@
 package io.github.arkosammy12.jemu.core.spaceinvaders;
 
-public class SpaceInvadersHost {
+import io.github.arkosammy12.jemu.core.common.SystemHost;
+
+import java.nio.file.Path;
+import java.util.Optional;
+
+public interface SpaceInvadersHost extends SystemHost {
+
+    Optional<Path> getROMHPath();
+
+    Optional<Path> getROMGPath();
+
+    Optional<Path> getROMFPath();
+
+    Optional<Path> getROMEPath();
+
 }

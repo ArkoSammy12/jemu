@@ -1,15 +1,22 @@
 package io.github.arkosammy12.jemu.app.system;
 
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Optional;
 
 public interface SystemSettings {
 
     void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent);
 
-    static String stringifyPath(Path path) {
+    static String stringifyPath(@Nullable Path path) {
         return path == null ? null : path.toString();
+    }
+
+    static Optional<Path> stringToPath(@Nullable String path) {
+        return Optional.ofNullable(path).map(Paths::get);
     }
 
 }
