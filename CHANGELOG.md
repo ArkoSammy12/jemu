@@ -3,6 +3,10 @@
 ## (3.x.x) Unreleased
 
 - Rename modules to `jemu-app`, `jemu-core`, and `jemu-frontend`.
+- Added new core: Space Invaders arcade system:
+    - Supports 2 players, coin insertion, player number selection, DIP switch settings (extra lives, hide coin info, difficulty).
+    - Added setting to select the 4 file paths for each ROM chip data.
+    - Added setting to select the sound effect directory.
 
 - NES:
   - Update the bundled `nes20db.xml` database file from latest post in https://forums.nesdev.org/viewtopic.php?p=310787#p310787.

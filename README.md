@@ -33,8 +33,8 @@ Multi-system emulator written in Java.
 | Nintendo Entertainment System       | `nes`              | ✅ Supported |
 | Atari 2600                          | `atari-2600`       | ✅ Supported |
 | Commodore 64                        | `c64`              | ✅ Supported |
+| Space Invaders arcade cabinet       | `space-invaders`                  | ✅ Supported   |
 | Apple II                            | —                  | 🗓 Planned   |
-| Space Invaders arcade cabinet       | —                  | 🗓 Planned   |
 | Sega Master System                  | —                  | 🗓 Planned   |
 | ZX Spectrum                         | —                  | 🗓 Planned   |
 | Sega Genesis                        | —                  | 🗓 Planned   |
@@ -98,7 +98,7 @@ Multi-system emulator written in Java.
 | Right Joystick Right | `L` |
 | Right Joystick Fire  | `;` |
 
-# Commodore 64
+### Commodore 64
 
 The Commodore 64 core uses symbolic keybindings for the built-in keyboard.
 
@@ -172,6 +172,21 @@ Datasette:
 |--------|--------|
 | Play   | `Home` |
 | Stop   | `End`  |
+
+### Space Invaders arcade cabinet
+
+| Action | Key    |
+|--------|--------|
+| One Player   | `1`  |
+| Two Players    | `2`  |
+| Insert coin    | `C`  |
+| Tilt    | `T`  |
+| Player one left    | `A`  |
+| Player one right    | `D`   |
+| Player one fire    | `S`  |
+| Player two left    | `J`  |
+| Player two right    | `L`   |
+| Player two fire    | `K`  |
 
 ## Command-line usage
 
