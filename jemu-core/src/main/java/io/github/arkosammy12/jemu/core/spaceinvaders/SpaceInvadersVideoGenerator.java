@@ -12,6 +12,10 @@ public class SpaceInvadersVideoGenerator implements VideoGenerator {
     private static final int VBLANK_BEGIN = 224;
     private static final int MIDSCREEN_BEGIN = 96;
 
+    private static final int WHITE_OVERLAY_INDEX = 1;
+    private static final int RED_OVERLAY_INDEX = 2;
+    private static final int GREEN_OVERLAY_INDEX = 3;
+
     private final SpaceInvadersEmulator emulator;
     private final int[] frameBuffer;
 
@@ -44,7 +48,12 @@ public class SpaceInvadersVideoGenerator implements VideoGenerator {
 
     @Override
     public int mapToRGB8(int frameBufferValue) {
-        return frameBufferValue != 0 ? 0xFFFFFF : 0x000000;
+        return switch (frameBufferValue) {
+            case 0 -> 0x000000;
+            case RED_OVERLAY_INDEX -> 0xFF0000;
+            case GREEN_OVERLAY_INDEX -> 0x00FF00;
+            default -> 0xFFFFFF;
+        };
     }
 
     public boolean getINT() {
@@ -69,7 +78,22 @@ public class SpaceInvadersVideoGenerator implements VideoGenerator {
             }
 
             int pixel = this.shiftRegister.shiftHead(0);
-            this.frameBuffer[(this.scanlineNumber * this.getImageWidth()) + this.dotNumber] = pixel;
+            this.frameBuffer[(this.scanlineNumber * this.getImageWidth()) + this.dotNumber] = switch (pixel) {
+                case 0 -> 0;
+                default -> {
+                    int y = HBLANK_BEGIN - this.dotNumber;
+                    int x = this.scanlineNumber;
+                    if (x >= 0 && x <= 224 && y >= 184 && y <= 240) {
+                        yield GREEN_OVERLAY_INDEX;
+                    } else if (x >= 16 && x <= 134 && y >= 240 && y <= 260) {
+                        yield GREEN_OVERLAY_INDEX;
+                    } else if (x >= 0 && x <= 224 && y >= 33 && y <= 62) {
+                        yield RED_OVERLAY_INDEX;
+                    } else {
+                        yield WHITE_OVERLAY_INDEX;
+                    }
+                }
+            };
         }
 
         this.dotNumber++;
