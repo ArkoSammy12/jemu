@@ -12,7 +12,7 @@ public class SpaceInvadersEmulator implements Emulator, Intel8080.SystemBus {
     private static final int CPU_CLOCK_DIVIDER = 10;
 
     private static final int MASTER_CLOCKS_PER_FRAME = (SpaceInvadersVideoGenerator.DOTS_PER_SCANLINE * SpaceInvadersVideoGenerator.SCANLINES_PER_FRAME) * PIXEL_CLOCK_DIVIDER;
-    private static final double VIDEO_FRAMERATE = (double) MASTER_CLOCK_HZ / (double) MASTER_CLOCKS_PER_FRAME;
+    public static final double VIDEO_FRAMERATE = (double) MASTER_CLOCK_HZ / (double) MASTER_CLOCKS_PER_FRAME;
 
     private final SpaceInvadersHost host;
 
@@ -30,7 +30,7 @@ public class SpaceInvadersEmulator implements Emulator, Intel8080.SystemBus {
         this.cpu = new Intel8080(this);
         this.bus = new SpaceInvadersBus(this);
         this.videoGenerator = new SpaceInvadersVideoGenerator(this);
-        this.audioGenerator = new SpaceInvadersAudioGenerator();
+        this.audioGenerator = new SpaceInvadersAudioGenerator(this);
         this.controller = new SpaceInvadersController(this);
     }
 

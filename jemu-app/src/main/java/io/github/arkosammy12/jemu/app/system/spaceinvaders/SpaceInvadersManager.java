@@ -150,4 +150,14 @@ public class SpaceInvadersManager extends SystemManager {
 
     }
 
+    record SoundEffectsDirectoryPathSettingChangedEvent(@Nullable Path path) implements CoreSettingChangedEvent, Supplier<@Nullable Path> {
+
+        @Override
+        @Nullable
+        public Path get() {
+            return this.path();
+        }
+
+    }
+
 }

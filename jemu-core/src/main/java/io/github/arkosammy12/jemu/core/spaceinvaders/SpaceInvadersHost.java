@@ -3,6 +3,7 @@ package io.github.arkosammy12.jemu.core.spaceinvaders;
 import io.github.arkosammy12.jemu.core.common.SystemHost;
 
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Optional;
 
 public interface SpaceInvadersHost extends SystemHost {
@@ -20,5 +21,7 @@ public interface SpaceInvadersHost extends SystemHost {
     boolean getDifficulty();
 
     boolean hideCoinInfo();
+
+    Map<SpaceInvadersAudioGenerator.SoundEffect.Type, SpaceInvadersAudioGenerator.SoundEffect> getSoundEffects();
 
 }

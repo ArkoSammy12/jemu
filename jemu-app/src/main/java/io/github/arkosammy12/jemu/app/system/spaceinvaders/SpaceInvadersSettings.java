@@ -6,6 +6,7 @@ import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -36,6 +37,9 @@ public class SpaceInvadersSettings implements SystemSettings {
     @SerializedName("hide_coin_info")
     private boolean hideCoinInfo;
 
+    @SerializedName("sound_effects_directory_path")
+    private String soundEffectsDirectoryPath;
+
     public Optional<Path> getROMHPath() {
         return SystemSettings.stringToPath(this.romHPath);
     }
@@ -64,6 +68,10 @@ public class SpaceInvadersSettings implements SystemSettings {
         return this.hideCoinInfo;
     }
 
+    public Optional<Path> getSoundEffectsDirectory() {
+        return SystemSettings.stringToPath(this.soundEffectsDirectoryPath);
+    }
+
     @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         switch (coreSettingChangedEvent) {
@@ -74,6 +82,7 @@ public class SpaceInvadersSettings implements SystemSettings {
             case SpaceInvadersManager.ExtraShipsSettingChangedEvent(ExtraShips ships) -> this.extraShips = ships;
             case SpaceInvadersManager.DifficultySettingChangedEvent(Difficulty difficulty) -> this.difficulty = difficulty;
             case SpaceInvadersManager.HideCoinInfoSettingChangedEvent(boolean hideCoinInfo) -> this.hideCoinInfo = hideCoinInfo;
+            case SpaceInvadersManager.SoundEffectsDirectoryPathSettingChangedEvent(Path path) -> this.soundEffectsDirectoryPath = SystemSettings.stringifyPath(path);
             default -> {}
         }
     }

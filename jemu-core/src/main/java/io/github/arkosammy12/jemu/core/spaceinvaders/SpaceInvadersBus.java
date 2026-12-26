@@ -88,9 +88,9 @@ public class SpaceInvadersBus implements Bus {
         if (mStatus.getOUT()) {
             switch (address & 0b111) {
                 case OUT_SHFTAMNT -> this.shiftAmount = value & 0b111;
-                case OUT_SOUND1 -> {}
+                case OUT_SOUND1 -> this.emulator.getAudioGenerator().writeSound1(value);
                 case OUT_SHFT_DATA -> this.shiftRegister = ((value & 0xFF) << 8) | ((this.shiftRegister >>> 8) & 0xFF);
-                case OUT_SOUND2 -> {}
+                case OUT_SOUND2 -> this.emulator.getAudioGenerator().writeSound2(value);
                 case OUT_WATCHDOG -> {}
             }
         } else {

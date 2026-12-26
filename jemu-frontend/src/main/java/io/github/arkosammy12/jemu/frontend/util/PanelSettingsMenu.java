@@ -38,7 +38,11 @@ public class PanelSettingsMenu extends JPanel {
     }
 
     public void addHeader(String text) {
-        this.innerPanel.add(new JLabel("<html><h1>%s</h1></html>".formatted(text)), "wrap");
+        this.innerPanel.add(new JLabel("<html><h1>%s</h1></html>".formatted(text)), "spanx,  wrap");
+    }
+
+    public void addText(String text) {
+        this.innerPanel.add(new JLabel(text), "spanx, wrap");
     }
 
     public void addEmptyLine() {
