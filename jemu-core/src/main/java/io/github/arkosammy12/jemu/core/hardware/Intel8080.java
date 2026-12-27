@@ -16,45 +16,45 @@ public class Intel8080 implements Processor {
 
     private final SystemBus systemBus;
 
-    private int programCounter; // PC, 16 bits
-    private int stackPointer; // SP, 16 bits
-    private int instructionRegister; // IR, 8 bits
-    private int x;
-    private int y;
-    private int z;
-    private int p;
-    private int q;
+    protected int programCounter; // PC, 16 bits
+    protected int stackPointer; // SP, 16 bits
+    protected int instructionRegister; // IR, 8 bits
+    protected int x;
+    protected int y;
+    protected int z;
+    protected int p;
+    protected int q;
 
-    private int BC; // 16 bits
-    private int DE;
-    private int HL;
-    private int WZ;
+    protected int BC; // 16 bits
+    protected int DE;
+    protected int HL;
+    protected int WZ;
 
-    private int accumulator; // A, 8 bits
-    private int temporaryAccumulator; // ACT, 8 bits
-    private int temporaryRegister; // TMP, 8 bits
-    private int alu;
+    protected int accumulator; // A, 8 bits
+    protected int temporaryAccumulator; // ACT, 8 bits
+    protected int temporaryRegister; // TMP, 8 bits
+    protected int alu;
 
-    private int flagRegister; // 8 bits (5 used)
+    protected int flagRegister; // 8 bits (5 used)
 
-    private boolean interruptFlipFlop; // Internal INT F/F
-    private boolean interruptEnableFlipFlop; // Internal INTE F/F
+    protected boolean interruptFlipFlop; // Internal INT F/F
+    protected boolean interruptEnableFlipFlop; // Internal INTE F/F
 
-    private TState tState = TState.T1;
-    private MCycle mCycle = MCycle.M1;
-    private int addressLatch = 0x0000;
-    private MStatus mStatus = MStatus.INSTRUCTION_FETCH;
-    private boolean conditionMet = false;
-    private boolean eiPending = false;
-    private boolean halted = false;
-    private boolean exitingHalt = false;
+    protected TState tState = TState.T1;
+    protected MCycle mCycle = MCycle.M1;
+    protected int addressLatch = 0x0000;
+    protected MStatus mStatus = MStatus.INSTRUCTION_FETCH;
+    protected boolean conditionMet = false;
+    protected boolean eiPending = false;
+    protected boolean halted = false;
+    protected boolean exitingHalt = false;
 
-    private boolean sync = false;
-    private boolean dbIn = false;
-    private boolean wr = false;
+    protected boolean sync = false;
+    protected boolean dbIn = false;
+    protected boolean wr = false;
 
-    private boolean holdFlipFlop; // Internal HOLD F/F
-    private boolean holdAcknowledge = false;
+    protected boolean holdFlipFlop; // Internal HOLD F/F
+    protected boolean holdAcknowledge = false;
 
     public Intel8080(SystemBus systemBus) {
         this.systemBus = systemBus;
@@ -3227,7 +3227,7 @@ public class Intel8080 implements Processor {
 
     }
 
-    private enum TState {
+    protected enum TState {
         T1,
         T2,
         TW,
@@ -3236,7 +3236,7 @@ public class Intel8080 implements Processor {
         T5
     }
 
-    private enum MCycle {
+    protected enum MCycle {
         M1,
         M2,
         M3,

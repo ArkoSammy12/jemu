@@ -8,24 +8,24 @@ public class CDP1802 implements Processor {
 
     private final SystemBus systemBus;
 
-    private int accumulator; // D
-    private boolean dataFlagRegister; // DF
-    private int auxiliaryHoldingRegister; // B
-    private final int[] registers = new int[16]; // R(N | X | P)
-    private int programCounterIndex; // P
-    private int dataPointerIndex; // X
-    private int lowOrderInstructionDigit; // N
-    private int highOrderInstructionDigit; // I
-    private int temporaryRegister; // T
-    private boolean interruptEnable; // IE
-    private boolean outputFlipFlop; // Q
+    protected int accumulator; // D
+    protected boolean dataFlagRegister; // DF
+    protected int auxiliaryHoldingRegister; // B
+    protected final int[] registers = new int[16]; // R(N | X | P)
+    protected int programCounterIndex; // P
+    protected int dataPointerIndex; // X
+    protected int lowOrderInstructionDigit; // N
+    protected int highOrderInstructionDigit; // I
+    protected int temporaryRegister; // T
+    protected boolean interruptEnable; // IE
+    protected boolean outputFlipFlop; // Q
 
-    private MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
-    private Mode currentMode;
-    private State currentState = State.S0_FETCH;
-    private boolean s1ExecuteSecondCycle = false;
-    private boolean idling = false;
-    private boolean dmaInOnLoadCycle = false;
+    protected MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
+    protected Mode currentMode;
+    protected State currentState = State.S0_FETCH;
+    protected boolean s1ExecuteSecondCycle = false;
+    protected boolean idling = false;
+    protected boolean dmaInOnLoadCycle = false;
 
     public CDP1802(SystemBus systemBus) {
         this.systemBus = systemBus;
@@ -816,7 +816,7 @@ public class CDP1802 implements Processor {
         }
     }
 
-    private enum MachineCycleHalf {
+    protected enum MachineCycleHalf {
         EXECUTE,
         NEXT_STATE;
 
@@ -829,7 +829,7 @@ public class CDP1802 implements Processor {
 
     }
 
-    private enum Mode {
+    protected enum Mode {
         INIT,
         LOAD,
         RESET,

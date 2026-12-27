@@ -10,6 +10,6 @@
 [submodule "jemu-app/src/main/resources/system/chip8/chip-8-database"]
 	path = jemu-app/src/main/resources/system/chip8/chip-8-database
 	url = https://github.com/ArkoSammy12/chip-8-database
-[submodule "jemu-core/src/test/resources/submodules/tests/8080"]
-	path = jemu-core/src/test/resources/submodules/tests/8080
+[submodule "jemu-core/src/test/resources/submodules/tests/8080-ssts"]
+	path = jemu-core/src/test/resources/submodules/tests/8080-ssts
 	url = https://github.com/ArkoSammy12/8080

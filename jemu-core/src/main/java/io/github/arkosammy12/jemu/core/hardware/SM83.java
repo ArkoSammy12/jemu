@@ -33,32 +33,32 @@ public class SM83<S extends SM83.SystemBus> implements Processor {
 
     protected final S systemBus;
 
-    private final int[] hram = new int[127];
+    protected final int[] hram = new int[127];
 
-    private int programCounter; // PC, 16 bits
-    private int stackPointer; // SP, 16 bits
-    private int instructionRegister; // IR, 8 bits
-    private int x;
-    private int y;
-    private int z;
-    private int p;
-    private int q;
+    protected int programCounter; // PC, 16 bits
+    protected int stackPointer; // SP, 16 bits
+    protected int instructionRegister; // IR, 8 bits
+    protected int x;
+    protected int y;
+    protected int z;
+    protected int p;
+    protected int q;
 
-    private boolean interruptMasterEnable;
-    private boolean enableInterrupts;
+    protected boolean interruptMasterEnable;
+    protected boolean enableInterrupts;
 
-    private int AF; // 16 bits
-    private int BC; // 16 bits
-    private int DE; // 16 bits
-    private int HL; // 16 bits
+    protected int AF; // 16 bits
+    protected int BC; // 16 bits
+    protected int DE; // 16 bits
+    protected int HL; // 16 bits
 
-    private int WZ; // 16 bits
+    protected int WZ; // 16 bits
 
-    private MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
+    protected MachineCycleHalf machineCycleHalf = MachineCycleHalf.EXECUTE;
     protected Mode mode = Mode.EXECUTING;
-    private boolean opcodeIsPrefixed = false;
-    private boolean haltBug = false;
-    private boolean servicingInterrupt = false;
+    protected boolean opcodeIsPrefixed = false;
+    protected boolean haltBug = false;
+    protected boolean servicingInterrupt = false;
     protected int machineCycleIndex = 0;
 
     public SM83(S systemBus) {
@@ -2076,7 +2076,7 @@ public class SM83<S extends SM83.SystemBus> implements Processor {
         return (opcode & 0b00001000) >>> 3;
     }
 
-    private enum MachineCycleHalf {
+    protected enum MachineCycleHalf {
         EXECUTE,
         NEXT_STATE;
 

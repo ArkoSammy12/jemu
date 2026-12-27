@@ -1,10 +1,11 @@
 package io.github.arkosammy12.jemu.core.test.util;
 
-import io.github.arkosammy12.jemu.core.common.Bus;
+import io.github.arkosammy12.jemu.core.test.hardware.SingleStepTestCase;
+import io.github.arkosammy12.jemu.core.test.hardware.TestBus;
 import it.unimi.dsi.fastutil.ints.Int2ByteArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ByteMap;
 
-public class FlatTestBus implements Bus {
+public class FlatTestBus<T extends SingleStepTestCase> implements TestBus<T> {
 
     private int lastAddress;
     private int lastValue;
@@ -20,7 +21,7 @@ public class FlatTestBus implements Bus {
 
     @Override
     public int readByte(int address) {
-        int ret = (int) this.ram.computeIfAbsent(address, _ -> (byte) 0) & 0xFF;
+        int ret = this.getByte(address);
         this.lastAddress = address;
         this.lastValue = ret;
         return ret;
@@ -32,6 +33,25 @@ public class FlatTestBus implements Bus {
 
     public int getLastValue() {
         return this.lastValue;
+    }
+
+    @Override
+    public void reset() {
+        this.lastAddress = 0;
+        this.lastValue = 0;
+        this.ram.clear();
+    }
+
+    @Override
+    public void loadTestCase(T testCase) {
+        for (SingleStepTestCase.State.RAM.Element element : testCase.getInitialState().getRAM().getElements()) {
+            this.ram.put(element.address(), (byte) element.value());
+        }
+    }
+
+    @Override
+    public int getByte(int address) {
+        return (int) this.ram.computeIfAbsent(address, _ -> (byte) 0) & 0xFF;
     }
 
 }

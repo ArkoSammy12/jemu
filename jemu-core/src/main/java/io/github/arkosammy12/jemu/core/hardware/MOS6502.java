@@ -10,7 +10,7 @@ public class MOS6502<S extends MOS6502.SystemBus> implements Processor {
 
     private static final int N_MASK = 1 << 7;
     private static final int V_MASK = 1 << 6;
-    private static final int M_MASK = 1 << 5;
+    protected static final int M_MASK = 1 << 5;
     private static final int B_MASK = 1 << 4;
     private static final int D_MASK = 1 << 3;
     private static final int I_MASK = 1 << 2;
@@ -21,39 +21,39 @@ public class MOS6502<S extends MOS6502.SystemBus> implements Processor {
 
     protected final S systemBus;
 
-    private int programCounter; // PC, 16 bits
-    private int accumulator; // A, 8 bits
-    private int X; // 8 bits
-    private int Y; // 8 bits
-    private int processorStatus = M_MASK; // P, 8 bit
-    private int stackPointer; // S, 8 bits
+    protected int programCounter; // PC, 16 bits
+    protected int accumulator; // A, 8 bits
+    protected int X; // 8 bits
+    protected int Y; // 8 bits
+    protected int processorStatus = M_MASK; // P, 8 bit
+    protected int stackPointer; // S, 8 bits
 
     // Initialize to a negative value to force the first cycle to fetch only
-    private int instructionRegister = -1; // 8 bits
+    protected int instructionRegister = -1; // 8 bits
 
     protected int subCycleIndex;
-    private int operand;
-    private int address;
-    private int pointer;
-    private int target;
-    private int finalVar;
-    private int temp;
-    private boolean boundaryCrossed;
-    private boolean rdyFlag;
+    protected int operand;
+    protected int address;
+    protected int pointer;
+    protected int target;
+    protected int finalVar;
+    protected int temp;
+    protected boolean boundaryCrossed;
+    protected boolean rdyFlag;
 
-    private Phase phase = Phase.PHI_1;
+    protected Phase phase = Phase.PHI_1;
     protected ReadWriteCycle readWriteCycle = ReadWriteCycle.READ;
     protected boolean isHalted;
     protected int lastAddress;
-    private boolean sync;
+    protected boolean sync;
 
-    private boolean oldNMI;
-    private boolean nmiEdgeLatch;
-    private boolean disablePCWrites;
+    protected boolean oldNMI;
+    protected boolean nmiEdgeLatch;
+    protected boolean disablePCWrites;
     protected BRKSource brkSource = null;
-    private int brkVector = IRQ_BRK_VECTOR;
-    private boolean pushB;
-    private boolean syncOnThisPHI1;
+    protected int brkVector = IRQ_BRK_VECTOR;
+    protected boolean pushB;
+    protected boolean syncOnThisPHI1;
 
     public MOS6502(S systemBus) {
         this.systemBus = systemBus;
