@@ -13,6 +13,6 @@
 [submodule "jemu-core/src/test/resources/submodules/tests/8080-ssts"]
 	path = jemu-core/src/test/resources/submodules/tests/8080-ssts
 	url = https://github.com/ArkoSammy12/8080
-[submodule "jemu-core/src/test/resources/submodules/tests/cdp1802"]
-	path = jemu-core/src/test/resources/submodules/tests/cdp1802
+[submodule "jemu-core/src/test/resources/submodules/tests/cdp1802-ssts"]
+	path = jemu-core/src/test/resources/submodules/tests/cdp1802-ssts
 	url = https://github.com/ArkoSammy12/cdp1802

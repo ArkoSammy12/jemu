@@ -10,7 +10,7 @@ public class CDP1802Test {
 
     @TestFactory
     public Stream<DynamicTest> singleStepTests() {
-        return SingleStepTestRunner.runSingleStepTests("CDP1802", "ssts/cdp1802/v1", CDP1802SingleStepTestRunner::new);
+        return SingleStepTestRunner.runSingleStepTests("CDP1802", "submodules/tests/cdp1802-ssts/v2", CDP1802SingleStepTestRunner::new);
     }
 
 }

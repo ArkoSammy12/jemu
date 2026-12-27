@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.core.test.hardware.SingleStepTestCase;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 public class CDP1802TestState implements SingleStepTestCase.State {
 
@@ -36,6 +37,9 @@ public class CDP1802TestState implements SingleStepTestCase.State {
 
     @SerializedName("q")
     private int Q;
+
+    @SerializedName("ef")
+    private Integer ef;
 
     @SerializedName("ram")
     private List<List<Integer>> ram;
@@ -82,6 +86,10 @@ public class CDP1802TestState implements SingleStepTestCase.State {
 
     public List<List<Integer>> getRam() {
         return this.ram;
+    }
+
+    public OptionalInt getEF() {
+        return this.ef == null ? OptionalInt.empty() : OptionalInt.of(this.ef);
     }
 
     @Override

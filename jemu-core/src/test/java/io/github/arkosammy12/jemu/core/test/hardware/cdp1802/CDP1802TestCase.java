@@ -19,6 +19,9 @@ public class CDP1802TestCase implements SingleStepTestCase {
     @SerializedName("cycles")
     private List<List<Object>> cycles;
 
+    @SerializedName("ports")
+    private List<List<Object>> ports;
+
     public String getName() {
         return this.name;
     }
@@ -35,6 +38,44 @@ public class CDP1802TestCase implements SingleStepTestCase {
 
     public List<List<Object>> getCycles() {
         return this.cycles;
+    }
+
+    public List<PortElement> getPorts() {
+        return this.ports.stream().map(PortElement::new).toList();
+    }
+
+    public static class PortElement {
+
+        private final int port;
+        private final int value;
+        private final Type type;
+
+        private PortElement(List<Object> array) {
+            this.port = ((Number) array.getFirst()).intValue();
+            this.value = ((Number) array.get(1)).intValue();
+            this.type = switch ((String) array.get(2)) {
+                case "r" -> Type.READ;
+                default -> Type.WRITE;
+            };
+        }
+
+        public int getPort() {
+            return this.port;
+        }
+
+        public int getValue() {
+            return this.value;
+        }
+
+        public Type getType() {
+            return this.type;
+        }
+
+        public enum Type {
+            READ,
+            WRITE
+        }
+
     }
 
 }
