@@ -22,7 +22,7 @@ public sealed abstract class Test6502SingleStepTestRunner <P extends Test6502> e
     }
 
     @Override
-    protected void runTestCase(MOS6502TestCase testCase, P testProcessor, FlatTestBus<MOS6502TestCase> testBus) {
+    protected void runTestCase(MOS6502TestCase testCase) {
         List<List<Object>> cycles = testCase.getCycles();
         for (int i = 0; i < cycles.size(); i++) {
             List<Object> cycle = cycles.get(i);
@@ -40,7 +40,7 @@ public sealed abstract class Test6502SingleStepTestRunner <P extends Test6502> e
     }
 
     @Override
-    protected void compareProcessorState(MOS6502TestCase testCase, P testProcessor) {
+    protected void compareProcessorState(MOS6502TestCase testCase) {
         MOS6502TestState finalState = testCase.getFinalState();
 
         assertEquals(finalState.getPC(), testProcessor.getPC(), this.getMessageSupplier(testCase, "PC"));

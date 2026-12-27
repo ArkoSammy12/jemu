@@ -63,7 +63,7 @@ public class CDP1802SingleStepTestRunner extends SingleStepTestRunner<CDP1802Tes
     }
 
     @Override
-    protected void runTestCase(CDP1802TestCase testCase, TestCDP1802 testProcessor, FlatTestBus<CDP1802TestCase> testBus) {
+    protected void runTestCase(CDP1802TestCase testCase) {
         List<List<Object>> cycles = testCase.getCycles();
 
         for (List<Object> _ : cycles) {
@@ -74,7 +74,7 @@ public class CDP1802SingleStepTestRunner extends SingleStepTestRunner<CDP1802Tes
     }
 
     @Override
-    protected void compareProcessorState(CDP1802TestCase testCase, TestCDP1802 testProcessor) {
+    protected void compareProcessorState(CDP1802TestCase testCase) {
         CDP1802TestState finalState = testCase.getFinalState();
 
         assertEquals(finalState.getP(), testProcessor.getP(), this.getMessageSupplier(testCase, "P"));

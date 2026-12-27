@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.ints.Int2ByteArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ByteMap;
 
 import java.io.*;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -52,7 +51,7 @@ public class Intel8080SingleStepTestRunner extends SingleStepTestRunner<Intel808
     }
 
     @Override
-    protected void runTestCase(Intel8080TestCase testCase, TestIntel8080 testProcessor, Intel8080SingleStepTestRunner.Intel8080TestBus testBus) {
+    protected void runTestCase(Intel8080TestCase testCase) {
         List<List<Object>> cycles = testCase.getCycles();
         for (List<Object> _ : cycles) {
             testProcessor.cycle();
@@ -68,7 +67,7 @@ public class Intel8080SingleStepTestRunner extends SingleStepTestRunner<Intel808
     }
 
     @Override
-    protected void compareProcessorState(Intel8080TestCase testCase, TestIntel8080 testProcessor) {
+    protected void compareProcessorState(Intel8080TestCase testCase) {
         Intel8080TestState finalState = testCase.getFinalState();
 
         assertEquals(finalState.getRegisters().getPC(), (testProcessor.getPC() - this.pcOffset) & 0xFFFF, this.getMessageSupplier(testCase, "PC"));

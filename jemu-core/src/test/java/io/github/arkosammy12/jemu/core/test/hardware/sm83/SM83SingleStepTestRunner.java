@@ -36,7 +36,7 @@ public class SM83SingleStepTestRunner extends SingleStepTestRunner<SM83TestCase,
     }
 
     @Override
-    protected void runTestCase(SM83TestCase testCase, TestSM83<SM83SingleStepTestRunner> testProcessor, FlatTestBus<SM83TestCase> testBus) {
+    protected void runTestCase(SM83TestCase testCase) {
         if (testCase.getName().startsWith("76")) {
             abort("Skipping SSTs for SM83 instruction 'halt'");
         }
@@ -59,7 +59,7 @@ public class SM83SingleStepTestRunner extends SingleStepTestRunner<SM83TestCase,
     }
 
     @Override
-    protected void compareProcessorState(SM83TestCase testCase, TestSM83<SM83SingleStepTestRunner> testProcessor) {
+    protected void compareProcessorState(SM83TestCase testCase) {
         SM83TestState finalState = testCase.getFinalState();
 
         assertEquals(finalState.getPC(), (testProcessor.getPC()) - (this.prefixed ? 2: 1) & 0xFFFF, this.getMessageSupplier(testCase, "PC"));
