@@ -52,10 +52,6 @@ public class MOS6502TestState implements SingleStepTestCase.State {
         return this.processorStatus;
     }
 
-    public List<List<Integer>> getRam() {
-        return this.ram;
-    }
-
     @Override
     public RAM getRAM() {
         return new RAM(this.ram);

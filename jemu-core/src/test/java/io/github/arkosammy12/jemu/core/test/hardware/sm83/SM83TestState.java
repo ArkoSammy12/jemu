@@ -94,10 +94,6 @@ public class SM83TestState implements SingleStepTestCase.State {
         return this.interruptEnable;
     }
 
-    public List<List<Integer>> getRam() {
-        return this.ram;
-    }
-
     @Override
     public RAM getRAM() {
         return new RAM(this.ram);

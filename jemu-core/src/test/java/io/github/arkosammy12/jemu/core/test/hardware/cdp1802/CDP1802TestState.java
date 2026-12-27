@@ -84,10 +84,6 @@ public class CDP1802TestState implements SingleStepTestCase.State {
         return this.Q;
     }
 
-    public List<List<Integer>> getRam() {
-        return this.ram;
-    }
-
     public OptionalInt getEF() {
         return this.ef == null ? OptionalInt.empty() : OptionalInt.of(this.ef);
     }
