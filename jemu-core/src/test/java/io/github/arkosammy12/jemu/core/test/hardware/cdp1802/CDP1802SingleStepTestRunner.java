@@ -90,7 +90,10 @@ public class CDP1802SingleStepTestRunner extends SingleStepTestRunner<CDP1802Tes
         for (int i = 0; i < 16; i++) {
             assertEquals(finalState.getR(i), testProcessor.getR(i), this.getMessageSupplier(testCase, "R(%d)".formatted(i)));
         }
+    }
 
+    protected void compareBusState(CDP1802TestCase testCase) {
+        super.compareBusState(testCase);
         for (CDP1802TestCase.PortElement portElement : testCase.getPorts()) {
             int port = portElement.getPort();
             int value = portElement.getValue();

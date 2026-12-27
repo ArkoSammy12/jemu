@@ -65,7 +65,7 @@ public abstract class SingleStepTestRunner<T extends SingleStepTestCase, P exten
             this.loadTestCase(testCase);
             this.runTestCase(testCase);
             this.compareProcessorState(testCase);
-            this.compareRAMState(testCase);
+            this.compareBusState(testCase);
         }
     }
 
@@ -73,7 +73,7 @@ public abstract class SingleStepTestRunner<T extends SingleStepTestCase, P exten
 
     protected abstract void compareProcessorState(T testCase);
 
-    protected void compareRAMState(T testCase) {
+    protected void compareBusState(T testCase) {
         for (SingleStepTestCase.State.RAM.Element element : testCase.getFinalState().getRAM().getElements()) {
             int address = element.address();
             int value = element.value();
