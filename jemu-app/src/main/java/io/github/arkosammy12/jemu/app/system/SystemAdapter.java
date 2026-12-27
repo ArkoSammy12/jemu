@@ -136,11 +136,11 @@ public abstract class SystemAdapter implements SystemHost, Closeable {
         this.getAudioDriver().ifPresent(AudioRenderer::close);
 
         ThrowableConsumer.ifPresentThrowing(this.getEmulator(), emulator -> this.audioRenderer = this.createAudioRenderer(emulator));
-        this.jemu.getMainWindow().getSystemViewport().setSystemDisplay(() -> {
+        this.jemu.getSystemViewport().setSystemDisplay(() -> {
             this.getEmulator().ifPresent(emulator -> this.videoRenderer = this.createVideoRenderer(emulator));
             return this.getVideoDriver();
         });
-        this.jemu.getMainWindow().getSystemViewport().setInputListener(this.createInputListener());
+        this.jemu.getSystemViewport().setInputListener(this.createInputListener());
     }
 
     @Override

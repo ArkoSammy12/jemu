@@ -58,8 +58,8 @@ public class DefaultVideoRenderer extends Canvas implements VideoRenderer {
         this.displayHeight = videoGenerator.getImageHeight();
         this.scaleSupplier = (windowWidth, windowHeight, logicalWidth, logicalHeight) -> Math.min(windowWidth / logicalWidth, windowHeight / logicalHeight);
 
-        this.setScaleSupplier(jemu.getMainWindow().getConfigurations().getSettings().getVideoSettings().getUseIntegerScaling());
-        this.setPixelAspectRatioSupplier(jemu.getMainWindow().getConfigurations().getSettings().getVideoSettings().getAspectRatio());
+        this.setScaleSupplier(jemu.getConfigurations().getSettings().getVideoSettings().getUseIntegerScaling());
+        this.setPixelAspectRatioSupplier(jemu.getConfigurations().getSettings().getVideoSettings().getAspectRatio());
 
         this.lastWidth = this.getWidth();
         this.lastHeight = this.getHeight();

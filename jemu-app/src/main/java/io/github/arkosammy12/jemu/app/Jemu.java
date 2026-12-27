@@ -9,7 +9,9 @@ import io.github.arkosammy12.jemu.app.util.HelpDialog;
 import io.github.arkosammy12.jemu.app.util.MavenProperties;
 import io.github.arkosammy12.jemu.app.util.ThrowableConsumer;
 import io.github.arkosammy12.jemu.app.exceptions.SystemRedirectException;
+import io.github.arkosammy12.jemu.frontend.config.Configurations;
 import io.github.arkosammy12.jemu.frontend.events.VideoSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.gui.SystemViewport;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
 import io.github.arkosammy12.jemu.frontend.audio.AudioEngine;
 import io.github.arkosammy12.jemu.frontend.events.AudioSettingChangedEvent;
@@ -98,8 +100,16 @@ public final class Jemu {
         }
     }
 
-    public MainWindow getMainWindow() {
-        return this.mainWindow;
+    public SystemViewport getSystemViewport() {
+        return this.mainWindow.getSystemViewport();
+    }
+
+    public void submitEmulatorCommand(EmulatorCommand emulatorCommand) {
+        this.mainWindow.submitEmulatorCommand(emulatorCommand);
+    }
+
+    public Configurations getConfigurations() {
+        return this.mainWindow.getConfigurations();
     }
 
     public AudioEngine getAudioEngine() {

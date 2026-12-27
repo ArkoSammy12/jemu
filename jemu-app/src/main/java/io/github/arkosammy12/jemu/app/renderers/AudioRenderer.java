@@ -27,7 +27,7 @@ public abstract class AudioRenderer implements AudioDriver, Closeable {
         this.jemu = jemu;
         this.emulator = emulator;
 
-        SpeedMode speedMode = jemu.getMainWindow().getConfigurations().getSettings().getSpeedSettings().getSpeedMode();
+        SpeedMode speedMode = jemu.getConfigurations().getSettings().getSpeedSettings().getSpeedMode();
         this.jemu.getAudioEngine().setAudioChannels(this.emulator.getAudioGenerator().isStereo() ? AudioChannels.STEREO : AudioChannels.MONO);
         this.jemu.getAudioEngine().setSampleFrameCallback(() -> Optional.ofNullable(this.sampleFrameBuffer.poll()).flatMap(sampleFrame -> this.emulator.getAudioGenerator().getSampleFrameResampler().resample(this.getSampleRate(), this.getSamplesPerFrame(), sampleFrame)).map(this::ensureBitDepth));
         this.setSpeedMode(speedMode);

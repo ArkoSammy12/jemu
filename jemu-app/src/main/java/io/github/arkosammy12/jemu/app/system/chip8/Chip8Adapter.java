@@ -274,7 +274,7 @@ public class Chip8Adapter extends SystemAdapter implements Chip8Host {
 
     @Override
     public void exit() {
-        this.jemu.getMainWindow().submitEmulatorCommand(new StopEmulatorCommand());
+        this.jemu.submitEmulatorCommand(new StopEmulatorCommand());
     }
 
     @Override
