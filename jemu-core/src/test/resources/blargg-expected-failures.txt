@@ -1,9 +1,0 @@
-# Blargg ROMs expected to fail. A listed ROM that starts passing fails the
-# suite until it is removed from this list.
-
-# Die-specific OAM corruption CRC, non-deterministic across DMG units; gate-level
-# simulation also fails it
-oam_bug/rom_singles/7-timing_effect.gb (DMG)
-
-# CGB interrupt timing
-interrupt_time/interrupt_time.gb (CGB)

@@ -1,11 +1,8 @@
-# Mooneye acceptance ROMs expected to fail. A listed ROM that starts passing
-# fails the suite until it is removed from this list.
-
 # Boot ROM register/memory state
-boot_div-dmgABCmgb.gb (DMG)
-boot_hwio-dmgABCmgb.gb (DMG)
-serial/boot_sclk_align-dmgABCmgb.gb (DMG)
+boot_div-dmgABCmgb.gb
+boot_hwio-dmgABCmgb.gb
+boot_sclk_align-dmgABCmgb.gb
 
 # PPU timing
-ppu/lcdon_timing-GS.gb (DMG)
-ppu/lcdon_write_timing-GS.gb (DMG)
+lcdon_timing-GS.gb
+lcdon_write_timing-GS.gb

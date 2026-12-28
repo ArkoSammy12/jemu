@@ -1,0 +1,5 @@
+# CGB interrupt timing
+interrupt_time.gb
+
+# Does not send console or memory output, so it times out
+halt_bug.gb

@@ -74,7 +74,7 @@ public class GameBoyEmulator implements Emulator, SM83.SystemBus {
         return this.host;
     }
 
-    public SM83<?> getCpu() {
+    public SM83<?> getCPU() {
         return this.cpu;
     }
 

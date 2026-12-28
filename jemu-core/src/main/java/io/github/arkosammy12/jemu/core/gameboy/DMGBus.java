@@ -187,7 +187,7 @@ public class DMGBus<E extends GameBoyEmulator> implements Bus {
                 } else if ((address >= IO_START && address <= IO_END) || address == IE_ADDR) {
                     yield this.readByteIO(address);
                 } else if (address >= HRAM_START && address <= HRAM_END) {
-                    yield this.emulator.getCpu().readHRAM(address);
+                    yield this.emulator.getCPU().readHRAM(address);
                 } else {
                     throw new EmulatorException("Invalid GameBoy memory address $%04X!".formatted(address));
                 }
@@ -244,7 +244,7 @@ public class DMGBus<E extends GameBoyEmulator> implements Bus {
         } else if ((address >= IO_START && address <= IO_END) || address == IE_ADDR) {
             this.writeByteIO(address, value);
         } else if (address >= HRAM_START && address <= HRAM_END) {
-            this.emulator.getCpu().writeHRAM(address, value);
+            this.emulator.getCPU().writeHRAM(address, value);
         } else {
             throw new EmulatorException("Invalid GameBoy memory address $%04X!".formatted(address));
         }

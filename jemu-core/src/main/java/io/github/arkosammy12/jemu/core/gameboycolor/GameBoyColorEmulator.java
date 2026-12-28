@@ -8,7 +8,7 @@ import io.github.arkosammy12.jemu.core.gameboy.GameBoyHost;
 public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.SystemBus {
 
     private CGBSM83<?> cpu;
-    private CGBBus<?> bus;
+    protected CGBBus<?> bus;
     private CGBPPU<?> ppu;
     private CGBAPU<?> apu;
 
@@ -25,7 +25,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
         super(host);
 
         this.singleSpeedRunCycleFunction = () -> {
-            CGBSM83<?> cpu = this.getCpu();
+            CGBSM83<?> cpu = this.getCPU();
             CGBBus<?> bus = this.getBus();
             CGBAPU<?> apu = this.getAudioGenerator();
 
@@ -60,7 +60,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
         };
 
         this.doubleSpeedRunCycleFunction = () -> {
-            CGBSM83<?> cpu = this.getCpu();
+            CGBSM83<?> cpu = this.getCPU();
             CGBBus<?> bus = this.getBus();
             CGBAPU<?> apu = this.getAudioGenerator();
             CGBTimerController<?> timerController = this.getTimerController();
@@ -116,7 +116,7 @@ public class GameBoyColorEmulator extends GameBoyEmulator implements CGBSM83.Sys
     }
 
     @Override
-    public CGBSM83<?> getCpu() {
+    public CGBSM83<?> getCPU() {
         return this.cpu;
     }
 

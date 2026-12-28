@@ -418,7 +418,7 @@ public class CGBBus<E extends GameBoyColorEmulator> extends DMGBus<E> {
                 }
                 case HBLANK -> {
                     if (this.vdmaCopyingBlock) {
-                        if (this.emulator.getCpu().getMode() == SM83.Mode.EXECUTING) {
+                        if (this.emulator.getCPU().getMode() == SM83.Mode.EXECUTING) {
                             this.haltCPU = true;
                             boolean destinationOverflowed = this.tickBlockTransfer();
                             if (this.vdmaTransferredBytes % 16 == 0) {
