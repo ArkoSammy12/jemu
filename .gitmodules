@@ -16,3 +16,6 @@
 [submodule "jemu-core/src/test/resources/submodules/tests/cdp1802-ssts"]
 	path = jemu-core/src/test/resources/submodules/tests/cdp1802-ssts
 	url = https://github.com/ArkoSammy12/cdp1802
+[submodule "jemu-core/src/test/resources/submodules/tests/gb-test-roms"]
+	path = jemu-core/src/test/resources/submodules/tests/gb-test-roms
+	url = https://github.com/ArkoSammy12/gb-test-roms

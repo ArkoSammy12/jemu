@@ -5,6 +5,7 @@ import com.formdev.flatlaf.util.SystemInfo;
 import io.github.arkosammy12.jemu.frontend.config.ConfigurationManager;
 import io.github.arkosammy12.jemu.frontend.config.Configurations;
 import io.github.arkosammy12.jemu.frontend.events.BaseEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.audio.InternalVolumeChangedEvent;
 import io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.panel.SettingsWindow;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemCatalog;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
@@ -309,14 +310,14 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
     @Override
     @SuppressWarnings("ResultOfMethodCallIgnored")
     public void publishEvent(BaseEvent event) {
-        switch (event) {
-            case Event externalEvent -> this.eventQueue.offer(externalEvent);
-            case InternalEvent internalEvent -> {
-                if (internalEvent instanceof ListenableEvent listenableEvent) {
-                    for (EventListener<?> eventListener : this.eventListeners) {
-                        if (eventListener.eventType().isInstance(listenableEvent)) {
-                            this.dispatchToConsumer(eventListener, listenableEvent);
-                        }
+        if (event instanceof Event externalEvent) {
+            this.eventQueue.offer(externalEvent);
+        }
+        if (event instanceof InternalEvent internalEvent) {
+            if (internalEvent instanceof ListenableEvent listenableEvent) {
+                for (EventListener<?> eventListener : this.eventListeners) {
+                    if (eventListener.eventType().isInstance(listenableEvent)) {
+                        this.dispatchToConsumer(eventListener, listenableEvent);
                     }
                 }
             }
