@@ -2,10 +2,7 @@ package io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.panel;
 
 import io.github.arkosammy12.jemu.frontend.events.BaseEvent;
 import io.github.arkosammy12.jemu.frontend.events.SettingChangedEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.ApplySettingsWindowChangesEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.CloseSettingsWindowEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.OpenDataDirectoryEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.OpenSettingsWindowEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.ui.*;
 import io.github.arkosammy12.jemu.frontend.gui.MainWindow;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
 import net.miginfocom.layout.CC;
@@ -170,8 +167,9 @@ public class SettingsWindow extends JFrame {
 
         private void commitSettingEvents() {
             while (!this.pendingSettingChanges.isEmpty()) {
-                this.mainWindow.publishEvent(this.pendingSettingChanges.poll());
+                this.mainWindow.publishEvent(this.pendingSettingChanges.poll(), false);
             }
+            this.mainWindow.publishEvent(new SaveSettingsToFileEvent());
         }
 
         private boolean hasPendingEvents() {

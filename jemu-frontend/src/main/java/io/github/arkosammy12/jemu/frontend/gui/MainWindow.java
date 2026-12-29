@@ -5,7 +5,9 @@ import com.formdev.flatlaf.util.SystemInfo;
 import io.github.arkosammy12.jemu.frontend.config.ConfigurationManager;
 import io.github.arkosammy12.jemu.frontend.config.Configurations;
 import io.github.arkosammy12.jemu.frontend.events.BaseEvent;
+import io.github.arkosammy12.jemu.frontend.events.SettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.audio.InternalVolumeChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.ui.SaveSettingsToFileEvent;
 import io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.panel.SettingsWindow;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemCatalog;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
@@ -213,6 +215,8 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
             this.getConfig().getState().getWindowState().getBounds().getHeight().ifPresent(height -> this.appFrame.setSize(this.appFrame.getWidth(), height));
             this.getConfig().getState().getWindowState().getExtendedState().ifPresent(extendedState -> this.appFrame.setExtendedState(extendedState));
 
+            this.onEvent(SaveSettingsToFileEvent.class, _ -> SwingUtilities.invokeLater(() -> this.configurationManager.save(this)));
+
         });
 
     }
@@ -308,8 +312,12 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
     }
 
     @Override
-    @SuppressWarnings("ResultOfMethodCallIgnored")
     public void publishEvent(BaseEvent event) {
+        this.publishEvent(event, true);
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    public void publishEvent(BaseEvent event, boolean saveSettingsToFile) {
         if (event instanceof Event externalEvent) {
             this.eventQueue.offer(externalEvent);
         }
@@ -322,7 +330,11 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
                 }
             }
         }
+        if (saveSettingsToFile && event instanceof SettingChangedEvent) {
+            this.publishEvent(new SaveSettingsToFileEvent());
+        }
     }
+    
 
     public Event waitEvent() throws InterruptedException {
         return this.eventQueue.take();
