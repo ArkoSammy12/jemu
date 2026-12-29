@@ -2,7 +2,7 @@ package io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.panel;
 
 import io.github.arkosammy12.jemu.frontend.events.BaseEvent;
 import io.github.arkosammy12.jemu.frontend.events.SettingChangedEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.ApplySettingsWindowChanges;
+import io.github.arkosammy12.jemu.frontend.events.internal.ui.ApplySettingsWindowChangesEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.CloseSettingsWindowEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.OpenDataDirectoryEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.OpenSettingsWindowEvent;
@@ -66,7 +66,7 @@ public class SettingsWindow extends JFrame {
         buttonPanel.add(cancelButton);
 
         JButton applyButton = new JButton("Apply");
-        applyButton.addActionListener(_ -> eventPublisher.publishEvent(new ApplySettingsWindowChanges()));
+        applyButton.addActionListener(_ -> eventPublisher.publishEvent(new ApplySettingsWindowChangesEvent()));
         buttonPanel.add(applyButton);
     }
 
@@ -93,7 +93,7 @@ public class SettingsWindow extends JFrame {
                     case DISCARD_CHANGES -> this.flush();
                 }
             });
-            mainWindow.onEvent(ApplySettingsWindowChanges.class, _ -> this.commitSettingEvents());
+            mainWindow.onEvent(ApplySettingsWindowChangesEvent.class, _ -> this.commitSettingEvents());
         }
 
         private void openSettingsWindow() {
