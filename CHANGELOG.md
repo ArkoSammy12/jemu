@@ -1,8 +1,9 @@
-  # Changelog
+# Changelog
 
 ## (3.x.x) Unreleased
 
 - Rename modules to `jemu-app`, `jemu-core`, and `jemu-frontend`.
+- Save settings value to file on modifications.
 - Added new core: Space Invaders arcade system:
     - Supports 2 players, coin insertion, player number selection, DIP switch settings (extra lives, hide coin info, difficulty).
     - Added setting to select the 4 file paths for each ROM chip data.
