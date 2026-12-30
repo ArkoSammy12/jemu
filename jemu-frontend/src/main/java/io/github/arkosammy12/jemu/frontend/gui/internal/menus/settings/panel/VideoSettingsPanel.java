@@ -15,10 +15,10 @@ public class VideoSettingsPanel extends PanelSettingsMenu {
         super(eventPublisher);
 
         this.addHeader("General");
-        BooleanPanelSetting<?> useIntegerScalingSetting = this.addBooleanSetting("Use integer scaling", mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getUseIntegerScaling(), null, null, InternalUseIntegerScalingSettingChangedEvent::new);
+        BooleanPanelSetting<?> useIntegerScalingSetting = this.addBooleanSetting("Use integer scaling", mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getUseIntegerScaling(), null, null, InternalUseIntegerScalingSettingChangedEvent::new);
         mainWindow.onEvent(InternalUseIntegerScalingSettingChangedEvent.class, useIntegerScalingEvent -> useIntegerScalingSetting.setValue(useIntegerScalingEvent.useIntegerScaling()));
 
-        EnumPanelSetting<VideoSettings.AspectRatio, ?> aspectRatioSetting = this.addEnumSetting("Aspect Ratio", mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getAspectRatio(), null, null, InternalAspectRatioSettingChangedEvent::new);
+        EnumPanelSetting<VideoSettings.AspectRatio, ?> aspectRatioSetting = this.addEnumSetting("Aspect Ratio", mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getAspectRatio(), null, null, InternalAspectRatioSettingChangedEvent::new);
         mainWindow.onEvent(InternalAspectRatioSettingChangedEvent.class, aspectRatioSettingChangedEvent -> aspectRatioSetting.setValue(aspectRatioSettingChangedEvent.getAspectRatio()));
     }
 

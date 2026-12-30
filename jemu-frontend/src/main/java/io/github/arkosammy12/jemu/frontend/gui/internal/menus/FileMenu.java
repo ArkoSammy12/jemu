@@ -2,11 +2,9 @@ package io.github.arkosammy12.jemu.frontend.gui.internal.menus;
 
 import com.formdev.flatlaf.icons.FlatFileViewFileIcon;
 import com.formdev.flatlaf.util.SystemFileChooser;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.LoadDragAndDroppedFileEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.file.InternalResetOnROMFileSelectSettingEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.ui.*;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.FileLoadedEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.ROMEjectedEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.ui.TriggerOpenFileEvent;
 import io.github.arkosammy12.jemu.frontend.gui.MainWindow;
 import io.github.arkosammy12.jemu.frontend.gui.MenuBarMenu;
 import io.github.arkosammy12.jemu.frontend.gui.managers.FileManager;
@@ -54,12 +52,12 @@ public class FileMenu extends MenuBarMenu implements FileManager {
             if (!fileExtensions.isEmpty()) {
                 chooser.setFileFilter(new SystemFileChooser.FileNameExtensionFilter("ROMs", fileExtensions.toArray(String[]::new)));
             }
-            this.mainWindow.getConfig().getState().getFileState().getCurrentDirectoryPath().ifPresent(path -> chooser.setCurrentDirectory(path.toFile()));
+            this.mainWindow.getInternalConfigurations().getState().getFileState().getCurrentDirectoryPath().ifPresent(path -> chooser.setCurrentDirectory(path.toFile()));
             if (chooser.showOpenDialog(SwingUtilities.getWindowAncestor(this.jMenu)) == JFileChooser.APPROVE_OPTION) {
                 Path selectedRomPath = chooser.getSelectedFile().toPath();
                 this.loadFile(selectedRomPath);
                 this.addRecentFilePath(selectedRomPath);
-                this.mainWindow.getConfig().getState().getFileState().setCurrentDirectoryPath(selectedRomPath.getParent());
+                this.mainWindow.getInternalConfigurations().getState().getFileState().setCurrentDirectoryPath(selectedRomPath.getParent());
             }
         });
 
@@ -83,7 +81,11 @@ public class FileMenu extends MenuBarMenu implements FileManager {
         });
 
         JRadioButtonMenuItem resetOnROMFileSelect = new JRadioButtonMenuItem("Reset on ROM file select");
-        resetOnROMFileSelect.addActionListener(_ -> this.mainWindow.getConfig().getInternalPreferenceSettings().getInternalFileSettings().setResetOnRomFileSelect(resetOnROMFileSelect.isSelected()));
+        resetOnROMFileSelect.addActionListener(_ -> new InternalResetOnROMFileSelectSettingEvent(resetOnROMFileSelect.isSelected()));
+        mainWindow.onEvent(InternalResetOnROMFileSelectSettingEvent.class, internalResetOnROMFileSelectSettingEvent -> {
+            this.mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalFileSettings().setResetOnRomFileSelect(internalResetOnROMFileSelectSettingEvent.value());
+            SwingUtilities.invokeLater(() -> resetOnROMFileSelect.setSelected(internalResetOnROMFileSelectSettingEvent.value()));
+        });
 
         JMenuItem exitButton = new JMenuItem("Exit");
         exitButton.addActionListener(_ -> appFrame.dispatchEvent(new WindowEvent(appFrame, WindowEvent.WINDOW_CLOSING)));
@@ -97,9 +99,9 @@ public class FileMenu extends MenuBarMenu implements FileManager {
         this.jMenu.addSeparator();
         this.jMenu.add(exitButton);
 
-        this.mainWindow.getConfig().getState().getFileState().getRecentFilePaths().forEach(this::addRecentFilePath);
+        this.mainWindow.getInternalConfigurations().getState().getFileState().getRecentFilePaths().forEach(this::addRecentFilePath);
 
-        resetOnROMFileSelect.setSelected(this.mainWindow.getConfig().getInternalPreferenceSettings().getInternalFileSettings().getResetOnROMFileSelect());
+        resetOnROMFileSelect.setSelected(this.mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalFileSettings().getResetOnROMFileSelect());
 
         mainWindow.onEvent(TriggerOpenFileEvent.class, _ -> openItem.doClick());
         mainWindow.onEvent(LoadDragAndDroppedFileEvent.class, loadDragAndDroppedFileEvent -> {
@@ -128,7 +130,7 @@ public class FileMenu extends MenuBarMenu implements FileManager {
             return;
         }
         this.recentFilePaths.offer(filePath);
-        this.mainWindow.getConfig().getState().getFileState().setRecentFilePaths(this.recentFilePaths);
+        this.mainWindow.getInternalConfigurations().getState().getFileState().setRecentFilePaths(this.recentFilePaths);
         this.rebuildOpenRecentMenu();
     }
 

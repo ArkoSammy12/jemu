@@ -21,16 +21,16 @@ public class VideoSettings extends MenuBarMenu {
 
         JRadioButtonMenuItem useIntegerScalingButton = new JRadioButtonMenuItem("Use integer scaling");
         useIntegerScalingButton.addActionListener(_ -> mainWindow.publishEvent(new InternalUseIntegerScalingSettingChangedEvent(useIntegerScalingButton.isSelected())));
-        useIntegerScalingButton.setSelected(mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getUseIntegerScaling());
+        useIntegerScalingButton.setSelected(mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getUseIntegerScaling());
         mainWindow.onEvent(InternalUseIntegerScalingSettingChangedEvent.class, useIntegerScalingEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().setUseIntegerScaling(useIntegerScalingEvent.useIntegerScaling());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().setUseIntegerScaling(useIntegerScalingEvent.useIntegerScaling());
             useIntegerScalingButton.setSelected(useIntegerScalingEvent.useIntegerScaling());
         });
 
         JMenu aspectRatioMenu = new JMenu("Aspect Ratio");
         ButtonGroup aspectRatioButtonGroup = new ButtonGroup();
         Map<AspectRatio, JRadioButtonMenuItem> aspectRatioButtonMap = new HashMap<>();
-        AspectRatio selectedAspectRatio =  mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getAspectRatio();
+        AspectRatio selectedAspectRatio =  mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getAspectRatio();
 
         JRadioButtonMenuItem autoAspectRatioButton = new JRadioButtonMenuItem(AspectRatio.AUTO.getDisplayName());
         autoAspectRatioButton.addActionListener(_ -> mainWindow.publishEvent(new InternalAspectRatioSettingChangedEvent(AspectRatio.AUTO)));
@@ -54,7 +54,7 @@ public class VideoSettings extends MenuBarMenu {
 
 
         mainWindow.onEvent(InternalAspectRatioSettingChangedEvent.class, aspectRatioSettingChangedEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().setAspectRatio(aspectRatioSettingChangedEvent.getAspectRatio());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().setAspectRatio(aspectRatioSettingChangedEvent.getAspectRatio());
 
             aspectRatioButtonGroup.clearSelection();
             JRadioButtonMenuItem aspectRatioButton = aspectRatioButtonMap.get(aspectRatioSettingChangedEvent.getAspectRatio());
@@ -66,12 +66,12 @@ public class VideoSettings extends MenuBarMenu {
         JMenu videoSizeMenu = new JMenu("Video Size");
         ButtonGroup videoSizeButtonGroup = new ButtonGroup();
         Map<VideoSize, JRadioButtonMenuItem> videoSizeButtonMap = new HashMap<>();
-        VideoSize selectedVideoSize = mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getVideoSize().orElse(null);
+        VideoSize selectedVideoSize = mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getVideoSize().orElse(null);
 
         for (VideoSize videoSize : VideoSize.values()) {
             JRadioButtonMenuItem videoSizeButton = new JRadioButtonMenuItem(videoSize.getDisplayName());
             videoSizeButton.addActionListener(_ -> {
-                mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().setVideoSize(videoSize);
+                mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().setVideoSize(videoSize);
                 mainWindow.publishEvent(new VideoSizeChangedEvent(videoSize));
             });
             videoSizeButtonGroup.add(videoSizeButton);
@@ -83,7 +83,7 @@ public class VideoSettings extends MenuBarMenu {
 
         mainWindow.onEvent(VideoSizeChangedEvent.class, videoSizeChangedEvent -> {
             VideoSize newVideoSize = videoSizeChangedEvent.videoSize();
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().setVideoSize(newVideoSize);
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().setVideoSize(newVideoSize);
             if (newVideoSize == null) {
                 videoSizeButtonGroup.clearSelection();
             } else {

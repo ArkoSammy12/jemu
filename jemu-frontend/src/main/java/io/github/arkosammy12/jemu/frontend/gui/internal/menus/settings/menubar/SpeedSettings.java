@@ -14,11 +14,11 @@ public class SpeedSettings extends MenuBarMenu {
         this.getJMenu().setText("Speed");
 
         ButtonGroup speedModeButtonGroup = new ButtonGroup();
-        SpeedMode selectedSpeedMode = mainWindow.getConfig().getInternalPreferenceSettings().getInternalSpeedSettings().getSpeedMode();
+        SpeedMode selectedSpeedMode = mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalSpeedSettings().getSpeedMode();
 
         JRadioButtonMenuItem normalSpeedModeButton = new JRadioButtonMenuItem(SpeedMode.NORMAL.getDisplayName());
         normalSpeedModeButton.addActionListener(_ -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalSpeedSettings().setSpeedMode(SpeedMode.NORMAL);
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalSpeedSettings().setSpeedMode(SpeedMode.NORMAL);
             mainWindow.publishEvent(new InternalSpeedModeSettingChangedEvent(SpeedMode.NORMAL));
         });
         speedModeButtonGroup.add(normalSpeedModeButton);
@@ -30,7 +30,7 @@ public class SpeedSettings extends MenuBarMenu {
         Arrays.stream(SpeedMode.values()).filter(speedMode -> speedMode != SpeedMode.NORMAL).forEach(speedMode -> {
             JRadioButtonMenuItem speedModeButton = new JRadioButtonMenuItem(speedMode.getDisplayName());
             speedModeButton.addActionListener(_ -> {
-                mainWindow.getConfig().getInternalPreferenceSettings().getInternalSpeedSettings().setSpeedMode(speedMode);
+                mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalSpeedSettings().setSpeedMode(speedMode);
                 mainWindow.publishEvent(new InternalSpeedModeSettingChangedEvent(speedMode));
             });
             speedModeButtonGroup.add(speedModeButton);

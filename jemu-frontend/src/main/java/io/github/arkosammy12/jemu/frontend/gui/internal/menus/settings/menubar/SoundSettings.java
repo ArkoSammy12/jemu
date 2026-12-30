@@ -33,7 +33,7 @@ public class SoundSettings extends MenuBarMenu {
         this.mainWindow = mainWindow;
 
         JMenu volumeMenu = new JMenu("Volume");
-        this.volumeSlider = new JSlider(AudioEngine.MIN_VOLUME, AudioEngine.MAX_VOLUME, mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getVolume());
+        this.volumeSlider = new JSlider(AudioEngine.MIN_VOLUME, AudioEngine.MAX_VOLUME, mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getVolume());
         this.volumeSlider.setPaintTrack(true);
         this.volumeSlider.setPaintTicks(true);
         this.volumeSlider.setPaintLabels(true);
@@ -45,7 +45,7 @@ public class SoundSettings extends MenuBarMenu {
         volumePanel.add(this.volumeSlider);
         volumeMenu.add(volumePanel);
         mainWindow.onEvent(InternalVolumeChangedEvent.class, volumeChangedEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setVolume(volumeChangedEvent.getNewVolume());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setVolume(volumeChangedEvent.getNewVolume());
             this.volumeSlider.removeChangeListener(volumeSiderChangeListener);
             this.volumeSlider.setValue(volumeChangedEvent.getNewVolume());
             this.volumeSlider.addChangeListener(volumeSiderChangeListener);
@@ -55,14 +55,14 @@ public class SoundSettings extends MenuBarMenu {
         this.muteButton.addActionListener(_ -> mainWindow.publishEvent(new InternalMuteEvent(this.muteButton.isSelected())));
         this.muteButton.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK, true));
         mainWindow.onEvent(InternalMuteEvent.class, muteEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setMute(muteEvent.getMute());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setMute(muteEvent.getMute());
             this.muteButton.setSelected(muteEvent.getMute());
         });
 
         JMenu sampleRateMenu = new JMenu("Sample Rate");
         ButtonGroup sampleRateButtonGroup = new ButtonGroup();
         Map<SampleRate, JRadioButtonMenuItem> sampleRateButtonMap = new HashMap<>();
-        SampleRate selectedSampleRate = mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getSampleRate();
+        SampleRate selectedSampleRate = mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getSampleRate();
 
         for (SampleRate sampleRate : SampleRate.values()) {
             JRadioButtonMenuItem sampleRateButton = new JRadioButtonMenuItem(sampleRate.getDisplayName());
@@ -74,7 +74,7 @@ public class SoundSettings extends MenuBarMenu {
             sampleRateButton.setSelected(sampleRate == selectedSampleRate);
         }
         mainWindow.onEvent(InternalSampleRateChangedEvent.class, sampleRateChangedEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setSampleRate(sampleRateChangedEvent.getSampleRate());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setSampleRate(sampleRateChangedEvent.getSampleRate());
 
             sampleRateButtonGroup.clearSelection();
             JRadioButtonMenuItem sampleRateButton = sampleRateButtonMap.get(sampleRateChangedEvent.getSampleRate());
@@ -89,7 +89,7 @@ public class SoundSettings extends MenuBarMenu {
         audioLatencySpinnerModel.setMinimum(AudioEngine.MIN_LATENCY_MS);
         audioLatencySpinnerModel.setMaximum(AudioEngine.MAX_LATENCY_MS);
         JSpinner audioLatencySpinner = new JSpinner(audioLatencySpinnerModel);
-        audioLatencySpinner.setValue(mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getLatencyMs());
+        audioLatencySpinner.setValue(mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getLatencyMs());
         ChangeListener audioLatencySpinnerChangeListener = _ -> {
             if (audioLatencySpinner.getValue() instanceof Integer value) {
                 mainWindow.publishEvent(new InternalAudioLatencyChangedEvent(value));
@@ -98,7 +98,7 @@ public class SoundSettings extends MenuBarMenu {
         audioLatencySpinner.addChangeListener(audioLatencySpinnerChangeListener);
 
         mainWindow.onEvent(InternalAudioLatencyChangedEvent.class, internalAudioLatencyChangedEvent -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setLatencyMs(internalAudioLatencyChangedEvent.getLatencyMs());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setLatencyMs(internalAudioLatencyChangedEvent.getLatencyMs());
 
             audioLatencySpinner.removeChangeListener(audioLatencySpinnerChangeListener);
             audioLatencySpinner.setValue(internalAudioLatencyChangedEvent.getLatencyMs());
@@ -131,7 +131,7 @@ public class SoundSettings extends MenuBarMenu {
 
         this.autoSoundDeviceButton = new JRadioButtonMenuItem("Auto");
         this.autoSoundDeviceButton.addActionListener(_ -> {
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setSoundDevice(null);
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setSoundDevice(null);
             mainWindow.publishEvent(new InternalSoundDeviceChangedEvent(null));
         });
 
@@ -141,14 +141,14 @@ public class SoundSettings extends MenuBarMenu {
         this.getJMenu().add(audioLatencyMenu);
         this.getJMenu().add(soundDeviceMenu);
 
-        this.volumeSlider.setValue(mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getVolume());
-        this.muteButton.setSelected(mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getMute());
+        this.volumeSlider.setValue(mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getVolume());
+        this.muteButton.setSelected(mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getMute());
     }
 
     private void rebuildSoundDeviceMenu() {
         this.soundDeviceMenu.removeAll();
         ButtonGroup buttonGroup = new ButtonGroup();
-        SoundDevice selectedSoundDevice = this.mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getSoundDevice().orElse(null);
+        SoundDevice selectedSoundDevice = this.mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getSoundDevice().orElse(null);
 
         boolean soundDeviceMatch;
         this.soundDeviceMenu.add(this.autoSoundDeviceButton);
@@ -167,7 +167,7 @@ public class SoundSettings extends MenuBarMenu {
         for (SoundDevice availableSoundDevice : availableSoundDevices) {
             JRadioButtonMenuItem soundDeviceButton = new JRadioButtonMenuItem(availableSoundDevice.getName());
             soundDeviceButton.addActionListener(_ -> {
-                mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().setSoundDevice(availableSoundDevice);
+                mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().setSoundDevice(availableSoundDevice);
                 mainWindow.publishEvent(new InternalSoundDeviceChangedEvent(availableSoundDevice));
             });
             buttonGroup.add(soundDeviceButton);

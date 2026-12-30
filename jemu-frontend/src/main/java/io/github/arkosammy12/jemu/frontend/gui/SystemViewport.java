@@ -18,7 +18,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.dnd.DropTarget;
 import java.awt.event.*;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -156,7 +155,7 @@ public class SystemViewport {
     }
 
     private void resizeWindowToDisplay() {
-        this.resizeWindowToFitDisplay(this.mainWindow.getConfig().getInternalPreferenceSettings().getInternalVideoSettings().getVideoSize().orElse(null));
+        this.resizeWindowToFitDisplay(this.mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalVideoSettings().getVideoSize().orElse(null));
     }
 
     private void resizeWindowToFitDisplay(@Nullable VideoSize videoSize) {

@@ -24,10 +24,10 @@ public class AudioSettingsPanel extends PanelSettingsMenu {
         super(eventPublisher);
 
         this.addHeader("General");
-        BooleanPanelSetting<?> muteSetting = this.addBooleanSetting("Mute audio", mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getMute(), null, null, InternalMuteEvent::new);
+        BooleanPanelSetting<?> muteSetting = this.addBooleanSetting("Mute audio", mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getMute(), null, null, InternalMuteEvent::new);
         mainWindow.onEvent(InternalMuteEvent.class, muteEvent -> muteSetting.setValue(muteEvent.getMute()));
 
-        int startingVolume = mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getVolume();
+        int startingVolume = mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getVolume();
 
         JSlider volumeSlider = new JSlider(AudioEngine.MIN_VOLUME, AudioEngine.MAX_VOLUME, startingVolume);
         volumeSlider.setPaintTrack(true);
@@ -61,7 +61,7 @@ public class AudioSettingsPanel extends PanelSettingsMenu {
         this.addIntegerSetting(volumeSpinnerSetting);
         this.innerPanel.add(volumeSlider, "growx, align center, wrap");
 
-        EnumPanelSetting<SampleRate, ?> sampleRateSetting = this.addEnumSetting("Sample Rate", mainWindow.getConfig().getInternalPreferenceSettings().getInternalAudioSettings().getSampleRate(), null, null, InternalSampleRateChangedEvent::new);
+        EnumPanelSetting<SampleRate, ?> sampleRateSetting = this.addEnumSetting("Sample Rate", mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalAudioSettings().getSampleRate(), null, null, InternalSampleRateChangedEvent::new);
         mainWindow.onEvent(InternalSampleRateChangedEvent.class, sampleRateChangedEvent -> sampleRateSetting.setValue(sampleRateChangedEvent.getSampleRate()));
 
         IntegerPanelSpinnerSetting<?> latencySetting = this.addIntegerSetting("Latency: ", "ms", mainWindow.getConfigurations().getSettings().getAudioSettings().getLatencyMs(), AudioEngine.MIN_LATENCY_MS, AudioEngine.MAX_LATENCY_MS, null, null, InternalAudioLatencyChangedEvent::new);

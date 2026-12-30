@@ -2,6 +2,9 @@ package io.github.arkosammy12.jemu.frontend.config.settings.internal;
 
 import com.google.gson.JsonElement;
 import com.google.gson.annotations.SerializedName;
+import io.github.arkosammy12.jemu.frontend.events.internal.core.InternalSelectedSystemDescriptorSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -30,6 +33,11 @@ public class InternalEmulatorSettings {
 
     public Optional<JsonElement> getEmulationSettings() {
         return Optional.ofNullable(this.emulationSettings);
+    }
+
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new InternalSelectedSystemDescriptorSettingChangedEvent(null));
     }
 
 }

@@ -30,7 +30,8 @@ public class ConfigurationManager {
     }
 
     @ApiStatus.Internal
-    public InternalConfigurations getConfig() {
+    @NotNull
+    public InternalConfigurations getInternalConfigurations() {
         return this.internalConfigurations;
     }
 

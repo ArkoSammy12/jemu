@@ -3,7 +3,9 @@ package io.github.arkosammy12.jemu.app.system.spaceinvaders;
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Files;
@@ -70,6 +72,19 @@ public class SpaceInvadersSettings implements SystemSettings {
 
     public Optional<Path> getSoundEffectsDirectory() {
         return SystemSettings.stringToPath(this.soundEffectsDirectoryPath);
+    }
+
+    @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new SpaceInvadersManager.ROMHPathSettingChangedEvent(null));
+        publisher.publishEvent(new SpaceInvadersManager.ROMGPathSettingChangedEvent(null));
+        publisher.publishEvent(new SpaceInvadersManager.ROMFPathSettingChangedEvent(null));
+        publisher.publishEvent(new SpaceInvadersManager.ROMEPathSettingChangedEvent(null));
+        publisher.publishEvent(new SpaceInvadersManager.ExtraShipsSettingChangedEvent(ExtraShips.ZERO));
+        publisher.publishEvent(new SpaceInvadersManager.DifficultySettingChangedEvent(Difficulty.HARD));
+        publisher.publishEvent(new SpaceInvadersManager.HideCoinInfoSettingChangedEvent(false));
+        publisher.publishEvent(new SpaceInvadersManager.SoundEffectsDirectoryPathSettingChangedEvent(null));
     }
 
     @Override

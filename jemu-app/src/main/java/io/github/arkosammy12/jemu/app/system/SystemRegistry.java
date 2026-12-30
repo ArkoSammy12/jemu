@@ -22,6 +22,8 @@ import io.github.arkosammy12.jemu.app.system.spaceinvaders.SpaceInvadersSettings
 import io.github.arkosammy12.jemu.core.cosmacvip.CosmacVIPHost;
 import io.github.arkosammy12.jemu.core.gameboy.GameBoyHost;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.Event;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemCatalog;
 import org.jetbrains.annotations.NotNull;
 import org.tinylog.Logger;
@@ -126,8 +128,13 @@ public final class SystemRegistry implements SystemCatalog {
         return this.emulationSettings;
     }
 
-    public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
-        this.getSystemDescriptors().forEach(systemManager -> systemManager.onCoreSettingChangedEvent(coreSettingChangedEvent));
+    public void onEvent(Event event) {
+        if (event instanceof CoreSettingChangedEvent coreSettingChangedEvent) {
+            this.getSystemDescriptors().forEach(systemManager -> systemManager.onCoreSettingChangedEvent(coreSettingChangedEvent));
+        }
+        if (event instanceof ResetSettingsEvent resetSettingsEvent) {
+            this.getSystemDescriptors().forEach(systemManager -> systemManager.getSystemSettings().ifPresent(systemSettings -> systemSettings.resetSettings(resetSettingsEvent)));
+        }
     }
 
     @Override

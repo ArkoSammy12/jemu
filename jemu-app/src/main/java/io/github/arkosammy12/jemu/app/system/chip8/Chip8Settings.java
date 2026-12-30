@@ -6,7 +6,9 @@ import io.github.arkosammy12.jemu.app.system.chip8.database.Chip8Database;
 import io.github.arkosammy12.jemu.core.chip8.Chip8Host;
 import io.github.arkosammy12.jemu.core.common.VideoGenerator;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -171,14 +173,32 @@ public class Chip8Settings implements SystemSettings {
     }
 
     @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new Chip8Manager.ShowUsedVariantSettingChangedEvent(false));
+        publisher.publishEvent(new Chip8Manager.ShowIpfMetricsSettingChangedEvent(false));
+        publisher.publishEvent(new Chip8Manager.SettingSourcePreferenceSettingsChangedEvent(SettingSourcePreference.PREFER_DATABASE));
+        publisher.publishEvent(new Chip8Manager.VariantSourceSettingChangedEvent(VariantSource.USE_FROM_DATABASE));
+        publisher.publishEvent(new Chip8Manager.ColorPaletteSettingChangedEvent(ColorPaletteSetting.UNSPECIFIED));
+        publisher.publishEvent(new Chip8Manager.DisplayOrientationSettingChangedEvent(DisplayOrientationSetting.UNSPECIFIED));
+        publisher.publishEvent(new Chip8Manager.OverrideIpfSettingChangedEvent(false));
+        publisher.publishEvent(new Chip8Manager.IpfSettingChangedEvent(1));
+        publisher.publishEvent(new Chip8Manager.MemoryIncrementQuirkSettingChangedEvent(MemoryIncrementQuirkSetting.UNSPECIFIED));
+        for (Chip8Settings.BooleanQuirks booleanQuirk : Chip8Settings.BooleanQuirks.values()) {
+            publisher.publishEvent(new Chip8Manager.BooleanQuirkSettingChangedEvent(booleanQuirk, BooleanQuirkSetting.UNSPECIFIED));
+        }
+
+    }
+
+    @Override
     public void onCoreSettingChangedEvent(CoreSettingChangedEvent coreSettingChangedEvent) {
         switch (coreSettingChangedEvent) {
             case Chip8Manager.ShowUsedVariantSettingChangedEvent(boolean value) -> this.showUsedVariant = value;
             case Chip8Manager.ShowIpfMetricsSettingChangedEvent(boolean value) -> this.showIpfMetrics = value;
             case Chip8Manager.SettingSourcePreferenceSettingsChangedEvent(Chip8Settings.SettingSourcePreference settingSourcePreference) -> this.settingSourcePreference = settingSourcePreference;
             case Chip8Manager.VariantSourceSettingChangedEvent(Chip8Settings.VariantSource variantSource) -> this.variantSource = variantSource;
-            case Chip8Manager.ColorPaletteSettingChangedEVent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) -> this.colorPaletteSetting = colorPaletteSetting;
-            case Chip8Manager.DisplayOrientationSettingChangedEVent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) -> this.displayOrientationSetting = displayOrientationSetting;
+            case Chip8Manager.ColorPaletteSettingChangedEvent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) -> this.colorPaletteSetting = colorPaletteSetting;
+            case Chip8Manager.DisplayOrientationSettingChangedEvent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) -> this.displayOrientationSetting = displayOrientationSetting;
             case Chip8Manager.OverrideIpfSettingChangedEvent(boolean value) -> this.overrideIpf = value;
             case Chip8Manager.IpfSettingChangedEvent(int value) -> this.ipf = value;
             case Chip8Manager.MemoryIncrementQuirkSettingChangedEvent(Chip8Settings.MemoryIncrementQuirkSetting memoryIncrementQuirkSetting) -> this.memoryIncrementQuirkSetting = memoryIncrementQuirkSetting;

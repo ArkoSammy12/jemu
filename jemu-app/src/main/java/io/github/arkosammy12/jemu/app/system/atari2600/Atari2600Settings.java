@@ -5,7 +5,9 @@ import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.core.atari2600.cartridge.Atari2600Cartridge;
 import io.github.arkosammy12.jemu.core.atari2600.Atari2600Emulator;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -45,6 +47,16 @@ public class Atari2600Settings implements SystemSettings {
 
     public CartridgeTypeOverride getCartridgeTypeOverride() {
         return this.cartridgeTypeOverride;
+    }
+
+    @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new Atari2600Manager.TVTypeSettingChangedEvent(TVType.COLOR));
+        publisher.publishEvent(new Atari2600Manager.LeftPlayerDifficultyChangedEvent(PlayerDifficulty.BEGINNER));
+        publisher.publishEvent(new Atari2600Manager.RightPlayerDifficultyChangedEvent(PlayerDifficulty.BEGINNER));
+        publisher.publishEvent(new Atari2600Manager.TVFormatOverrideSettingChangedEvent(TVFormatOverride.NONE));
+        publisher.publishEvent(new Atari2600Manager.CartridgeTypeOverrideSettingChangedEvent(CartridgeTypeOverride.NONE));
     }
 
     @Override

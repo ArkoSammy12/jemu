@@ -1,5 +1,6 @@
 package io.github.arkosammy12.jemu.frontend.gui.internal.menus;
 
+import io.github.arkosammy12.jemu.frontend.events.internal.core.InternalSelectedSystemDescriptorSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.FileLoadedEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.ROMEjectedEvent;
@@ -15,6 +16,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
+import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
@@ -48,7 +50,7 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
 
         ButtonGroup buttonGroup = new ButtonGroup();
         this.automaticItem = new JRadioButtonMenuItem("Automatic");
-        this.automaticItem.addActionListener(_ -> this.setSystemDescriptor(null));
+        this.automaticItem.addActionListener(_ -> mainWindow.publishEvent(new InternalSelectedSystemDescriptorSettingChangedEvent(null)));
         this.automaticItem.setSelected(true);
         buttonGroup.add(this.automaticItem);
         systemMenu.add(this.automaticItem);
@@ -59,7 +61,7 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
 
         for (SystemDescriptor systemDescriptor : mainWindow.getSystemCatalog().getSystemDescriptors()) {
             JRadioButtonMenuItem item = new JRadioButtonMenuItem(systemDescriptor.getName());
-            item.addActionListener(_ -> this.setSystemDescriptor(systemDescriptor));
+            item.addActionListener(_ -> mainWindow.publishEvent(new InternalSelectedSystemDescriptorSettingChangedEvent(systemDescriptor)));
             buttonGroup.add(item);
             this.systemDescriptorButtonMap.put(systemDescriptor, item);
             systemDescriptor.getCategory().ifPresentOrElse(category -> categoryJMenuMap.computeIfAbsent(category, menuCategory -> {
@@ -68,6 +70,11 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
                 return categoryMenu;
             }).add(item), () -> systemMenu.add(item));
         }
+
+        mainWindow.onEvent(InternalSelectedSystemDescriptorSettingChangedEvent.class, internalSelectedSystemDescriptorSettingChangedEvent -> {
+            this.setSystemDescriptor(internalSelectedSystemDescriptorSettingChangedEvent.systemDescriptor());
+            this.setCurrentSystemDescriptor(internalSelectedSystemDescriptorSettingChangedEvent.systemDescriptor());
+        });
 
         JMenuItem powerCycleButton = new JMenuItem("Power Cycle");
         powerCycleButton.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK, true));
@@ -117,7 +124,7 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
 
         this.jMenu.add(systemMenu);
 
-        mainWindow.getConfig().getInternalPreferenceSettings().getInternalEmulatorSettings().getSelectedSystemId().ifPresent(systemId -> {
+        mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalEmulatorSettings().getSelectedSystemId().ifPresent(systemId -> {
             for (Map.Entry<SystemDescriptor, JRadioButtonMenuItem> button : this.systemDescriptorButtonMap.entrySet()) {
                 if (button.getKey().getId().equals(systemId)) {
                     button.getValue().doClick();
@@ -166,7 +173,7 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
         }));
 
         mainWindow.onEvent(FileLoadedEvent.class, _ -> {
-            if (this.mainWindow.getConfig().getInternalPreferenceSettings().getInternalFileSettings().getResetOnROMFileSelect()) {
+            if (this.mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalFileSettings().getResetOnROMFileSelect()) {
                 this.restartEmulator();
             }
         });
@@ -181,12 +188,12 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
     public void setCurrentSystemDescriptor(@Nullable SystemDescriptor systemDescriptor) {
         SwingUtilities.invokeLater(() -> {
             if (systemDescriptor == null) {
-                this.automaticItem.doClick();
+                doClickSafely(this.automaticItem);
                 return;
             }
             for (Map.Entry<SystemDescriptor, JRadioButtonMenuItem> button : this.systemDescriptorButtonMap.entrySet()) {
                 if (button.getKey().equals(systemDescriptor)) {
-                    button.getValue().doClick();
+                    doClickSafely(button.getValue());
                     break;
                 }
             }
@@ -195,7 +202,8 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
 
     private void setSystemDescriptor(@Nullable SystemDescriptor systemDescriptor) {
         this.currentSystemDescriptor = systemDescriptor;
-        mainWindow.getConfig().getInternalPreferenceSettings().getInternalEmulatorSettings().setSelectedSystemId(systemDescriptor == null ? null : systemDescriptor.getId());
+        mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalEmulatorSettings().setSelectedSystemId(systemDescriptor == null ? null : systemDescriptor.getId());
+
     }
 
     private void submitPowerCycle() {
@@ -252,6 +260,17 @@ public class EmulatorMenu extends MenuBarMenu implements EmulatorManager {
         }
 
         return new SystemDescriptorResult(systemDescriptor, true, null);
+    }
+
+    private static void doClickSafely(JRadioButtonMenuItem jRadioButtonMenuItem) {
+        ActionListener[] actionListeners = jRadioButtonMenuItem.getActionListeners();
+        for (ActionListener actionListener : actionListeners) {
+            jRadioButtonMenuItem.removeActionListener(actionListener);
+        }
+        jRadioButtonMenuItem.doClick();
+        for (ActionListener actionListener : actionListeners) {
+            jRadioButtonMenuItem.addActionListener(actionListener);
+        }
     }
 
     private record SystemDescriptorResult(@Nullable SystemDescriptor systemDescriptor, boolean descriptorFromAutomaticDetection, @Nullable String errorMessage) {

@@ -3,7 +3,9 @@ package io.github.arkosammy12.jemu.app.system.nes;
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 
 public class NESSettings implements SystemSettings {
 
@@ -12,6 +14,12 @@ public class NESSettings implements SystemSettings {
 
     public UseDatabaseSetting getUseDatabaseSetting() {
         return this.useDatabaseSetting;
+    }
+
+    @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new NESManager.UseDatabaseSettingChangedEvent(UseDatabaseSetting.OVER_INES_HEADER));
     }
 
     @Override

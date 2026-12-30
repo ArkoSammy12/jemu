@@ -166,16 +166,20 @@ public final class Jemu {
                 if (event == null) {
                     continue;
                 }
-                if (event instanceof CoreSettingChangedEvent coreSettingChangedEvent) {
-                    this.systemRegistry.onCoreSettingChangedEvent(coreSettingChangedEvent);
-                    this.runForCurrentSystemThrowing(system -> system.onCoreSettingChangedEvent(coreSettingChangedEvent));
-                }
-                if (event instanceof AudioSettingChangedEvent audioSettingChangedEvent) {
-                    this.audioEngine.onAudioSettingChanged(audioSettingChangedEvent);
-                    this.runForCurrentSystemThrowing(system -> ThrowableConsumer.ifPresentThrowing(system.getAudioDriver(), audioRenderer -> audioRenderer.onAudioSettingChangedEvent(audioSettingChangedEvent)));
-                }
-                if (event instanceof VideoSettingChangedEvent videoSettingChangedEvent) {
-                    this.runForCurrentSystem(system -> system.getVideoDriver().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
+                try {
+                    this.systemRegistry.onEvent(event);
+                    if (event instanceof CoreSettingChangedEvent coreSettingChangedEvent) {
+                        this.runForCurrentSystemThrowing(system -> system.onCoreSettingChangedEvent(coreSettingChangedEvent));
+                    }
+                    if (event instanceof AudioSettingChangedEvent audioSettingChangedEvent) {
+                        this.audioEngine.onAudioSettingChanged(audioSettingChangedEvent);
+                        this.runForCurrentSystemThrowing(system -> ThrowableConsumer.ifPresentThrowing(system.getAudioDriver(), audioRenderer -> audioRenderer.onAudioSettingChangedEvent(audioSettingChangedEvent)));
+                    }
+                    if (event instanceof VideoSettingChangedEvent videoSettingChangedEvent) {
+                        this.runForCurrentSystem(system -> system.getVideoDriver().ifPresent(videoDriver -> videoDriver.onVideoSettingChangedEvent(videoSettingChangedEvent)));
+                    }
+                } finally {
+                    event.acknowledge();
                 }
             } catch (InterruptedException _) {
 

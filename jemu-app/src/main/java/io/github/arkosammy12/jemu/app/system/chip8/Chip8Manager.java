@@ -14,7 +14,6 @@ import io.github.arkosammy12.jemu.frontend.util.KeyAction;
 import io.github.arkosammy12.jemu.frontend.util.MenuBarSettingsMenu;
 import io.github.arkosammy12.jemu.frontend.util.PanelSettingsMenu;
 
-import javax.swing.*;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -133,7 +132,7 @@ public class Chip8Manager extends SystemManager {
 
     }
 
-    record ColorPaletteSettingChangedEVent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) implements CoreSettingChangedEvent, FrameRequesterVideoEvent, Supplier<Chip8Settings.ColorPaletteSetting> {
+    record ColorPaletteSettingChangedEvent(Chip8Settings.ColorPaletteSetting colorPaletteSetting) implements CoreSettingChangedEvent, FrameRequesterVideoEvent, Supplier<Chip8Settings.ColorPaletteSetting> {
 
 
         @Override
@@ -143,7 +142,7 @@ public class Chip8Manager extends SystemManager {
 
     }
 
-    record DisplayOrientationSettingChangedEVent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) implements CoreSettingChangedEvent, FrameRequesterVideoEvent, Supplier<Chip8Settings.DisplayOrientationSetting> {
+    record DisplayOrientationSettingChangedEvent(Chip8Settings.DisplayOrientationSetting displayOrientationSetting) implements CoreSettingChangedEvent, FrameRequesterVideoEvent, Supplier<Chip8Settings.DisplayOrientationSetting> {
 
         @Override
         public Chip8Settings.DisplayOrientationSetting get() {

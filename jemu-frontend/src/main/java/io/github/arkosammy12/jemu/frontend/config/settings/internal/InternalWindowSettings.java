@@ -2,6 +2,10 @@ package io.github.arkosammy12.jemu.frontend.config.settings.internal;
 
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.frontend.config.settings.WindowSettings;
+import io.github.arkosammy12.jemu.frontend.events.internal.window.InternalAlwaysOnTopSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.window.InternalStartInFullscreenSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 
 public class InternalWindowSettings implements WindowSettings {
 
@@ -27,6 +31,12 @@ public class InternalWindowSettings implements WindowSettings {
     @Override
     public boolean getStartInFullscreen() {
         return this.startInFullscreen;
+    }
+
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new InternalAlwaysOnTopSettingChangedEvent(false));
+        publisher.publishEvent(new InternalStartInFullscreenSettingChangedEvent(false));
     }
 
 }

@@ -5,6 +5,7 @@ import io.github.arkosammy12.jemu.frontend.events.SettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.*;
 import io.github.arkosammy12.jemu.frontend.gui.MainWindow;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import net.miginfocom.layout.CC;
 import net.miginfocom.swing.MigLayout;
 import org.jetbrains.annotations.Nullable;
@@ -13,8 +14,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Collection;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class SettingsWindow extends JFrame {
 
@@ -48,11 +51,19 @@ public class SettingsWindow extends JFrame {
         openDataDirectoryButton.addActionListener(_ -> eventPublisher.publishEvent(new OpenDataDirectoryEvent()));
         buttonPanel.add(openDataDirectoryButton, new CC().split(4).pushX());
 
-        /*
         JButton resetDefaultsButton = new JButton("Reset to default");
-        resetDefaultsButton.addActionListener(_ -> {});
+        resetDefaultsButton.addActionListener(_ -> {
+            if (JOptionPane.showOptionDialog(this, "Warning: This will irreversibly reset all settings to their default values!\nProceed?", mainWindow.getTitle(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null) == JOptionPane.OK_OPTION) {
+                ResetSettingsEventPublisher resetSettingsEventPublisher = new ResetSettingsEventPublisher();
+                mainWindow.publishEvent(new InternalResetSettingsEvent(resetSettingsEventPublisher, () -> {
+                    for (BaseEvent resetEvent : resetSettingsEventPublisher.getResetEvents()) {
+                        mainWindow.publishEvent(resetEvent, false);
+                    }
+                    SwingUtilities.invokeLater(() -> mainWindow.publishEvent(new SaveSettingsToFileEvent()));
+                }));
+            }
+        });
         buttonPanel.add(resetDefaultsButton);
-         */
 
         JButton okButton = new JButton("Ok");
         okButton.addActionListener(_ -> eventPublisher.publishEvent(new CloseSettingsWindowEvent(CloseSettingsWindowEvent.Type.SAVE_CHANGES)));
@@ -169,7 +180,7 @@ public class SettingsWindow extends JFrame {
             while (!this.pendingSettingChanges.isEmpty()) {
                 this.mainWindow.publishEvent(this.pendingSettingChanges.poll(), false);
             }
-            this.mainWindow.publishEvent(new SaveSettingsToFileEvent());
+            SwingUtilities.invokeLater(() -> this.mainWindow.publishEvent(new SaveSettingsToFileEvent()));
         }
 
         private boolean hasPendingEvents() {
@@ -184,6 +195,21 @@ public class SettingsWindow extends JFrame {
                 settingsWindow.dispose();
             }
             this.settingsWindow = null;
+        }
+
+    }
+
+    private static class ResetSettingsEventPublisher implements EventPublisher {
+
+        private final Collection<BaseEvent> resetEvents = new CopyOnWriteArrayList<>();
+
+        @Override
+        public void publishEvent(BaseEvent event) {
+            this.resetEvents.add(event);
+        }
+
+        public Collection<BaseEvent> getResetEvents() {
+            return this.resetEvents;
         }
 
     }

@@ -6,8 +6,9 @@ import io.github.arkosammy12.jemu.frontend.config.ConfigurationManager;
 import io.github.arkosammy12.jemu.frontend.config.Configurations;
 import io.github.arkosammy12.jemu.frontend.events.BaseEvent;
 import io.github.arkosammy12.jemu.frontend.events.SettingChangedEvent;
-import io.github.arkosammy12.jemu.frontend.events.internal.audio.InternalVolumeChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.core.InternalSelectedSystemDescriptorSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.events.internal.ui.SaveSettingsToFileEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.panel.SettingsWindow;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemCatalog;
 import io.github.arkosammy12.jemu.frontend.gui.system.SystemDescriptor;
@@ -165,9 +166,9 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
             this.appFrame.setLocationRelativeTo(null);
 
             this.appFrame.addWindowStateListener(e -> {
-                this.getConfig().getState().getWindowState().setExtendedState(e.getNewState());
+                this.getInternalConfigurations().getState().getWindowState().setExtendedState(e.getNewState());
                 if (appFrame != null && (e.getNewState() & Frame.MAXIMIZED_BOTH) == 0) {
-                    this.getConfig().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
+                    this.getInternalConfigurations().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
                 }
             });
 
@@ -179,7 +180,7 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
                         return;
                     }
                     if ((appFrame.getExtendedState() & Frame.MAXIMIZED_BOTH) == 0) {
-                        getConfig().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
+                        getInternalConfigurations().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
                     }
                 }
 
@@ -189,7 +190,7 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
                         return;
                     }
                     if ((appFrame.getExtendedState() & Frame.MAXIMIZED_BOTH) == 0) {
-                        getConfig().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
+                        getInternalConfigurations().getState().getWindowState().getBounds().setFromBounds(appFrame.getBounds());
                     }
                 }
             });
@@ -209,14 +210,14 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
 
             });
 
-            this.getConfig().getState().getWindowState().getBounds().getX().ifPresent(x -> this.appFrame.setLocation(x, this.appFrame.getY()));
-            this.getConfig().getState().getWindowState().getBounds().getY().ifPresent(y -> this.appFrame.setLocation(this.appFrame.getX(), y));
-            this.getConfig().getState().getWindowState().getBounds().getWidth().ifPresent(width -> this.appFrame.setSize(width, this.appFrame.getHeight()));
-            this.getConfig().getState().getWindowState().getBounds().getHeight().ifPresent(height -> this.appFrame.setSize(this.appFrame.getWidth(), height));
-            this.getConfig().getState().getWindowState().getExtendedState().ifPresent(extendedState -> this.appFrame.setExtendedState(extendedState));
+            this.getInternalConfigurations().getState().getWindowState().getBounds().getX().ifPresent(x -> this.appFrame.setLocation(x, this.appFrame.getY()));
+            this.getInternalConfigurations().getState().getWindowState().getBounds().getY().ifPresent(y -> this.appFrame.setLocation(this.appFrame.getX(), y));
+            this.getInternalConfigurations().getState().getWindowState().getBounds().getWidth().ifPresent(width -> this.appFrame.setSize(width, this.appFrame.getHeight()));
+            this.getInternalConfigurations().getState().getWindowState().getBounds().getHeight().ifPresent(height -> this.appFrame.setSize(this.appFrame.getWidth(), height));
+            this.getInternalConfigurations().getState().getWindowState().getExtendedState().ifPresent(extendedState -> this.appFrame.setExtendedState(extendedState));
 
+            this.onEvent(ResetSettingsEvent.class, resetSettingsEvent -> this.getInternalConfigurations().getInternalPreferenceSettings().resetSettings(resetSettingsEvent));
             this.onEvent(SaveSettingsToFileEvent.class, _ -> SwingUtilities.invokeLater(() -> this.configurationManager.save(this)));
-
         });
 
     }
@@ -226,7 +227,7 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
     }
 
     public Configurations getConfigurations() {
-        return this.configurationManager.getConfig();
+        return this.configurationManager.getInternalConfigurations();
     }
 
     public SystemCatalog getSystemCatalog() {
@@ -318,9 +319,6 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
     public void publishEvent(BaseEvent event, boolean saveSettingsToFile) {
-        if (event instanceof Event externalEvent) {
-            this.eventQueue.offer(externalEvent);
-        }
         if (event instanceof InternalEvent internalEvent) {
             if (internalEvent instanceof ListenableEvent listenableEvent) {
                 for (EventListener<?> eventListener : this.eventListeners) {
@@ -330,11 +328,14 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
                 }
             }
         }
+        if (event instanceof Event externalEvent) {
+            this.eventQueue.offer(externalEvent);
+        }
         if (saveSettingsToFile && event instanceof SettingChangedEvent) {
             this.publishEvent(new SaveSettingsToFileEvent());
         }
     }
-    
+
 
     public Event waitEvent() throws InterruptedException {
         return this.eventQueue.take();
@@ -403,8 +404,8 @@ public class MainWindow implements io.github.arkosammy12.jemu.frontend.util.Even
     }
 
     @ApiStatus.Internal
-    public InternalConfigurations getConfig() {
-        return this.configurationManager.getConfig();
+    public InternalConfigurations getInternalConfigurations() {
+        return this.configurationManager.getInternalConfigurations();
     }
 
     @ApiStatus.Internal

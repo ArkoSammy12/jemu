@@ -4,6 +4,9 @@ import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.frontend.audio.SampleRate;
 import io.github.arkosammy12.jemu.frontend.audio.SoundDevice;
 import io.github.arkosammy12.jemu.frontend.config.settings.AudioSettings;
+import io.github.arkosammy12.jemu.frontend.events.internal.audio.*;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,6 +72,15 @@ public class InternalAudioSettings implements AudioSettings {
     @Override
     public Optional<SoundDevice> getSoundDevice() {
         return Optional.ofNullable(this.soundDevice);
+    }
+
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new InternalVolumeChangedEvent(50));
+        publisher.publishEvent(new InternalMuteEvent(false));
+        publisher.publishEvent(new InternalSampleRateChangedEvent(SampleRate.HZ_44100));
+        publisher.publishEvent(new InternalAudioLatencyChangedEvent(50));
+        publisher.publishEvent(new InternalSoundDeviceChangedEvent(null));
     }
 
 }

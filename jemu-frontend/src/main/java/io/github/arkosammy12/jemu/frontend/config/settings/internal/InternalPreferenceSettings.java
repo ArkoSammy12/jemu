@@ -2,6 +2,7 @@ package io.github.arkosammy12.jemu.frontend.config.settings.internal;
 
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.frontend.config.settings.*;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 
 public class InternalPreferenceSettings implements PreferenceSettings {
 
@@ -65,6 +66,15 @@ public class InternalPreferenceSettings implements PreferenceSettings {
 
     public InternalSpeedSettings getInternalSpeedSettings() {
         return this.speedSettings;
+    }
+
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        this.fileSettings.resetSettings(resetSettingsEvent);
+        this.emulatorSettings.resetSettings(resetSettingsEvent);
+        this.windowSettings.resetSettings(resetSettingsEvent);
+        this.videoSettings.resetSettings(resetSettingsEvent);
+        this.audioSettings.resetSettings(resetSettingsEvent);
+        this.speedSettings.resetSettings(resetSettingsEvent);
     }
 
 }

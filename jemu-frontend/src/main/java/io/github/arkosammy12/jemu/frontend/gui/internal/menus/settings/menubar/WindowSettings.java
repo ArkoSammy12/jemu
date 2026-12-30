@@ -1,5 +1,7 @@
 package io.github.arkosammy12.jemu.frontend.gui.internal.menus.settings.menubar;
 
+import io.github.arkosammy12.jemu.frontend.events.internal.window.InternalAlwaysOnTopSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.internal.window.InternalStartInFullscreenSettingChangedEvent;
 import io.github.arkosammy12.jemu.frontend.gui.MainWindow;
 import io.github.arkosammy12.jemu.frontend.gui.MenuBarMenu;
 
@@ -18,10 +20,10 @@ public class WindowSettings extends MenuBarMenu {
         this.getJMenu().setText("Window");
 
         JRadioButtonMenuItem alwaysOnTopButton = new JRadioButtonMenuItem("Always on Top");
-        alwaysOnTopButton.addActionListener(_ -> {
-            boolean alwaysOnTop = alwaysOnTopButton.isSelected();
-            appFrame.setAlwaysOnTop(alwaysOnTop);
-            mainWindow.getConfig().getInternalPreferenceSettings().getInternalWindowSettings().setAlwaysOnTop(alwaysOnTop);
+        alwaysOnTopButton.addActionListener(_ -> mainWindow.publishEvent(new InternalAlwaysOnTopSettingChangedEvent(alwaysOnTopButton.isSelected())));
+        mainWindow.onEvent(InternalAlwaysOnTopSettingChangedEvent.class, internalAlwaysOnTopSettingChangedEvent -> {
+            appFrame.setAlwaysOnTop(internalAlwaysOnTopSettingChangedEvent.value());
+            mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalWindowSettings().setAlwaysOnTop(internalAlwaysOnTopSettingChangedEvent.value());
         });
 
         JMenuItem fullScreenButton = new JMenuItem("Toggle Fullscreen");
@@ -29,17 +31,18 @@ public class WindowSettings extends MenuBarMenu {
         fullScreenButton.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F11, 0, true));
 
         JRadioButtonMenuItem startInFullScreenButton = new JRadioButtonMenuItem("Start in Fullscreen");
-        startInFullScreenButton.addActionListener(_ -> mainWindow.getConfig().getInternalPreferenceSettings().getInternalWindowSettings().setStartInFullscreen(startInFullScreenButton.isSelected()));
+        startInFullScreenButton.addActionListener(_ -> mainWindow.publishEvent(new InternalStartInFullscreenSettingChangedEvent(startInFullScreenButton.isSelected())));
+        mainWindow.onEvent(InternalStartInFullscreenSettingChangedEvent.class, internalStartInFullscreenSettingChangedEvent -> mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalWindowSettings().setStartInFullscreen(internalStartInFullscreenSettingChangedEvent.value()));
 
         this.getJMenu().add(alwaysOnTopButton);
         this.getJMenu().add(fullScreenButton);
         this.getJMenu().add(startInFullScreenButton);
 
-        if (mainWindow.getConfig().getInternalPreferenceSettings().getInternalWindowSettings().getAlwaysOnTop()) {
+        if (mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalWindowSettings().getAlwaysOnTop()) {
             alwaysOnTopButton.doClick();
         }
 
-        if (mainWindow.getConfig().getInternalPreferenceSettings().getInternalWindowSettings().getStartInFullscreen()) {
+        if (mainWindow.getInternalConfigurations().getInternalPreferenceSettings().getInternalWindowSettings().getStartInFullscreen()) {
             startInFullScreenButton.doClick();
             SwingUtilities.invokeLater(() -> this.toggleFullScreen(appFrame, true));
         }

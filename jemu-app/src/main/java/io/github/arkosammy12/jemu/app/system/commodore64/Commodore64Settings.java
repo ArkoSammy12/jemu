@@ -3,7 +3,9 @@ package io.github.arkosammy12.jemu.app.system.commodore64;
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,6 +73,19 @@ public class Commodore64Settings implements SystemSettings {
 
     public boolean getLoadT64toBASICStart() {
         return this.loadT64ToBASICStart;
+    }
+
+    @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new Commodore64Manager.VICIIPaletteSettingChangedEvent(VICIIPalette.PC64));
+        publisher.publishEvent(new Commodore64Manager.SwapJoysticksSettingChangedEvent(false));
+        publisher.publishEvent(new Commodore64Manager.KernalRomPathSettingChangedEvent(null));
+        publisher.publishEvent(new Commodore64Manager.BasicRomPathSettingChangedEvent(null));
+        publisher.publishEvent(new Commodore64Manager.CharacterRomPathSettingChangedEvent(null));
+        publisher.publishEvent(new Commodore64Manager.TapeImagePathChangedEvent(null));
+        publisher.publishEvent(new Commodore64Manager.ConnectDatasetteSettingChangedEvent(true));
+        publisher.publishEvent(new Commodore64Manager.LoadT64ToBASICStartSettingChanged(false));
     }
 
     @Override

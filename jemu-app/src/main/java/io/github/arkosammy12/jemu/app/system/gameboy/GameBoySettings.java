@@ -3,7 +3,9 @@ package io.github.arkosammy12.jemu.app.system.gameboy;
 import com.google.gson.annotations.SerializedName;
 import io.github.arkosammy12.jemu.app.system.SystemSettings;
 import io.github.arkosammy12.jemu.frontend.events.CoreSettingChangedEvent;
+import io.github.arkosammy12.jemu.frontend.events.ui.ResetSettingsEvent;
 import io.github.arkosammy12.jemu.frontend.util.DisplayNamerProvider;
+import io.github.arkosammy12.jemu.frontend.util.EventPublisher;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -47,6 +49,16 @@ public class GameBoySettings implements SystemSettings {
 
     public Optional<Path> getGameBoyColorBootRomPath() {
         return Optional.ofNullable(this.gameBoyColorBootRomPath).map(Paths::get);
+    }
+
+    @Override
+    public void resetSettings(ResetSettingsEvent resetSettingsEvent) {
+        EventPublisher publisher = resetSettingsEvent.getEventPublisher();
+        publisher.publishEvent(new GameBoyManager.PreferGameBoyColorSettingChangedEvent(false));
+        publisher.publishEvent(new GameBoyManager.DMGPaletteSettingChangedEvent(DMGPalette.DMG_GREEN));
+        publisher.publishEvent(new GameBoyManager.UseBuiltInBootRomSettingChangedEvent(true));
+        publisher.publishEvent(new GameBoyManager.GameBoyBootRomPathChangedEvent(null));
+        publisher.publishEvent(new GameBoyManager.GameBoyColorBootRomPathChangedEvent(null));
     }
 
     @Override
