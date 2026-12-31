@@ -26,6 +26,7 @@ public class Chip8PanelSettings extends PanelSettingsMenu {
         ipfSetting.getJSpinner().setEnabled(chip8Manager.getEmulationSettings().getOverrideIpfSetting());
 
         BooleanPanelSetting<Chip8Manager.OverrideIpfSettingChangedEvent> overrideIpfButton = this.addBooleanSetting("Override", chip8Manager.getEmulationSettings().getOverrideIpfSetting(), Chip8Manager.OverrideIpfSettingChangedEvent.class, null, Chip8Manager.OverrideIpfSettingChangedEvent::new);
+        overrideIpfButton.getJCheckBox().addActionListener(_ -> ipfSetting.getJSpinner().setEnabled(overrideIpfButton.getJCheckBox().isSelected()));
         overrideIpfButton.setOnValueSetCallback(value -> SwingUtilities.invokeLater(() -> ipfSetting.getJSpinner().setEnabled(value)));
 
         this.addIntegerSetting(ipfSetting);
